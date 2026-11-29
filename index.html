@@ -3292,7 +3292,428 @@ div[class*="postit-green"] {
   opacity: 0.5;
   cursor: not-allowed;
 }
-    
+
+/* === ÁLBUM EN VIVO LATERAL RETRO - DtMF DE MI INTERNADO === */
+.dtmf-album-tab {
+  position: fixed;
+  left: 0;
+  top: 67%;
+  transform: translateY(-50%);
+  z-index: 2147483001;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 7px;
+  border: 2px solid #ffffff;
+  border-left: none;
+  border-radius: 0 12px 12px 0;
+  background: linear-gradient(180deg, var(--primary, #14532d) 0%, var(--primary-dark, #7f1d1d) 100%);
+  color: #ffffff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-weight: 800;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  pointer-events: auto;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.38), 0 0 14px rgba(253, 224, 71, 0.25);
+  transition: transform 0.18s ease, filter 0.18s ease, box-shadow 0.18s ease;
+}
+
+.dtmf-album-tab:hover {
+  transform: translateY(-50%) translateX(3px);
+  filter: brightness(1.1);
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.44), 0 0 18px rgba(253, 224, 71, 0.4);
+}
+
+.dtmf-album-tab-label {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  transform: rotate(180deg);
+  white-space: nowrap;
+}
+
+.dtmf-album-tab-led {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #fde047;
+  box-shadow: 0 0 8px #fde047;
+  animation: mipLedPulse 1.2s infinite alternate;
+}
+
+.dtmf-album-badge[hidden] {
+  display: none !important;
+}
+
+.dtmf-album-badge {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  font-size: 0.68rem;
+  font-weight: 900;
+  line-height: 16px;
+  text-align: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+.dtmf-album-tab.has-unread {
+  animation: mipTabAlert 0.65s ease-in-out 3;
+  border-color: #fde047;
+}
+
+.dtmf-album-toast[hidden] {
+  display: none !important;
+}
+
+.dtmf-album-toast {
+  position: fixed;
+  left: 52px;
+  bottom: 76px;
+  z-index: 2147483035;
+  max-width: min(340px, 82vw);
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #0f172a;
+  color: #f8fafc;
+  border: 2px solid #38bdf8;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  cursor: pointer;
+  animation: mipToastIn 0.22s ease-out;
+}
+
+.dtmf-album-toast-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.7rem;
+  font-weight: 900;
+  color: #38bdf8;
+  margin-bottom: 3px;
+}
+
+.dtmf-album-toast-body {
+  font-size: 0.78rem;
+  line-height: 1.32;
+  color: #ffffff;
+  word-break: break-word;
+}
+
+.dtmf-album-backdrop[hidden] {
+  display: none !important;
+}
+
+.dtmf-album-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483012;
+  background: rgba(0, 0, 0, 0.48);
+  backdrop-filter: blur(2px);
+}
+
+.dtmf-album-drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  width: min(410px, 94vw);
+  z-index: 2147483025;
+  display: flex;
+  flex-direction: column;
+  padding: 13px;
+  gap: 9px;
+  background: radial-gradient(circle at 85% 12%, rgba(250, 204, 21, 0.12), transparent 45%), linear-gradient(180deg, #0b1120 0%, #172036 100%);
+  color: #f9fafb;
+  border-right: 3px solid var(--primary, #ef4444);
+  box-shadow: 8px 0 30px rgba(0, 0, 0, 0.6);
+  transform: translateX(-105%);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  overflow: hidden;
+}
+
+.dtmf-album-drawer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.025) 0px,
+    rgba(255, 255, 255, 0.025) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  z-index: 1;
+}
+
+.dtmf-album-drawer > * {
+  position: relative;
+  z-index: 2;
+}
+
+.dtmf-album-drawer.is-open {
+  transform: translateX(0);
+}
+
+.dtmf-album-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, var(--primary, #dc2626), var(--primary-dark, #14532d));
+  color: #ffffff;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45);
+}
+
+.dtmf-album-title {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+}
+
+.dtmf-album-subtitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 0.68rem;
+}
+
+.dtmf-album-status {
+  color: #fde047;
+  font-weight: 800;
+}
+
+.dtmf-album-tag {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  font-size: 0.62rem;
+}
+
+.dtmf-album-close-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  background: rgba(0, 0, 0, 0.35);
+  color: #ffffff;
+  font-weight: 900;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.dtmf-album-close-btn:hover {
+  background: #dc2626;
+  transform: scale(1.06);
+}
+
+.dtmf-album-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+}
+
+.dtmf-album-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dtmf-album-file-lbl {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  border: 1.5px dashed #fde047;
+  background: rgba(253, 224, 71, 0.1);
+  color: #fef08a;
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dtmf-album-file-lbl:hover {
+  background: rgba(253, 224, 71, 0.2);
+}
+
+.dtmf-album-preview-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 8px;
+  background: #090d16;
+  border: 1px solid #334155;
+}
+
+.dtmf-album-preview-box[hidden] {
+  display: none !important;
+}
+
+.dtmf-album-preview-img {
+  width: 54px;
+  height: 54px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 2px solid #ffffff;
+  flex-shrink: 0;
+}
+
+.dtmf-album-preview-meta {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.68rem;
+  color: #cbd5e1;
+}
+
+.dtmf-album-submit-btn {
+  margin: 0 !important;
+  padding: 8px 12px !important;
+  border-radius: 8px !important;
+  border: 2px solid #ffffff !important;
+  background: linear-gradient(90deg, #16a34a, #dc2626) !important;
+  color: #ffffff !important;
+  font-family: inherit !important;
+  font-size: 0.76rem !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.04em !important;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.45);
+}
+
+.dtmf-album-submit-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.dtmf-album-feed {
+  flex: 1;
+  min-height: 150px;
+  overflow-y: auto;
+  padding: 9px;
+  border-radius: 10px;
+  border: 2px solid #334155;
+  background: #090d16;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dtmf-photo-card {
+  background: #f8fafc;
+  color: #0f172a;
+  border-radius: 10px;
+  padding: 8px 8px 10px 8px;
+  border: 2px solid #ffffff;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+  animation: mipPopIn 0.22s ease-out;
+}
+
+.dtmf-photo-img {
+  width: 100%;
+  max-height: 230px;
+  object-fit: cover;
+  border-radius: 6px;
+  display: block;
+  cursor: zoom-in;
+  border: 1px solid #cbd5e1;
+}
+
+.dtmf-photo-caption {
+  margin-top: 7px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.dtmf-photo-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 0.68rem;
+  color: #475569;
+  font-weight: 700;
+}
+
+.dtmf-photo-actions {
+  display: flex;
+  gap: 5px;
+  margin-top: 7px;
+}
+
+.dtmf-photo-btn {
+  margin: 0 !important;
+  padding: 4px 8px !important;
+  border-radius: 6px !important;
+  font-size: 0.66rem !important;
+  font-weight: 800 !important;
+  background: var(--primary, #14532d) !important;
+  color: #ffffff !important;
+}
+
+.dtmf-lightbox[hidden] {
+  display: none !important;
+}
+
+.dtmf-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483050;
+  background: rgba(2, 6, 23, 0.9);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  gap: 10px;
+}
+
+.dtmf-lightbox-img {
+  max-width: 95vw;
+  max-height: 76vh;
+  border-radius: 10px;
+  border: 3px solid #ffffff;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7);
+}
+
+.dtmf-lightbox-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+  
   </style>
   
 </head>
@@ -4251,6 +4672,163 @@ div[class*="postit-green"] {
     </button>
   </form>
 </aside>
+
+<!-- Pestaña vertical lateral izquierda: DtMF de mi Internado -->
+<button
+  type="button"
+  class="dtmf-album-tab"
+  id="dtmf-album-tab"
+  aria-label="Abrir álbum en vivo DtMF de mi Internado"
+  aria-controls="dtmf-album-drawer"
+  aria-expanded="false"
+>
+  <span class="dtmf-album-tab-led" aria-hidden="true"></span>
+  <span class="dtmf-album-tab-label">DtMF INTERNADO</span>
+  <span class="dtmf-album-badge" id="dtmf-album-badge" hidden>0</span>
+</button>
+
+<!-- Aviso flotante (toast) de nueva foto publicada -->
+<div
+  class="dtmf-album-toast"
+  id="dtmf-album-toast"
+  role="status"
+  aria-live="polite"
+  hidden
+>
+  <div class="dtmf-album-toast-head">
+    <span id="dtmf-album-toast-author">NUEVA FOTO · DtMF</span>
+    <span id="dtmf-album-toast-time">AHORA</span>
+  </div>
+  <div class="dtmf-album-toast-body" id="dtmf-album-toast-body"></div>
+</div>
+
+<!-- Backdrop al abrir el álbum -->
+<div class="dtmf-album-backdrop" id="dtmf-album-backdrop" hidden></div>
+
+<!-- Cajón desplegable del álbum en vivo -->
+<aside
+  class="dtmf-album-drawer"
+  id="dtmf-album-drawer"
+  aria-label="DtMF de mi Internado"
+  aria-hidden="true"
+>
+  <div class="dtmf-album-topbar">
+    <div>
+      <h2 class="dtmf-album-title">DtMF de mi Internado</h2>
+      <div class="dtmf-album-subtitle">
+        <span class="dtmf-album-status" id="dtmf-album-status">● CONECTANDO...</span>
+        <span class="dtmf-album-tag">ÁLBUM VIVO · PERMANENTE</span>
+      </div>
+    </div>
+    <button
+      type="button"
+      class="dtmf-album-close-btn"
+      id="dtmf-album-close"
+      aria-label="Cerrar álbum DtMF"
+      title="Cerrar"
+    >
+      ✕
+    </button>
+  </div>
+
+  <!-- Formulario para publicar foto (sin opción de borrar) -->
+  <form class="dtmf-album-composer" id="dtmf-album-form">
+    <div class="dtmf-album-row">
+      <input
+        type="text"
+        id="dtmf-album-nick"
+        class="mip-chat-input"
+        maxlength="30"
+        placeholder="Tu nombre / MIP (ej. MIP Ciru)"
+        autocomplete="nickname"
+      />
+      <button
+        type="button"
+        class="mip-chat-mini-btn"
+        id="dtmf-album-scroll-btn"
+        title="Ir a la foto más reciente"
+      >
+        ↓ FIN
+      </button>
+    </div>
+
+    <div class="mip-chat-chips" role="group" aria-label="Etiquetas rápidas del internado">
+      <button type="button" class="dtmf-tag-chip mip-chat-chip" data-tag="[GUARDIA] ">Guardia</button>
+      <button type="button" class="dtmf-tag-chip mip-chat-chip" data-tag="[PASE] ">Pase</button>
+      <button type="button" class="dtmf-tag-chip mip-chat-chip" data-tag="[QUIRÓFANO] ">Quirófano</button>
+      <button type="button" class="dtmf-tag-chip mip-chat-chip" data-tag="[UMF/CLÍNICA] ">UMF/Clínica</button>
+      <button type="button" class="dtmf-tag-chip mip-chat-chip" data-tag="[COMIPS] ">Comips</button>
+    </div>
+
+    <div class="dtmf-album-row">
+      <label class="dtmf-album-file-lbl" for="dtmf-album-file">
+        📷 Elegir / Tomar foto
+      </label>
+      <input
+        type="file"
+        id="dtmf-album-file"
+        accept="image/*"
+        capture="environment"
+        hidden
+      />
+      <button
+        type="button"
+        class="mip-chat-mini-btn"
+        id="dtmf-album-clear-btn"
+        title="Quitar foto seleccionada antes de publicar"
+      >
+        Limpiar
+      </button>
+    </div>
+
+    <div class="dtmf-album-preview-box" id="dtmf-album-preview" hidden>
+      <img id="dtmf-album-preview-img" class="dtmf-album-preview-img" alt="Vista previa" />
+      <div class="dtmf-album-preview-meta" id="dtmf-album-preview-meta">
+        Listo para publicar
+      </div>
+    </div>
+
+    <div class="dtmf-album-row">
+      <input
+        type="text"
+        id="dtmf-album-caption"
+        class="mip-chat-input"
+        maxlength="180"
+        placeholder="Pie de foto o recuerdo del internado..."
+      />
+      <button
+        type="submit"
+        class="dtmf-album-submit-btn"
+        id="dtmf-album-send"
+      >
+        SUBIR
+      </button>
+    </div>
+  </form>
+
+  <!-- Feed de fotos en vivo -->
+  <div
+    class="dtmf-album-feed"
+    id="dtmf-album-feed"
+    role="log"
+    aria-live="polite"
+    aria-label="Fotos publicadas en DtMF de mi Internado"
+  ></div>
+</aside>
+
+<!-- Visor ampliado (lightbox) para ver foto y descargar -->
+<div class="dtmf-lightbox" id="dtmf-lightbox" hidden>
+  <img id="dtmf-lightbox-img" class="dtmf-lightbox-img" alt="Foto ampliada del internado" />
+  <div class="dtmf-lightbox-bar">
+    <span id="dtmf-lightbox-caption"></span>
+    <a id="dtmf-lightbox-download" class="dtmf-photo-btn" download="dtmf-internado.jpg">
+      ⬇ Descargar
+    </a>
+    <button type="button" class="dtmf-photo-btn" id="dtmf-lightbox-close">
+      ✕ Cerrar
+    </button>
+  </div>
+</div>
   
 <script>
 
@@ -7320,6 +7898,436 @@ function pulsarLucesNavidad(el) {
       }
     });
   }
+</script>
+
+<!-- === MÓDULO EN VIVO: DtMF DE MI INTERNADO (REALTIME DATABASE) === -->
+<script type="module">
+  import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import {
+    getDatabase,
+    ref,
+    push,
+    onChildAdded,
+    query,
+    limitToLast
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+  const ALBUM_FIREBASE_CONFIG = {
+    apiKey: window.__FIREBASE_API_KEY__ || "",
+    authDomain: "perrito-chat-ef903.firebaseapp.com",
+    databaseURL: "https://perrito-chat-ef903-default-rtdb.firebaseio.com",
+    projectId: "perrito-chat-ef903",
+    storageBucket: "perrito-chat-ef903.firebasestorage.app",
+    appId: window.__FIREBASE_APP_ID__ || ""
+  };
+
+  function resolveAlbumFirebaseConfig() {
+    if (window.firebaseConfig && window.firebaseConfig.databaseURL) {
+      return window.firebaseConfig;
+    }
+    return ALBUM_FIREBASE_CONFIG;
+  }
+
+  const albumCfg = resolveAlbumFirebaseConfig();
+  const albumApp = getApps().length ? getApps()[0] : initializeApp(albumCfg);
+  const albumDb = getDatabase(albumApp, albumCfg.databaseURL || "https://perrito-chat-ef903-default-rtdb.firebaseio.com");
+  const fotosRef = ref(albumDb, "album_dtmf/fotos");
+
+  const tabEl = document.getElementById("dtmf-album-tab");
+  const badgeEl = document.getElementById("dtmf-album-badge");
+  const toastEl = document.getElementById("dtmf-album-toast");
+  const toastAuthorEl = document.getElementById("dtmf-album-toast-author");
+  const toastTimeEl = document.getElementById("dtmf-album-toast-time");
+  const toastBodyEl = document.getElementById("dtmf-album-toast-body");
+  const backdropEl = document.getElementById("dtmf-album-backdrop");
+  const drawerEl = document.getElementById("dtmf-album-drawer");
+  const closeBtn = document.getElementById("dtmf-album-close");
+  const statusEl = document.getElementById("dtmf-album-status");
+  const formEl = document.getElementById("dtmf-album-form");
+  const nickInput = document.getElementById("dtmf-album-nick");
+  const fileInput = document.getElementById("dtmf-album-file");
+  const clearBtn = document.getElementById("dtmf-album-clear-btn");
+  const previewBox = document.getElementById("dtmf-album-preview");
+  const previewImg = document.getElementById("dtmf-album-preview-img");
+  const previewMeta = document.getElementById("dtmf-album-preview-meta");
+  const captionInput = document.getElementById("dtmf-album-caption");
+  const sendBtn = document.getElementById("dtmf-album-send");
+  const scrollBtn = document.getElementById("dtmf-album-scroll-btn");
+  const feedEl = document.getElementById("dtmf-album-feed");
+
+  const lightboxEl = document.getElementById("dtmf-lightbox");
+  const lightboxImg = document.getElementById("dtmf-lightbox-img");
+  const lightboxCaption = document.getElementById("dtmf-lightbox-caption");
+  const lightboxDownload = document.getElementById("dtmf-lightbox-download");
+  const lightboxClose = document.getElementById("dtmf-lightbox-close");
+
+  const NICK_STORAGE_KEY = "dtmf_album_nick_v1";
+  const seenPhotoKeys = new Set();
+  let isAlbumOpen = false;
+  let hasInitialSnapshot = false;
+  let unreadPhotos = 0;
+  let pendingPhotoDataUrl = "";
+  let toastTimer = null;
+  let audioCtx = null;
+
+  if (nickInput) {
+    nickInput.value = localStorage.getItem(NICK_STORAGE_KEY) || "";
+    nickInput.addEventListener("input", () => {
+      localStorage.setItem(NICK_STORAGE_KEY, nickInput.value.trim());
+    });
+  }
+
+  function playAlbumBlip() {
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      if (!audioCtx) audioCtx = new AudioContextClass();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(740, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(1040, audioCtx.currentTime + 0.08);
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.14);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.14);
+    } catch (_) {}
+  }
+
+  function notifySystemPhoto(autor, texto) {
+    if (!("Notification" in window)) return;
+    if (document.visibilityState === "visible" && isAlbumOpen) return;
+    if (Notification.permission === "granted") {
+      try {
+        new Notification(`DtMF · ${autor}`, {
+          body: texto || "Nueva foto publicada en el álbum",
+          silent: false
+        });
+      } catch (_) {}
+    } else if (Notification.permission === "default") {
+      Notification.requestPermission().catch(() => {});
+    }
+  }
+
+  function updateAlbumBadge() {
+    if (!badgeEl || !tabEl) return;
+    if (unreadPhotos > 0 && !isAlbumOpen) {
+      badgeEl.textContent = unreadPhotos > 99 ? "99+" : String(unreadPhotos);
+      badgeEl.hidden = false;
+      tabEl.classList.add("has-unread");
+    } else {
+      unreadPhotos = 0;
+      badgeEl.textContent = "0";
+      badgeEl.hidden = true;
+      tabEl.classList.remove("has-unread");
+    }
+  }
+
+  function showAlbumToast(autor, hora, texto) {
+    if (!toastEl || isAlbumOpen) return;
+    if (toastAuthorEl) toastAuthorEl.textContent = `📷 ${autor || "MIP ISSET"}`;
+    if (toastTimeEl) toastTimeEl.textContent = hora || "AHORA";
+    if (toastBodyEl) toastBodyEl.textContent = texto || "Subió una foto al álbum DtMF";
+    toastEl.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toastEl.hidden = true;
+    }, 4500);
+  }
+
+  function setAlbumOpen(open) {
+    isAlbumOpen = Boolean(open);
+    if (drawerEl) {
+      drawerEl.classList.toggle("is-open", isAlbumOpen);
+      drawerEl.setAttribute("aria-hidden", String(!isAlbumOpen));
+    }
+    if (backdropEl) backdropEl.hidden = !isAlbumOpen;
+    if (tabEl) tabEl.setAttribute("aria-expanded", String(isAlbumOpen));
+    if (toastEl && isAlbumOpen) toastEl.hidden = true;
+
+    if (isAlbumOpen) {
+      updateAlbumBadge();
+      if ("Notification" in window && Notification.permission === "default") {
+        Notification.requestPermission().catch(() => {});
+      }
+      if (feedEl) {
+        requestAnimationFrame(() => {
+          feedEl.scrollTop = feedEl.scrollHeight;
+        });
+      }
+    }
+  }
+
+  if (tabEl) {
+    tabEl.addEventListener("click", () => setAlbumOpen(!isAlbumOpen));
+  }
+  if (closeBtn) {
+    closeBtn.addEventListener("click", () => setAlbumOpen(false));
+  }
+  if (backdropEl) {
+    backdropEl.addEventListener("click", () => setAlbumOpen(false));
+  }
+  if (toastEl) {
+    toastEl.addEventListener("click", () => setAlbumOpen(true));
+  }
+
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape") {
+      if (lightboxEl && !lightboxEl.hidden) {
+        lightboxEl.hidden = true;
+        return;
+      }
+      if (isAlbumOpen) setAlbumOpen(false);
+    }
+  });
+
+  document.querySelectorAll(".dtmf-tag-chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      if (!captionInput) return;
+      const tag = chip.getAttribute("data-tag") || "";
+      if (!captionInput.value.startsWith(tag)) {
+        captionInput.value = `${tag}${captionInput.value}`;
+      }
+      captionInput.focus();
+    });
+  });
+
+  function clearSelectedPhoto() {
+    pendingPhotoDataUrl = "";
+    if (fileInput) fileInput.value = "";
+    if (previewBox) previewBox.hidden = true;
+    if (previewImg) previewImg.removeAttribute("src");
+    if (previewMeta) previewMeta.textContent = "Listo para publicar";
+  }
+
+  if (clearBtn) {
+    clearBtn.addEventListener("click", clearSelectedPhoto);
+  }
+
+  function compressImageFile(file, maxWidth = 880, quality = 0.75) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("No se pudo leer la imagen"));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error("Formato de imagen no compatible"));
+        img.onload = () => {
+          let width = img.width;
+          let height = img.height;
+          if (width > maxWidth) {
+            height = Math.round((height * maxWidth) / width);
+            width = maxWidth;
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+          const dataUrl = canvas.toDataURL("image/jpeg", quality);
+          resolve({ dataUrl, width, height });
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  if (fileInput) {
+    fileInput.addEventListener("change", async () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) {
+        clearSelectedPhoto();
+        return;
+      }
+      if (!file.type.startsWith("image/")) {
+        alert("Selecciona un archivo de imagen válido.");
+        clearSelectedPhoto();
+        return;
+      }
+      try {
+        if (previewMeta) previewMeta.textContent = "Optimizando imagen...";
+        if (previewBox) previewBox.hidden = false;
+        const { dataUrl, width, height } = await compressImageFile(file, 880, 0.75);
+        if (dataUrl.length > 1050000) {
+          const fallback = await compressImageFile(file, 720, 0.65);
+          pendingPhotoDataUrl = fallback.dataUrl;
+          if (previewImg) previewImg.src = fallback.dataUrl;
+          if (previewMeta) {
+            previewMeta.textContent = `Lista (${fallback.width}×${fallback.height}px)`;
+          }
+        } else {
+          pendingPhotoDataUrl = dataUrl;
+          if (previewImg) previewImg.src = dataUrl;
+          if (previewMeta) {
+            previewMeta.textContent = `Lista (${width}×${height}px)`;
+          }
+        }
+      } catch (err) {
+        clearSelectedPhoto();
+        alert("No se pudo procesar la foto. Intenta con otra.");
+      }
+    });
+  }
+
+  function openLightbox(src, captionText) {
+    if (!lightboxEl || !lightboxImg) return;
+    lightboxImg.src = src;
+    if (lightboxCaption) lightboxCaption.textContent = captionText || "";
+    if (lightboxDownload) {
+      lightboxDownload.href = src;
+      lightboxDownload.setAttribute("download", `dtmf-internado-${Date.now()}.jpg`);
+    }
+    lightboxEl.hidden = false;
+  }
+
+  if (lightboxClose && lightboxEl) {
+    lightboxClose.addEventListener("click", () => {
+      lightboxEl.hidden = true;
+    });
+  }
+  if (lightboxEl) {
+    lightboxEl.addEventListener("click", (ev) => {
+      if (ev.target === lightboxEl) lightboxEl.hidden = true;
+    });
+  }
+
+  function renderPhotoCard(key, item) {
+    if (!feedEl || seenPhotoKeys.has(key)) return;
+    seenPhotoKeys.add(key);
+
+    const card = document.createElement("article");
+    card.className = "dtmf-photo-card";
+
+    const img = document.createElement("img");
+    img.className = "dtmf-photo-img";
+    img.src = item.foto || "";
+    img.alt = item.texto || "Foto del internado";
+    img.loading = "lazy";
+    img.addEventListener("click", () => openLightbox(item.foto || "", item.texto || ""));
+
+    const cap = document.createElement("div");
+    cap.className = "dtmf-photo-caption";
+    cap.textContent = item.texto || "Recuerdo del internado";
+
+    const foot = document.createElement("div");
+    foot.className = "dtmf-photo-foot";
+
+    const authorSpan = document.createElement("span");
+    authorSpan.textContent = `🩺 ${item.autor || "MIP ISSET"}`;
+
+    const metaSpan = document.createElement("span");
+    metaSpan.textContent = `${item.fecha || ""} · ${item.hora || ""}`.replace(/^ · | · $/g, "");
+
+    foot.appendChild(authorSpan);
+    foot.appendChild(metaSpan);
+
+    const actions = document.createElement("div");
+    actions.className = "dtmf-photo-actions";
+
+    const zoomBtn = document.createElement("button");
+    zoomBtn.type = "button";
+    zoomBtn.className = "dtmf-photo-btn";
+    zoomBtn.textContent = "🔍 Ver grande";
+    zoomBtn.addEventListener("click", () => openLightbox(item.foto || "", item.texto || ""));
+
+    const dlLink = document.createElement("a");
+    dlLink.className = "dtmf-photo-btn";
+    dlLink.href = item.foto || "#";
+    dlLink.download = `dtmf-${key}.jpg`;
+    dlLink.textContent = "⬇ Guardar";
+
+    actions.appendChild(zoomBtn);
+    actions.appendChild(dlLink);
+
+    card.appendChild(img);
+    card.appendChild(cap);
+    card.appendChild(foot);
+    card.appendChild(actions);
+    feedEl.appendChild(card);
+
+    if (isAlbumOpen) {
+      feedEl.scrollTop = feedEl.scrollHeight;
+    }
+  }
+
+  if (scrollBtn && feedEl) {
+    scrollBtn.addEventListener("click", () => {
+      feedEl.scrollTop = feedEl.scrollHeight;
+    });
+  }
+
+  if (formEl) {
+    formEl.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      if (!pendingPhotoDataUrl) {
+        alert("Primero elige o toma una foto para publicar en DtMF de mi Internado.");
+        return;
+      }
+
+      const autor = (nickInput && nickInput.value.trim()) || "MIP ISSET";
+      const texto = (captionInput && captionInput.value.trim()) || "Recuerdo del internado";
+      const now = new Date();
+      const hora = now.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" });
+      const fecha = now.toLocaleDateString("es-MX", { day: "2-digit", month: "short" });
+
+      if (sendBtn) {
+        sendBtn.disabled = true;
+        sendBtn.textContent = "SUBIENDO...";
+      }
+
+      try {
+        await push(fotosRef, {
+          autor,
+          texto,
+          foto: pendingPhotoDataUrl,
+          hora,
+          fecha,
+          ts: Date.now()
+        });
+        clearSelectedPhoto();
+        if (captionInput) captionInput.value = "";
+      } catch (err) {
+        alert("No se pudo publicar la foto. Revisa las reglas de Realtime Database.");
+      } finally {
+        if (sendBtn) {
+          sendBtn.disabled = false;
+          sendBtn.textContent = "SUBIR";
+        }
+      }
+    });
+  }
+
+  if (statusEl) {
+    statusEl.textContent = "● EN VIVO";
+  }
+
+  const recentPhotosQuery = query(fotosRef, limitToLast(60));
+
+  setTimeout(() => {
+    hasInitialSnapshot = true;
+  }, 1200);
+
+  onChildAdded(recentPhotosQuery, (snap) => {
+    const key = snap.key;
+    const val = snap.val();
+    if (!key || !val || !val.foto) return;
+
+    const alreadyRendered = seenPhotoKeys.has(key);
+    renderPhotoCard(key, val);
+
+    if (!alreadyRendered && hasInitialSnapshot) {
+      playAlbumBlip();
+      notifySystemPhoto(val.autor, val.texto);
+      if (!isAlbumOpen) {
+        unreadPhotos += 1;
+        updateAlbumBadge();
+        showAlbumToast(val.autor, val.hora, val.texto);
+      }
+    }
+  });
 </script>
   
 </body>
