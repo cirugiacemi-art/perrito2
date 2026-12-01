@@ -5708,10 +5708,13 @@ texto = texto.replace(/\*{0,2}\s*VALORES\s+RECOMENDADOS\s+POR\s+LA\s+AMERICAN\s+
 texto = texto.replace(/\b(?:NORMAL|PREDIABETES|DIABETES)\s*:\s*(?:MENOR\s+A|IGUAL\s+O\s+MAYOR\s+A)?\s*\d+(?:\.\d+)?\s*%?(?:\s*A\s*\d+(?:\.\d+)?\s*%?)?/gi, ' ');
 texto = texto.replace(/\bNGSP\b/gi, ' ');
 
-// Limpieza específica del nuevo formato de Química Sanguínea y Electrolitos
-texto = texto.replace(/M[eé]todo\s*:\s*(?:Potenciometr[ií]a|Espectrofotometr[ií]a\s+Automatizada\s+de\s+Qu[ií]mica\s+Seca)\.?/gi, ' ');
-texto = texto.replace(/\b(?:mmol\/L|mg\/dL)\b/gi, ' ');
-texto = texto.replace(/\b\d+(?:\.\d+)?\s*-\s*\d+(?:\.\d+)?\b/g, ' ');
+// Limpieza previa para que analitos pegados (GLUCOSA, CREATININA, SODIO, POTASIO, CLORO) no se estorben
+texto = texto.replace(/M[eé]todo\s*:\s*[^\n]+/gi, ' ');
+texto = texto.replace(/\b(?:mg\s*\/\s*dL|mmol\/L)\b/gi, ' ');
+texto = texto.replace(/[+-]?\d+(?:\.\d+)?\s*(?:-|a)\s*[+-]?\d+(?:\.\d+)?/gi, ' ');
+// Separa letras de números o símbolos pegados sin romper decimales (ej: "130SODIO" -> "130 SODIO", "Na+135" -> "Na+ 135")
+texto = texto.replace(/([a-zA-ZáéíóúÁÉÍÓÚ+\-])(\d)/g, '$1 $2');
+texto = texto.replace(/(\d)([a-zA-ZáéíóúÁÉÍÓÚ])/g, '$1 $2');
 
   // Limpieza específica del nuevo formato de Gasometrías
 texto = texto.replace(/Medido\s*\(\s*[\d.]+\s*°\s*\)/gi, ' ');
@@ -5784,23 +5787,20 @@ texto = texto.replace(/\s-\s*\d+(?:\.\d+)?\b/g, ' ');
         { clave: 'SO2c', regex: /SO2c\s*([\d\.]+)/i },
         { clave: 'THbc', regex: /THbc\s*([\d\.]+)/i },
 
-      // GAR (soporta formato anterior y nuevo formato de gasometría)
-  { clave: 'pH', regex: /\bpH\b\s*([\d.]+)/i },
-  { clave: 'pCO2', regex: /\bpCO2\b\s*([\d.]+)/i },
-  { clave: 'pO2', regex: /\bpO2\b\s*([\d.]+)/i },
-  { clave: 'Na', regex: /\bNa\+?\b\s*([\d.]+)/i },
-  { clave: 'K', regex: /\bK\+?\b\s*([\d.]+)/i },
-  { clave: 'Ca', regex: /\bCa\+\+(?!\s*\(7\.4\))\s*([\d.]+)|\bCa\b\s*([\d.]+)/i },
-  { clave: 'Glu', regex: /\bGlu\b\s*([\d.]+)/i },
-  { clave: 'Lac', regex: /\bLac\b\s*([\d.]+)/i },
-  { clave: 'Htc', regex: /\bHtc\b\s*([\d.]+)|\bHct\b\s*([\d.]+)/i },
-  { clave: 'HCO3', regex: /\bHCO3(?:-\(c\))?\b\s*([\d.]+)/i },
-  { clave: 'HCO3std', regex: /\bHCO3-?std\b\s*([\d.]+)/i },
-  { clave: 'TCO2', regex: /\bTCO2\b\s*([\d.]+)/i },
-  { clave: 'BEecf', regex: /\bBEE?ecf\b\s*([+-]?[\d.]+)/i },
-  { clave: 'BE(B)', regex: /\bBE\(B\)\b\s*([+-]?[\d.]+)/i },
-  { clave: 'SO2c', regex: /\bsO2(?:\(c\))?\b\s*([\d.]+)/i },
-  { clave: 'THbc', regex: /\btHb(?:\(c\))?\b\s*([\d.]+)/i },
+// GASOMETRÍA ARTERIAL / VENOSA (GAR) — un solo grupo de captura en match[1]
+  { clave: 'pH',      regex: /(?:^|[\s:;])pH(?:\s|\:|=)+(\d+(?:\.\d+)?)/i },
+  { clave: 'pCO2',    regex: /(?:^|[\s:;])pCO2(?:\s|\:|=)+(\d+(?:\.\d+)?)/i },
+  { clave: 'pO2',     regex: /(?:^|[\s:;])pO2(?:\s|\:|=)+(\d+(?:\.\d+)?)/i },
+  { clave: 'Glu',     regex: /(?:^|[\s:;])Glu(?:\s|\:|=)+(\d+(?:\.\d+)?)/i },
+  { clave: 'Lac',     regex: /(?:^|[\s:;])Lac(?:\s|\:|=)+(\d+(?:\.\d+)?)/i },
+  { clave: 'Htc',     regex: /(?:^|[\s:;])(?:Htc|Hct)(?:\s|\:|=)+(\d+(?:\.\d+)?)/i },
+  { clave: 'HCO3',    regex: /(?:^|[\s:;])HCO3(?:-\(c\))?(?:\s|\:|=)+(\d+(?:\.\d+)?)/i },
+  { clave: 'HCO3std', regex: /(?:^|[\s:;])HCO3-?std(?:\s|\:|=)+(\d+(?:\.\d+)?)/i },
+  { clave: 'TCO2',    regex: /(?:^|[\s:;])TCO2(?:\s|\:|=)+(\d+(?:\.\d+)?)/i },
+  { clave: 'BEecf',   regex: /(?:^|[\s:;])BEE?ecf(?:\s|\:|=)+([+-]?\d+(?:\.\d+)?)/i },
+  { clave: 'BE(B)',   regex: /(?:^|[\s:;])BE\(B\)(?:\s|\:|=)+([+-]?\d+(?:\.\d+)?)/i },
+  { clave: 'SO2c',    regex: /(?:^|[\s:;])sO2(?:\(c\))?(?:\s|\:|=)+(\d+(?:\.\d+)?)/i },
+  { clave: 'THbc',    regex: /(?:^|[\s:;])tHb(?:\(c\))?(?:\s|\:|=)+(\d+(?:\.\d+)?)/i },
 
         // Química Sanguínea (QS) / Electrolitos
         { clave: 'GLUC', regex: /\b(?:glucosa|glu)\b\s*[:=]?\s*(\d+(?:\.\d+)?)/i },
@@ -5814,18 +5814,23 @@ texto = texto.replace(/\s-\s*\d+(?:\.\d+)?\b/g, ' ');
         { clave: 'CA', regex: /(?:calcio|\bca\b)\s*[:=]?\s*(\d+(?:\.\d+)?)/i },
         { clave: 'MG', regex: /(?:magnesio|\bmg\b)\s*[:=]?\s*(\d+(?:\.\d+)?)/i },
 
- // Química Sanguínea (QS) y Electrolitos
-  { clave: 'GLUC', regex: /\b(?:glucosa|glu)\b\s*[:=]?\s*(\d+(?:\.\d+)?)/i },
-  { clave: 'CREAT', regex: /(?:creatinina|creat)\D*(\d+(?:\.\d+)?)/i },
-  { clave: 'UREA', regex: /(?:urea)\D*(\d+(?:\.\d+)?)/i },
-  { clave: 'BUN', regex: /(?:nitr[oó]geno\s*ureico|bun)\D*(\d+(?:\.\d+)?)/i },
-  { clave: 'AC_URICO', regex: /(?:ácido\s*úrico|acido\s*urico)\D*(\d+(?:\.\d+)?)/i },
-  { clave: 'NA', regex: /(?:sodio(?:\s*\(\s*na\+?\s*\))?|\bna\+?\b)\s*[:=]?\s*(\d+(?:\.\d+)?)/i },
-  { clave: 'K', regex: /(?:potasio(?:\s*\(\s*k\+?\s*\))?|\bk\+?\b)\s*[:=]?\s*(\d+(?:\.\d+)?)/i },
-  { clave: 'CL', regex: /(?:cloro(?:\s*\(\s*cl-?\s*\))?|\bcl-?\b)\s*[:=]?\s*(\d+(?:\.\d+)?)/i },
-  { clave: 'CA', regex: /(?:calcio(?:\s*\(\s*ca\+\+\s*\))?|\bca\+\+|\bca\b)\s*[:=]?\s*(\d+(?:\.\d+)?)/i },
-  { clave: 'MG', regex: /(?:magnesio(?:\s*\(\s*mg\+\+\s*\))?|\bmg\b)\s*[:=]?\s*(\d+(?:\.\d+)?)/i },
+// ELECTROLITOS Y QUÍMICA SANGUÍNEA (un solo grupo de captura en match[1])
+  { clave: 'GLUC',     regex: /(?:^|[\s:;])(?:glucosa|glu)(?:\s|\:|=)+(\d+(?:\.\d+)?)/i },
+  { clave: 'CREAT',    regex: /(?:^|[\s:;])(?:creatinina|creat)[^0-9\n]{0,12}(\d+(?:\.\d+)?)/i },
+  { clave: 'UREA',     regex: /(?:^|[\s:;])urea[^0-9\n]{0,12}(\d+(?:\.\d+)?)/i },
+  { clave: 'BUN',      regex: /(?:^|[\s:;])(?:nitr[oó]geno\s*ureico|bun)[^0-9\n]{0,12}(\d+(?:\.\d+)?)/i },
+  { clave: 'AC_URICO', regex: /(?:^|[\s:;])(?:[aá]cido\s*[uú]rico)[^0-9\n]{0,12}(\d+(?:\.\d+)?)/i },
+  { clave: 'NA',       regex: /(?:^|[\s:;])(?:sodio(?:\s*\(\s*na\+?\s*\))?|na\+)(?:\s|\:|=)+(\d+(?:\.\d+)?)/i },
+  { clave: 'K',        regex: /(?:^|[\s:;])(?:potasio(?:\s*\(\s*k\+?\s*\))?|k\+)(?:\s|\:|=)+(\d+(?:\.\d+)?)/i },
+  { clave: 'CA',       regex: /(?:^|[\s:;])(?:calcio(?:\s*\(\s*ca\+\+\s*\))?|ca\+\+(?!\s*\(7\.4\)))(?:\s|\:|=)+(\d+(?:\.\d+)?)/i },
+  { clave: 'CL',       regex: /(?:^|[\s:;])(?:cloro(?:\s*\(\s*cl-?\s*\))?|cl-)(?:\s|\:|=)+(\d+(?:\.\d+)?)/i },
+  { clave: 'MG',       regex: /(?:^|[\s:;])(?:magnesio(?:\s*\(\s*mg\+\+\s*\))?|mg)(?:\s|\:|=)+(\d+(?:\.\d+)?)/i },
 
+// Electrolitos séricos (incluso si van pegados a GLUCOSA, CREATININA, UREA, BUN, etc.)
+  { clave: 'NA', regex: /(?:SODIO(?:\s*\(\s*NA\+?\s*\))?|NA\+?)(?:[^0-9A-Za-z\n]{0,15}|[:=\s]+)([0-9]+(?:\.[0-9]+)?)/i },
+  { clave: 'K',  regex: /(?:POTASIO(?:\s*\(\s*K\+?\s*\))?|K\+?)(?:[^0-9A-Za-z\n]{0,15}|[:=\s]+)([0-9]+(?:\.[0-9]+)?)/i },
+  { clave: 'CL', regex: /(?:CLORO(?:\s*\(\s*CL-?\s*\))?|CL-?)(?:[^0-9A-Za-z\n]{0,15}|[:=\s]+)([0-9]+(?:\.[0-9]+)?)/i },
+      
         // Tiempos de Coagulación
         { clave: 'TP', regex: /(?:tp|tiempo\s*de\s*protrombina)\D*(\d+(?:\.\d+)?)/i },
         { clave: 'TPT', regex: /(?:tpt|ttpa|ttp|parcial)\D*?(\d+(?:\.\d+)?)/i },
