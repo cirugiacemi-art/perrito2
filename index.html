@@ -5917,37 +5917,76 @@ texto = texto.replace(/\s-\s*\d+(?:\.\d+)?\b/g, ' ');
         { clave: 'VDRL', regex: /(?:vdrl|rpr|sífilis|sifilis)\b[^a-záéíóúñÑ]*(negativo|no\s*reactivo|positivo|reactivo)/i }
     ];
 
-    const hallazgos = [];
-  const textoLimpio = texto.replace(/\r?\n/g, ' ');
+  const hallazgos = [];
+const textoLimpio = texto.replace(/\r?\n/g, ' ');
 
-  diccParams.forEach(item => {
-    // Si ya existe un valor previo de gasometría con el mismo nombre base, omitimos el repetido de la química
-    const claveUpper = item.clave.toUpperCase();
-    if (['GLUC', 'NA', 'K', 'CA', 'PH_O', 'GLUC_O'].includes(claveUpper)) {
-      const yaExiste = hallazgos.some(h => {
-        if (h.startsWith('Glu ') || h.startsWith('GLUC ') || h.startsWith('GLUCOSA ')) return true;
-        if (claveUpper === 'NA' && h.startsWith('Na ')) return true;
-        if (claveUpper === 'K' && h.startsWith('K ')) return true;
-        if (claveUpper === 'CA' && h.startsWith('Ca ')) return true;
-        if (claveUpper === 'PH_O' && h.startsWith('pH ')) return true;
-        return false;
-      });
-      if (yaExiste) return; // Omitir duplicado de gasometría
-    }
+function limpiarEspaciosHallazgo(str) {
+  return String(str || '').replace(/\s+/g, ' ').trim();
+}
 
-    const match = textoLimpio.match(item.regex);
-    if (match && match[1] && match[1].trim()) {
-      const resultadoItem = `${item.clave} ${match[1].trim()}`;
-      if (!hallazgos.includes(resultadoItem)) {
-        hallazgos.push(resultadoItem);
-      }
-    }
-  });
-
-  const salida = hallazgos.join(' | ');
-  if (outputElement) {
-    outputElement.innerText = salida || "No se detectaron parámetros reconocidos.";
+function agregarHallazgoUnico(textoItem) {
+  const limpio = limpiarEspaciosHallazgo(textoItem);
+  if (!limpio) return;
+  if (!hallazgos.some(h => limpiarEspaciosHallazgo(h) === limpio)) {
+    hallazgos.push(` ${limpio} `);
   }
+}
+
+function esCoincidenciaGaso(fuente, matchObj) {
+  if (!matchObj || typeof matchObj.index !== 'number') return false;
+  const inicio = Math.max(0, matchObj.index - 80);
+  const fin = Math.min(fuente.length, matchObj.index + matchObj[0].length + 80);
+  const ventana = fuente.slice(inicio, fin);
+
+  // Marca de gasometría: Na+ / K+ / Ca++ (con signos +/++), pH, pCO2, PO2, HCO3, BEEecf, sO2(c), Medido/Calculado
+  const tieneSignoIonGaso = /(?:^|[\s:])(?:Na\+|K\+|Ca\+\+(?!\s*\(7\.4\)))\b/i.test(matchObj[0]);
+  const tieneMarcadorGaso = /\b(?:pH|pCO2|pO2|PO2|HCO3|TCO2|BEE?ecf|BE\(B\)|sO2\(c\)|tHb\(c\)|Ca\+\+\(7\.4\)|Medido|Calculado)\b/i.test(ventana);
+  const tieneMarcadorQS = /\b(?:SODIO\s*\(\s*Na\+?\s*\)|POTASIO\s*\(\s*K\+?\s*\)|CLORO\s*\(\s*Cl-?\s*\)|GLUCOSA|UREA|NITROGENO\s+UREICO|BUN|CREATININA)\b/i.test(ventana);
+
+  if (tieneSignoIonGaso && !tieneMarcadorQS) return true;
+  if (tieneMarcadorGaso && !tieneMarcadorQS) return true;
+  return false;
+}
+
+diccParams.forEach(item => {
+  const claveUpper = item.clave.toUpperCase();
+  const match = textoLimpio.match(item.regex);
+  if (!match || !match[1] || !match[1].trim()) return;
+
+  const valor = match[1].trim();
+  const esCompartida = ['GLUC', 'NA', 'K', 'CA', 'CL', 'PH_O', 'GLUC_O'].includes(claveUpper);
+
+  if (!esCompartida) {
+    agregarHallazgoUnico(`${item.clave} ${valor}`);
+    return;
+  }
+
+  const vieneDeGaso = esCoincidenciaGaso(textoLimpio, match);
+  const prefijoBase =
+    claveUpper === 'NA' ? 'Na' :
+    claveUpper === 'K' ? 'K' :
+    claveUpper === 'CA' ? 'Ca' :
+    claveUpper === 'CL' ? 'Cl' :
+    claveUpper === 'PH_O' ? 'pH' :
+    (claveUpper === 'GLUC' || claveUpper === 'GLUC_O') ? 'Glu' : item.clave;
+
+  // Si viene de gasometría, se etiqueta como _GAS cuando ya existe el mismo ion/parámetro de QS, o se guarda como GAS
+  const etiquetaFinal = vieneDeGaso ? `${prefijoBase}_GAS` : `${item.clave}`;
+
+  // Evita pisar el otro bloque si ambos están presentes (ej. Na_GAS vs NA)
+  const yaExisteMismaEtiqueta = hallazgos.some(h => {
+    const t = limpiarEspaciosHallazgo(h);
+    return t.startsWith(`${etiquetaFinal} `);
+  });
+  if (yaExisteMismaEtiqueta) return;
+
+  agregarHallazgoUnico(`${etiquetaFinal} ${valor}`);
+});
+
+const salida = hallazgos.join(' | ');
+if (outputElement) {
+  outputElement.innerText = salida || "No se detectaron parámetros reconocidos.";
+}
 }
   
 function copiarResultado() {
