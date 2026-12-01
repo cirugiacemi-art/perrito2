@@ -5703,6 +5703,24 @@ function procesarLaboratorios() {
     texto = texto.replace(/\.{2,}/g, ' ');
     texto = texto.replace(/\s+/g, ' ');
 
+  // Limpieza específica del nuevo formato de Hemoglobina Glucosilada (HbA1c)
+texto = texto.replace(/\*{0,2}\s*VALORES\s+RECOMENDADOS\s+POR\s+LA\s+AMERICAN\s+DIABETES\s+ASSOCIATION\s*\(\s*ADA\s*\)\s*\*{0,2}\s*\d+(?:\.\d+)?/gi, ' ');
+texto = texto.replace(/\b(?:NORMAL|PREDIABETES|DIABETES)\s*:\s*(?:MENOR\s+A|IGUAL\s+O\s+MAYOR\s+A)?\s*\d+(?:\.\d+)?\s*%?(?:\s*A\s*\d+(?:\.\d+)?\s*%?)?/gi, ' ');
+texto = texto.replace(/\bNGSP\b/gi, ' ');
+
+// Limpieza específica del nuevo formato de Química Sanguínea y Electrolitos
+texto = texto.replace(/M[eé]todo\s*:\s*(?:Potenciometr[ií]a|Espectrofotometr[ií]a\s+Automatizada\s+de\s+Qu[ií]mica\s+Seca)\.?/gi, ' ');
+texto = texto.replace(/\b(?:mmol\/L|mg\/dL)\b/gi, ' ');
+texto = texto.replace(/\b\d+(?:\.\d+)?\s*-\s*\d+(?:\.\d+)?\b/g, ' ');
+
+  // Limpieza específica del nuevo formato de Gasometrías
+texto = texto.replace(/Medido\s*\(\s*[\d.]+\s*°\s*\)/gi, ' ');
+texto = texto.replace(/\bCalculado\b/gi, ' ');
+texto = texto.replace(/\bTemp\.?\s*[\d.]+\s*°?\s*C?\b/gi, ' ');
+texto = texto.replace(/\b(?:mmHg|mmol\/L|mg\s*\/\s*dL)\b/gi, ' ');
+texto = texto.replace(/[+-]?\d+(?:\.\d+)?\s*(?:-|a)\s*[+-]?\d+(?:\.\d+)?/gi, ' ');
+texto = texto.replace(/\s-\s*\d+(?:\.\d+)?\b/g, ' ');
+  
     const diccParams = [
         // Biometría Hemática (BH)
         { clave: 'ERI', regex: /\b(?:eritrocitos|glóbulos\s*rojos|rbc)\b\D*(\d+\.\d+)/i },
@@ -5720,6 +5738,7 @@ function procesarLaboratorios() {
         { clave: 'BASO', regex: /\b(?:basofilos|basófilos|baso)\b\D*(\d+(?:\.\d+)?)/i },
         { clave: 'PLAQ', regex: /\b(?:plaquetas|plq|plt|plaq)\b\D*(\d+(?:\.\d+)?)/i },
         { clave: 'OBSERVACION', regex: /observaci[oó]n[:\s\r\n]+([a-záéíóúñÑ0-9\s,\.]+?)(?=\s*n\/a|\s*$)/i },
+      { clave: 'HBA1C', regex: /\b(?:hemoglobina\s*glucosilada|hba1c)\b[^0-9]*(\d+(?:\.\d+)?)/i },
 
       // Biometría Hemática (BH) - soporta formato anterior y nuevo formato ISSET
   { clave: 'ERI', regex: /\b(?:eritrocitos|glóbulos\s*rojos|rbc)\b[:.\s]*(\d+(?:\.\d+)?)/i },
@@ -5795,11 +5814,11 @@ function procesarLaboratorios() {
         { clave: 'CA', regex: /(?:calcio|\bca\b)\s*[:=]?\s*(\d+(?:\.\d+)?)/i },
         { clave: 'MG', regex: /(?:magnesio|\bmg\b)\s*[:=]?\s*(\d+(?:\.\d+)?)/i },
 
-      // Química Sanguínea (QS) / Electrolitos (soporta formato anterior y nuevo formato)
+ // Química Sanguínea (QS) y Electrolitos
   { clave: 'GLUC', regex: /\b(?:glucosa|glu)\b\s*[:=]?\s*(\d+(?:\.\d+)?)/i },
   { clave: 'CREAT', regex: /(?:creatinina|creat)\D*(\d+(?:\.\d+)?)/i },
   { clave: 'UREA', regex: /(?:urea)\D*(\d+(?:\.\d+)?)/i },
-  { clave: 'BUN', regex: /(?:bun)\D*(\d+(?:\.\d+)?)/i },
+  { clave: 'BUN', regex: /(?:nitr[oó]geno\s*ureico|bun)\D*(\d+(?:\.\d+)?)/i },
   { clave: 'AC_URICO', regex: /(?:ácido\s*úrico|acido\s*urico)\D*(\d+(?:\.\d+)?)/i },
   { clave: 'NA', regex: /(?:sodio(?:\s*\(\s*na\+?\s*\))?|\bna\+?\b)\s*[:=]?\s*(\d+(?:\.\d+)?)/i },
   { clave: 'K', regex: /(?:potasio(?:\s*\(\s*k\+?\s*\))?|\bk\+?\b)\s*[:=]?\s*(\d+(?:\.\d+)?)/i },
