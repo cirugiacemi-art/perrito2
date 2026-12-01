@@ -5917,8 +5917,11 @@ texto = texto.replace(/\s-\s*\d+(?:\.\d+)?\b/g, ' ');
         { clave: 'VDRL', regex: /(?:vdrl|rpr|sífilis|sifilis)\b[^a-záéíóúñÑ]*(negativo|no\s*reactivo|positivo|reactivo)/i }
     ];
 
-  const hallazgos = [];
-const textoLimpio = texto.replace(/\r?\n/g, ' ');
+const hallazgos = [];
+const textoLimpio = String(typeof texto !== 'undefined' ? texto : '').replace(/\r?\n/g, ' ');
+const salidaDestino = (typeof outputElement !== 'undefined' && outputElement)
+  ? outputElement
+  : document.getElementById('labOutput');
 
 function limpiarEspaciosHallazgo(str) {
   return String(str || '').replace(/\s+/g, ' ').trim();
@@ -5934,79 +5937,76 @@ function agregarHallazgoUnico(textoItem) {
 
 function esCoincidenciaGaso(fuente, matchObj) {
   if (!matchObj || typeof matchObj.index !== 'number') return false;
-  const inicio = Math.max(0, matchObj.index - 80);
-  const fin = Math.min(fuente.length, matchObj.index + matchObj[0].length + 80);
+  const inicio = Math.max(0, matchObj.index - 120);
+  const fin = Math.min(fuente.length, matchObj.index + matchObj[0].length + 120);
   const ventana = fuente.slice(inicio, fin);
 
-  // Marca de gasometría: Na+ / K+ / Ca++ (con signos +/++), pH, pCO2, PO2, HCO3, BEEecf, sO2(c), Medido/Calculado
-  const tieneSignoIonGaso = /(?:^|[\s:])(?:Na\+|K\+|Ca\+\+(?!\s*\(7\.4\)))\b/i.test(matchObj[0]);
+  const tieneSignoIonGaso = /(?:^|[\s:])(?:Na\+|K\+|Ca\+\+(?!\s*\(7\.4\)))(?=\s|$|:|=|[-+0-9])/i.test(matchObj[0]);
   const tieneMarcadorGaso = /\b(?:pH|pCO2|pO2|PO2|HCO3|TCO2|BEE?ecf|BE\(B\)|sO2\(c\)|tHb\(c\)|Ca\+\+\(7\.4\)|Medido|Calculado)\b/i.test(ventana);
   const tieneMarcadorQS = /\b(?:SODIO\s*\(\s*Na\+?\s*\)|POTASIO\s*\(\s*K\+?\s*\)|CLORO\s*\(\s*Cl-?\s*\)|GLUCOSA|UREA|NITROGENO\s+UREICO|BUN|CREATININA)\b/i.test(ventana);
 
-  if (tieneSignoIonGaso && !tieneMarcadorQS) return true;
-  if (tieneMarcadorGaso && !tieneMarcadorQS) return true;
-  return false;
+  return (tieneSignoIonGaso || tieneMarcadorGaso) && !tieneMarcadorQS;
 }
 
-diccParams.forEach(item => {
-  const claveUpper = item.clave.toUpperCase();
-  const match = textoLimpio.match(item.regex);
-  if (!match || !match[1] || !match[1].trim()) return;
+if (Array.isArray(typeof diccParams !== 'undefined' ? diccParams : null)) {
+  diccParams.forEach(item => {
+    if (!item || !item.clave || !item.regex) return;
+    const claveUpper = String(item.clave).toUpperCase();
+    const match = textoLimpio.match(item.regex);
+    if (!match || !match[1] || !match[1].trim()) return;
 
-  const valor = match[1].trim();
-  const esCompartida = ['GLUC', 'NA', 'K', 'CA', 'CL', 'PH_O', 'GLUC_O'].includes(claveUpper);
+    const valor = match[1].trim();
+    const esCompartida = ['GLUC', 'NA', 'K', 'CA', 'CL', 'PH_O', 'GLUC_O'].includes(claveUpper);
 
-  if (!esCompartida) {
-    agregarHallazgoUnico(`${item.clave} ${valor}`);
-    return;
-  }
+    if (!esCompartida) {
+      agregarHallazgoUnico(`${item.clave} ${valor}`);
+      return;
+    }
 
-  const vieneDeGaso = esCoincidenciaGaso(textoLimpio, match);
-  const prefijoBase =
-    claveUpper === 'NA' ? 'Na' :
-    claveUpper === 'K' ? 'K' :
-    claveUpper === 'CA' ? 'Ca' :
-    claveUpper === 'CL' ? 'Cl' :
-    claveUpper === 'PH_O' ? 'pH' :
-    (claveUpper === 'GLUC' || claveUpper === 'GLUC_O') ? 'Glu' : item.clave;
+    const vieneDeGaso = esCoincidenciaGaso(textoLimpio, match);
+    const prefijoBase =
+      claveUpper === 'NA' ? 'Na' :
+      claveUpper === 'K' ? 'K' :
+      claveUpper === 'CA' ? 'Ca' :
+      claveUpper === 'CL' ? 'Cl' :
+      claveUpper === 'PH_O' ? 'pH' :
+      (claveUpper === 'GLUC' || claveUpper === 'GLUC_O') ? 'Glu' : item.clave;
 
-  // Si viene de gasometría, se etiqueta como _GAS cuando ya existe el mismo ion/parámetro de QS, o se guarda como GAS
-  const etiquetaFinal = vieneDeGaso ? `${prefijoBase}_GAS` : `${item.clave}`;
+    const yaExisteBase = hallazgos.some(h => {
+      const t = limpiarEspaciosHallazgo(h);
+      return t.startsWith(`${prefijoBase} `) || t.startsWith(`${prefijoBase}_GAS `);
+    });
+    if (yaExisteBase && ['PH_O', 'GLUC', 'GLUC_O'].includes(claveUpper)) return;
 
-  // Evita pisar el otro bloque si ambos están presentes (ej. Na_GAS vs NA)
-  const yaExisteMismaEtiqueta = hallazgos.some(h => {
-    const t = limpiarEspaciosHallazgo(h);
-    return t.startsWith(`${etiquetaFinal} `);
+    const etiquetaFinal = vieneDeGaso ? `${prefijoBase}_GAS` : `${item.clave}`;
+
+    const yaExisteMismaEtiqueta = hallazgos.some(h => {
+      const t = limpiarEspaciosHallazgo(h);
+      return t.startsWith(`${etiquetaFinal} `);
+    });
+    if (yaExisteMismaEtiqueta) return;
+
+    agregarHallazgoUnico(`${etiquetaFinal} ${valor}`);
   });
-  if (yaExisteMismaEtiqueta) return;
+}
 
-  agregarHallazgoUnico(`${etiquetaFinal} ${valor}`);
-});
+// Respaldo explícito para electrolitos de gasometría (Na+, K+, Ca++) si vienen en el bloque de gaso
+if (/\b(?:pH|pCO2|pO2|PO2|HCO3|TCO2|BEE?ecf|BE\(B\)|sO2\(c\)|tHb\(c\)|Ca\+\+\(7\.4\)|Medido|Calculado)\b/i.test(textoLimpio)) {
+  const mNaGas = textoLimpio.match(/(?:^|[\s:])Na\+(?=\s|$|:|=)[^0-9+-]{0,12}([+-]?\d+(?:\.\d+)?)/i);
+  const mKGas = textoLimpio.match(/(?:^|[\s:])K\+(?=\s|$|:|=)[^0-9+-]{0,12}([+-]?\d+(?:\.\d+)?)/i);
+  const mCaGas = textoLimpio.match(/(?:^|[\s:])Ca\+\+(?!\s*\(7\.4\))(?=\s|$|:|=)[^0-9+-]{0,12}([+-]?\d+(?:\.\d+)?)/i);
+  if (mNaGas && mNaGas[1]) agregarHallazgoUnico(`Na_GAS ${mNaGas[1].trim()}`);
+  if (mKGas && mKGas[1]) agregarHallazgoUnico(`K_GAS ${mKGas[1].trim()}`);
+  if (mCaGas && mCaGas[1]) agregarHallazgoUnico(`Ca_GAS ${mCaGas[1].trim()}`);
+}
 
 const salida = hallazgos.join(' | ');
-if (outputElement) {
-  outputElement.innerText = salida || "No se detectaron parámetros reconocidos.";
+if (salidaDestino) {
+  salidaDestino.innerText = salida || "No se detectaron parámetros reconocidos.";
 }
-}
-  
-function copiarResultado() {
-  const outputElement = document.getElementById('labOutput');
-  const btn = event.target;
-  if (!outputElement || !outputElement.innerText.trim()) return;
 
-  navigator.clipboard.writeText(outputElement.innerText).then(() => {
-    if (btn) {
-      const textoOriginal = btn.textContent;
-      btn.textContent = '✓ Copiado';
-      btn.style.backgroundColor = '#059669';
-      setTimeout(() => {
-        btn.textContent = textoOriginal;
-        btn.style.backgroundColor = '#10B981';
-      }, 1200);
-    }
-  });
-}
-  let postits = JSON.parse(localStorage.getItem('perrito_postits')) || ["Revisar pendientes MIP", "Pase de ronda 8:00 AM"];
+  // POSTITS
+  let postits = JSON.parse(localStorage.getItem('perrito_postits')) || [];
 
   function renderizarPostits() {
     const board = document.getElementById('notesBoard');
