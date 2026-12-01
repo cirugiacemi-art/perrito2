@@ -5721,6 +5721,32 @@ function procesarLaboratorios() {
         { clave: 'PLAQ', regex: /\b(?:plaquetas|plq|plt|plaq)\b\D*(\d+(?:\.\d+)?)/i },
         { clave: 'OBSERVACION', regex: /observaci[oó]n[:\s\r\n]+([a-záéíóúñÑ0-9\s,\.]+?)(?=\s*n\/a|\s*$)/i },
 
+      // Biometría Hemática (BH) - soporta formato anterior y nuevo formato ISSET
+  { clave: 'ERI', regex: /\b(?:eritrocitos|glóbulos\s*rojos|rbc)\b[:.\s]*(\d+(?:\.\d+)?)/i },
+  { clave: 'HB', regex: /\b(?:hemoglobina|hb)\b[:.\s]*(\d+(?:\.\d+)?)/i },
+  { clave: 'HTO', regex: /\b(?:hemat[oó]crito|hto)\b[:.\s]*(\d+(?:\.\d+)?)/i },
+  { clave: 'VCM', regex: /\b(?:v\.?g\.?m\.?|v\.?c\.?m\.?|volumen\s*corpuscular\s*medio)\b[:.\s]*(\d+(?:\.\d+)?)/i },
+  { clave: 'HCM', regex: /\b(?:h\.?c\.?m\.?|hemoglobina\s*corpuscular\s*media)\b[:.\s]*(\d+(?:\.\d+)?)/i },
+  { clave: 'CHCM', regex: /\b(?:m\.?c\.?h\.?c\.?|c\.?h\.?c\.?m\.?)\b[:.\s]*(\d+(?:\.\d+)?)/i },
+  { clave: 'RDW', regex: /\b(?:rdw(?:-cv)?|ade)\b[:.\s]*(\d+(?:\.\d+)?)/i },
+  { clave: 'LEU', regex: /\b(?:leucocitos|leucos|wbc)\b[:.\s]*(\d+(?:\.\d+)?)/i },
+
+  // Diferencial relativo (%) — un solo punto o sin doble punto
+  { clave: 'NEU%', regex: /\b(?:neutr[oó]filos\s*segmentados|neutrofilos|neutr[oó]filos|neuts|neu)\.(?!\.)\s*(\d+(?:\.\d+)?)/i },
+  { clave: 'LINF%', regex: /\b(?:linfocitos|linfs|linf)\.(?!\.)\s*(\d+(?:\.\d+)?)/i },
+  { clave: 'MONO%', regex: /\b(?:monocitos|monos|mono)\.(?!\.)\s*(\d+(?:\.\d+)?)/i },
+  { clave: 'EOS%', regex: /\b(?:eosin[oó]filos|eos)\.(?!\.)\s*(\d+(?:\.\d+)?)/i },
+  { clave: 'BASO%', regex: /\b(?:bas[oó]filos|baso)\.(?!\.)\s*(\d+(?:\.\d+)?)/i },
+
+  // Diferencial absoluto (x10^3/uL) — identificado por doble punto (..) en el nuevo formato
+  { clave: 'NEU', regex: /\b(?:neutr[oó]filos\s*segmentados|neutrofilos|neutr[oó]filos|neuts|neu)\.\.\s*(\d+(?:\.\d+)?)/i },
+  { clave: 'LINF', regex: /\b(?:linfocitos|linfs|linf)\.\.\s*(\d+(?:\.\d+)?)/i },
+  { clave: 'MONO', regex: /\b(?:monocitos|monos|mono)\.\.\s*(\d+(?:\.\d+)?)/i },
+  { clave: 'EOS', regex: /\b(?:eosin[oó]filos|eos)\.\.\s*(\d+(?:\.\d+)?)/i },
+  { clave: 'BASO', regex: /\b(?:bas[oó]filos|baso)\.\.\s*(\d+(?:\.\d+)?)/i },
+
+  { clave: 'PLAQ', regex: /\b(?:plaquetas|plq|plt|plaq)\b[:.\s]*(\d+(?:\.\d+)?)/i },
+
       // GAR
         { clave: 'pH', regex: /pH\s*([\d\.]+)/i },
         { clave: 'pCO2', regex: /pCO2\s*([\d\.]+)/i },
@@ -5739,6 +5765,24 @@ function procesarLaboratorios() {
         { clave: 'SO2c', regex: /SO2c\s*([\d\.]+)/i },
         { clave: 'THbc', regex: /THbc\s*([\d\.]+)/i },
 
+      // GAR (soporta formato anterior y nuevo formato de gasometría)
+  { clave: 'pH', regex: /\bpH\b\s*([\d.]+)/i },
+  { clave: 'pCO2', regex: /\bpCO2\b\s*([\d.]+)/i },
+  { clave: 'pO2', regex: /\bpO2\b\s*([\d.]+)/i },
+  { clave: 'Na', regex: /\bNa\+?\b\s*([\d.]+)/i },
+  { clave: 'K', regex: /\bK\+?\b\s*([\d.]+)/i },
+  { clave: 'Ca', regex: /\bCa\+\+(?!\s*\(7\.4\))\s*([\d.]+)|\bCa\b\s*([\d.]+)/i },
+  { clave: 'Glu', regex: /\bGlu\b\s*([\d.]+)/i },
+  { clave: 'Lac', regex: /\bLac\b\s*([\d.]+)/i },
+  { clave: 'Htc', regex: /\bHtc\b\s*([\d.]+)|\bHct\b\s*([\d.]+)/i },
+  { clave: 'HCO3', regex: /\bHCO3(?:-\(c\))?\b\s*([\d.]+)/i },
+  { clave: 'HCO3std', regex: /\bHCO3-?std\b\s*([\d.]+)/i },
+  { clave: 'TCO2', regex: /\bTCO2\b\s*([\d.]+)/i },
+  { clave: 'BEecf', regex: /\bBEE?ecf\b\s*([+-]?[\d.]+)/i },
+  { clave: 'BE(B)', regex: /\bBE\(B\)\b\s*([+-]?[\d.]+)/i },
+  { clave: 'SO2c', regex: /\bsO2(?:\(c\))?\b\s*([\d.]+)/i },
+  { clave: 'THbc', regex: /\btHb(?:\(c\))?\b\s*([\d.]+)/i },
+
         // Química Sanguínea (QS) / Electrolitos
         { clave: 'GLUC', regex: /\b(?:glucosa|glu)\b\s*[:=]?\s*(\d+(?:\.\d+)?)/i },
         { clave: 'CREAT', regex: /(?:creatinina|creat)\D*(\d+(?:\.\d+)?)/i },
@@ -5750,6 +5794,18 @@ function procesarLaboratorios() {
         { clave: 'CL', regex: /(?:cloro|\bcl\b)\s*[:=]?\s*(\d+(?:\.\d+)?)/i },
         { clave: 'CA', regex: /(?:calcio|\bca\b)\s*[:=]?\s*(\d+(?:\.\d+)?)/i },
         { clave: 'MG', regex: /(?:magnesio|\bmg\b)\s*[:=]?\s*(\d+(?:\.\d+)?)/i },
+
+      // Química Sanguínea (QS) / Electrolitos (soporta formato anterior y nuevo formato)
+  { clave: 'GLUC', regex: /\b(?:glucosa|glu)\b\s*[:=]?\s*(\d+(?:\.\d+)?)/i },
+  { clave: 'CREAT', regex: /(?:creatinina|creat)\D*(\d+(?:\.\d+)?)/i },
+  { clave: 'UREA', regex: /(?:urea)\D*(\d+(?:\.\d+)?)/i },
+  { clave: 'BUN', regex: /(?:bun)\D*(\d+(?:\.\d+)?)/i },
+  { clave: 'AC_URICO', regex: /(?:ácido\s*úrico|acido\s*urico)\D*(\d+(?:\.\d+)?)/i },
+  { clave: 'NA', regex: /(?:sodio(?:\s*\(\s*na\+?\s*\))?|\bna\+?\b)\s*[:=]?\s*(\d+(?:\.\d+)?)/i },
+  { clave: 'K', regex: /(?:potasio(?:\s*\(\s*k\+?\s*\))?|\bk\+?\b)\s*[:=]?\s*(\d+(?:\.\d+)?)/i },
+  { clave: 'CL', regex: /(?:cloro(?:\s*\(\s*cl-?\s*\))?|\bcl-?\b)\s*[:=]?\s*(\d+(?:\.\d+)?)/i },
+  { clave: 'CA', regex: /(?:calcio(?:\s*\(\s*ca\+\+\s*\))?|\bca\+\+|\bca\b)\s*[:=]?\s*(\d+(?:\.\d+)?)/i },
+  { clave: 'MG', regex: /(?:magnesio(?:\s*\(\s*mg\+\+\s*\))?|\bmg\b)\s*[:=]?\s*(\d+(?:\.\d+)?)/i },
 
         // Tiempos de Coagulación
         { clave: 'TP', regex: /(?:tp|tiempo\s*de\s*protrombina)\D*(\d+(?:\.\d+)?)/i },
