@@ -5787,21 +5787,6 @@ texto = texto.replace(/\s-\s*\d+(?:\.\d+)?\b/g, ' ');
         { clave: 'SO2c', regex: /SO2c\s*([\d\.]+)/i },
         { clave: 'THbc', regex: /THbc\s*([\d\.]+)/i },
 
-// GASOMETRÍA ARTERIAL / VENOSA (GAR) — un solo grupo de captura en match[1]
-  { clave: 'pH',      regex: /(?:^|[\s:;])pH(?:\s|\:|=)+(\d+(?:\.\d+)?)/i },
-  { clave: 'pCO2',    regex: /(?:^|[\s:;])pCO2(?:\s|\:|=)+(\d+(?:\.\d+)?)/i },
-  { clave: 'pO2',     regex: /(?:^|[\s:;])pO2(?:\s|\:|=)+(\d+(?:\.\d+)?)/i },
-  { clave: 'Glu',     regex: /(?:^|[\s:;])Glu(?:\s|\:|=)+(\d+(?:\.\d+)?)/i },
-  { clave: 'Lac',     regex: /(?:^|[\s:;])Lac(?:\s|\:|=)+(\d+(?:\.\d+)?)/i },
-  { clave: 'Htc',     regex: /(?:^|[\s:;])(?:Htc|Hct)(?:\s|\:|=)+(\d+(?:\.\d+)?)/i },
-  { clave: 'HCO3',    regex: /(?:^|[\s:;])HCO3(?:-\(c\))?(?:\s|\:|=)+(\d+(?:\.\d+)?)/i },
-  { clave: 'HCO3std', regex: /(?:^|[\s:;])HCO3-?std(?:\s|\:|=)+(\d+(?:\.\d+)?)/i },
-  { clave: 'TCO2',    regex: /(?:^|[\s:;])TCO2(?:\s|\:|=)+(\d+(?:\.\d+)?)/i },
-  { clave: 'BEecf',   regex: /(?:^|[\s:;])BEE?ecf(?:\s|\:|=)+([+-]?\d+(?:\.\d+)?)/i },
-  { clave: 'BE(B)',   regex: /(?:^|[\s:;])BE\(B\)(?:\s|\:|=)+([+-]?\d+(?:\.\d+)?)/i },
-  { clave: 'SO2c',    regex: /(?:^|[\s:;])sO2(?:\(c\))?(?:\s|\:|=)+(\d+(?:\.\d+)?)/i },
-  { clave: 'THbc',    regex: /(?:^|[\s:;])tHb(?:\(c\))?(?:\s|\:|=)+(\d+(?:\.\d+)?)/i },
-
         // Química Sanguínea (QS) / Electrolitos
         { clave: 'GLUC', regex: /\b(?:glucosa|glu)\b\s*[:=]?\s*(\d+(?:\.\d+)?)/i },
         { clave: 'CREAT', regex: /(?:creatinina|creat)\D*(\d+(?:\.\d+)?)/i },
@@ -5813,23 +5798,6 @@ texto = texto.replace(/\s-\s*\d+(?:\.\d+)?\b/g, ' ');
         { clave: 'CL', regex: /(?:cloro|\bcl\b)\s*[:=]?\s*(\d+(?:\.\d+)?)/i },
         { clave: 'CA', regex: /(?:calcio|\bca\b)\s*[:=]?\s*(\d+(?:\.\d+)?)/i },
         { clave: 'MG', regex: /(?:magnesio|\bmg\b)\s*[:=]?\s*(\d+(?:\.\d+)?)/i },
-
-// ELECTROLITOS Y QUÍMICA SANGUÍNEA (un solo grupo de captura en match[1])
-  { clave: 'GLUC',     regex: /(?:^|[\s:;])(?:glucosa|glu)(?:\s|\:|=)+(\d+(?:\.\d+)?)/i },
-  { clave: 'CREAT',    regex: /(?:^|[\s:;])(?:creatinina|creat)[^0-9\n]{0,12}(\d+(?:\.\d+)?)/i },
-  { clave: 'UREA',     regex: /(?:^|[\s:;])urea[^0-9\n]{0,12}(\d+(?:\.\d+)?)/i },
-  { clave: 'BUN',      regex: /(?:^|[\s:;])(?:nitr[oó]geno\s*ureico|bun)[^0-9\n]{0,12}(\d+(?:\.\d+)?)/i },
-  { clave: 'AC_URICO', regex: /(?:^|[\s:;])(?:[aá]cido\s*[uú]rico)[^0-9\n]{0,12}(\d+(?:\.\d+)?)/i },
-  { clave: 'NA',       regex: /(?:^|[\s:;])(?:sodio(?:\s*\(\s*na\+?\s*\))?|na\+)(?:\s|\:|=)+(\d+(?:\.\d+)?)/i },
-  { clave: 'K',        regex: /(?:^|[\s:;])(?:potasio(?:\s*\(\s*k\+?\s*\))?|k\+)(?:\s|\:|=)+(\d+(?:\.\d+)?)/i },
-  { clave: 'CA',       regex: /(?:^|[\s:;])(?:calcio(?:\s*\(\s*ca\+\+\s*\))?|ca\+\+(?!\s*\(7\.4\)))(?:\s|\:|=)+(\d+(?:\.\d+)?)/i },
-  { clave: 'CL',       regex: /(?:^|[\s:;])(?:cloro(?:\s*\(\s*cl-?\s*\))?|cl-)(?:\s|\:|=)+(\d+(?:\.\d+)?)/i },
-  { clave: 'MG',       regex: /(?:^|[\s:;])(?:magnesio(?:\s*\(\s*mg\+\+\s*\))?|mg)(?:\s|\:|=)+(\d+(?:\.\d+)?)/i },
-
-// Electrolitos séricos (incluso si van pegados a GLUCOSA, CREATININA, UREA, BUN, etc.)
-  { clave: 'NA', regex: /(?:SODIO(?:\s*\(\s*NA\+?\s*\))?|NA\+?)(?:[^0-9A-Za-z\n]{0,15}|[:=\s]+)([0-9]+(?:\.[0-9]+)?)/i },
-  { clave: 'K',  regex: /(?:POTASIO(?:\s*\(\s*K\+?\s*\))?|K\+?)(?:[^0-9A-Za-z\n]{0,15}|[:=\s]+)([0-9]+(?:\.[0-9]+)?)/i },
-  { clave: 'CL', regex: /(?:CLORO(?:\s*\(\s*CL-?\s*\))?|CL-?)(?:[^0-9A-Za-z\n]{0,15}|[:=\s]+)([0-9]+(?:\.[0-9]+)?)/i },
       
         // Tiempos de Coagulación
         { clave: 'TP', regex: /(?:tp|tiempo\s*de\s*protrombina)\D*(\d+(?:\.\d+)?)/i },
@@ -5922,37 +5890,80 @@ texto = texto.replace(/\s-\s*\d+(?:\.\d+)?\b/g, ' ');
         { clave: 'VDRL', regex: /(?:vdrl|rpr|sífilis|sifilis)\b[^a-záéíóúñÑ]*(negativo|no\s*reactivo|positivo|reactivo)/i }
     ];
 
-    const hallazgos = [];
-  const textoLimpio = texto.replace(/\r?\n/g, ' ');
+const hallazgos = [];
+const textoLimpio = texto.replace(/\r?\n/g, ' ');
 
-  diccParams.forEach(item => {
-    // Si ya existe un valor previo de gasometría con el mismo nombre base, omitimos el repetido de la química
-    const claveUpper = item.clave.toUpperCase();
-    if (['GLUC', 'NA', 'K', 'CA', 'PH_O', 'GLUC_O'].includes(claveUpper)) {
-      const yaExiste = hallazgos.some(h => {
-        if (h.startsWith('Glu ') || h.startsWith('GLUC ') || h.startsWith('GLUCOSA ')) return true;
-        if (claveUpper === 'NA' && h.startsWith('Na ')) return true;
-        if (claveUpper === 'K' && h.startsWith('K ')) return true;
-        if (claveUpper === 'CA' && h.startsWith('Ca ')) return true;
-        if (claveUpper === 'PH_O' && h.startsWith('pH ')) return true;
-        return false;
-      });
-      if (yaExiste) return; // Omitir duplicado de gasometría
-    }
+// Detecta si hay contexto de gasometría y/o de química sanguínea / electrolitos
+const tieneContextoGaso = /\b(?:pH|pCO2|pO2|PO2|HCO3|TCO2|BEE?ecf|BE\(B\)|sO2\(c\)|tHb\(c\)|Ca\+\+\(7\.4\)|Medido\s*\(\s*[\d.]+\s*°\s*\)|Calculado)\b/i.test(textoLimpio);
+const tieneContextoQS = /\b(?:GLUCOSA|UREA|NITROGENO\s+UREICO|BUN|CREATININA|SODIO|POTASIO|CLORO|Cl-)\b/i.test(textoLimpio);
 
-    const match = textoLimpio.match(item.regex);
-    if (match && match[1] && match[1].trim()) {
-      const resultadoItem = `${item.clave} ${match[1].trim()}`;
-      if (!hallazgos.includes(resultadoItem)) {
-        hallazgos.push(resultadoItem);
-      }
-    }
-  });
+// Helper para buscar un valor cerca de una etiqueta sin cruzar otro bloque lejano
+function extraerValorCerca(fuente, patronEtiqueta) {
+  const rx = new RegExp(patronEtiqueta.source + `(?:[^0-9+-\\n]{0,18}|\\s*-\\s*)([+-]?\\d+(?:\\.\\d+)?)`, patronEtiqueta.flags.replace('g', '') + 'i');
+  const m = fuente.match(rx);
+  return m && m[1] ? m[1].trim() : '';
+}
 
-  const salida = hallazgos.join(' | ');
-  if (outputElement) {
-    outputElement.innerText = salida || "No se detectaron parámetros reconocidos.";
+function agregarHallazgo(etiqueta, valor) {
+  if (!valor) return;
+  const limpioVal = String(valor).trim();
+  if (!limpioVal) return;
+  const itemTexto = `${etiqueta} ${limpioVal}`;
+  if (!hallazgos.includes(itemTexto)) {
+    hallazgos.push(itemTexto);
   }
+}
+
+// 1. Procesar diccParams evitando bloqueos cruzados entre QS y Gaso
+diccParams.forEach(item => {
+  const claveUpper = item.clave.toUpperCase();
+
+  // Si ambos contextos están presentes y la clave es compartida (GLUC, NA, K, CA, CL),
+  // se procesan de forma contextualizada más abajo para no perder ninguno
+  if (tieneContextoGaso && tieneContextoQS && ['GLUC', 'NA', 'K', 'CA', 'CL'].includes(claveUpper)) {
+    return;
+  }
+
+  // Si solo hay un contexto, evita duplicar la misma clave exacta
+  const yaExisteExacta = hallazgos.some(h => h.startsWith(`${item.clave} `));
+  if (yaExisteExacta) return;
+
+  const match = textoLimpio.match(item.regex);
+  if (match && match[1] && match[1].trim()) {
+    agregarHallazgo(item.clave, match[1].trim());
+  }
+});
+
+// 2. Separación explícita de electrolitos y glucosa cuando vienen juntos (GASO vs QS)
+if (tieneContextoGaso) {
+  const naGas = extraerValorCerca(textoLimpio, /\bNa\+/);
+  const kGas = extraerValorCerca(textoLimpio, /\bK\+/);
+  const caGas = extraerValorCerca(textoLimpio, /\bCa\+\+(?!\s*\(7\.4\))/);
+  const gluGas = extraerValorCerca(textoLimpio, /\bGlu\b/);
+
+  agregarHallazgo(tieneContextoQS ? 'Na_GAS' : 'Na', naGas);
+  agregarHallazgo(tieneContextoQS ? 'K_GAS' : 'K', kGas);
+  agregarHallazgo(tieneContextoQS ? 'Ca_GAS' : 'Ca', caGas);
+  if (!tieneContextoQS) {
+    agregarHallazgo('Glu', gluGas);
+  }
+}
+
+if (tieneContextoQS) {
+  const glucQs = extraerValorCerca(textoLimpio, /\b(?:GLUCOSA|GLU)\b/);
+  const naQs = extraerValorCerca(textoLimpio, /\b(?:SODIO\s*\(\s*Na\+?\s*\)|SODIO|NA\+?)\b/);
+  const kQs = extraerValorCerca(textoLimpio, /\b(?:POTASIO\s*\(\s*K\+?\s*\)|POTASIO|K\+?)\b/);
+  const clQs = extraerValorCerca(textoLimpio, /\b(?:CLORO\s*\(\s*Cl-?\s*\)|CLORO|CL-?)\b/);
+
+  agregarHallazgo('GLUC', glucQs);
+  agregarHallazgo(tieneContextoGaso ? 'NA_QS' : 'NA', naQs);
+  agregarHallazgo(tieneContextoGaso ? 'K_QS' : 'K', kQs);
+  agregarHallazgo(tieneContextoGaso ? 'CL_QS' : 'CL', clQs);
+}
+
+const salida = hallazgos.join(' | ');
+if (outputElement) {
+  outputElement.innerText = salida || "No se detectaron parámetros reconocidos.";
 }
   
 function copiarResultado() {
