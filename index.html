@@ -5658,6 +5658,7 @@ document.addEventListener("DOMContentLoaded", () => {
 // FIN DE GUARDIOMETRO Y CALENDARIO
   
 // LABORATORIOS ROTULADOS
+// LABORATORIOS ROTULADOS
 const ORDEN_BH = [
   'ERI', 'HB', 'HTO', 'VCM', 'HCM', 'CHCM', 'RDW',
   'LEU', 'NEU', 'LINF', 'MONO', 'EOS', 'BASO', 'PLAQ'
@@ -5887,7 +5888,6 @@ function procesarLaboratorios() {
   const esEGO = CONTEXTO_EGO_RX.test(textoOriginal);
   const esBH = /\b(?:Eritrocitos\.?|Hemoglobina\.?|Hemat[oó]crito\.?|Leucocitos\.?|Plaquetas\.?|V\.?G\.?M\.?|H\.?C\.?M\.?|M\.?C\.?H\.?C\.?|RDW-CV|Neutr[oó]filos\s+Segmentados)\b/i.test(texto);
 
-  // Si es Biometría Hemática y no EGO, formatea en orden fijo y sin LEU_M/ERIT_M
   if (esBH && !esEGO) {
     const bhOrdenada = formatearBHOrdenada(textoOriginal);
     if (bhOrdenada) {
@@ -5936,7 +5936,8 @@ function procesarLaboratorios() {
 
     { clave: 'PCR',      regex: /\bPROTEINA\s+C\s+REACTIVA\s+([<>]?\d+(?:\.\d+)?)|\b(?:pcr\s*-?\s*hs|pcr\s*ultrasensible|pcr)\D*(\d+(?:\.\d+)?)/i },
     { clave: 'CALP',     regex: /\bCALPROTECTINA\s+CUANTITATIVA\s+([<>]?\d+(?:\.\d+)?)/i },
-    { clave: 'VIH',      regex: /\bAc\.\s*VIRUS\s+DE\s+INMUNODEFICIENCIA\s+HUMANA[\s\S]*?(NO\s+REACTIVO|REACTIVO)\b|/VIH\s*-\s*1\s*\/\s*2\s*\(\s*COI\s*=\s*([\d\.]+)\)\s*([^\r\n]+?)(?=\s*INTERPRETACION|$)/i },
+    { clave: 'VIH',      regex: /\bAc\.\s*VIRUS\s+DE\s+INMUNODEFICIENCIA\s+HUMANA[\s\S]*?(NO\s+REACTIVO|REACTIVO)\b/i },
+    { clave: 'VIH_COI',  regex: /VIH\s*-\s*1\s*\/\s*2\s*\(\s*COI\s*=\s*([\d\.]+)\)\s*([^\r\n]+?)(?=\s*INTERPRETACION|$)/i },
     { clave: 'VDRL',     regex: /\bVDRL\s+(NO\s+REACTIVO|REACTIVO)\b|\b(?:vdrl|rpr|s[ií]filis)\b[^a-záéíóúñÑ]*(negativo|no\s*reactivo|positivo|reactivo)/i },
     { clave: 'CMV_IGG',  regex: /\bAC\.\s*ANTI-CITOMEGALOVIRUS\s+IgG\s+([<>]?\d+(?:\.\d+)?)/i },
     { clave: 'RUBE_IGG', regex: /\bAC\.\s*ANTI-RUBEOLA\s+IgG\s+([<>]?\d+(?:\.\d+)?)/i },
@@ -6066,7 +6067,7 @@ function procesarLaboratorios() {
 
 function copiarResultado() {
   const outputElement = document.getElementById('labOutput');
-  const btn = event && event.target ? event.target : null;
+  const btn = typeof event !== 'undefined' && event && event.target ? event.target : null;
   if (!outputElement || !outputElement.innerText.trim()) return;
 
   navigator.clipboard.writeText(outputElement.innerText).then(() => {
@@ -6081,7 +6082,6 @@ function copiarResultado() {
     }
   });
 }
-
 
   
   // POSTITS
