@@ -5657,8 +5657,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 // FIN DE GUARDIOMETRO Y CALENDARIO
   
-// LABORATORIOS ROTULADOS
-// LABORATORIOS ROTULADOS
+// L// LABORATORIOS ROTULADOS
 const ORDEN_BH = [
   'ERI', 'HB', 'HTO', 'VCM', 'HCM', 'CHCM', 'RDW',
   'LEU', 'NEU', 'LINF', 'MONO', 'EOS', 'BASO', 'PLAQ'
@@ -5874,14 +5873,12 @@ function procesarLaboratorios() {
 
   // Limpieza específica del nuevo formato de Química Sanguínea y Electrolitos
   texto = texto.replace(/M[eé]todo\s*:\s*(?:Potenciometr[ií]a|Espectrofotometr[ií]a\s+Automatizada\s+de\s+Qu[ií]mica\s+Seca)\.?/gi, ' ');
-  texto = texto.replace(/\b(?:mmol\/L|mg\/dL)\b/gi, ' ');
   texto = texto.replace(/\b\d+(?:\.\d+)?\s*-\s*\d+(?:\.\d+)?\b/g, ' ');
 
-  // Limpieza específica del nuevo formato de Gasometrías
+  // Limpieza específica del nuevo formato de Gasometrías (conservando unidades mmol/L, mg/dL, mmHg para detectar electrolitos de gaso)
   texto = texto.replace(/Medido\s*\(\s*[\d.]+\s*°\s*\)/gi, ' ');
   texto = texto.replace(/\bCalculado\b/gi, ' ');
   texto = texto.replace(/\bTemp\.?\s*[\d.]+\s*°?\s*C?\b/gi, ' ');
-  texto = texto.replace(/\b(?:mmHg|mmol\/L|mg\s*\/\s*dL)\b/gi, ' ');
   texto = texto.replace(/[+-]?\d+(?:\.\d+)?\s*(?:-|a)\s*[+-]?\d+(?:\.\d+)?/gi, ' ');
   texto = texto.replace(/\s-\s*\d+(?:\.\d+)?\b/g, ' ');
 
@@ -5915,6 +5912,20 @@ function procesarLaboratorios() {
     { clave: 'EOS',  regex: /\bEosin[oó]filos\.\s+(\d+(?:\.\d+)?)\s*%|\bEosin[oó]filos\.\.\s+(\d+(?:\.\d+)?)|\b(?:eosinofilos|eosin[óo]filos|eos)\b\D*(\d+(?:\.\d+)?)/i },
     { clave: 'BASO', regex: /\bBas[oó]filos\.\s+(\d+(?:\.\d+)?)\s*%|\bBas[oó]filos\.\.\s+(\d+(?:\.\d+)?)|\b(?:basofilos|bas[oó]filos|baso)\b\D*(\d+(?:\.\d+)?)/i },
     { clave: 'PLAQ', regex: /\bPlaquetas\.?\s+(\d+(?:\.\d+)?)|\b(?:plaquetas|plq|plt|plaq)\b\D*(\d+(?:\.\d+)?)/i },
+
+    // Gasometrías y electrolitos de gasometría (antes de QS para conservar Na_GAS, K_GAS, Ca_GAS, Glu_GAS)
+    { clave: 'pH_GAS',  regex: /\bpH_GAS\s+([0-9]+(?:\.[0-9]+)?)/i },
+    { clave: 'pH',      regex: /\bpH\s*([\d\.]+)/i },
+    { clave: 'pCO2',    regex: /\bpCO2\s+([0-9]+(?:\.[0-9]+)?)\s*mmHg|\bpCO2\s*([\d\.]+)/i },
+    { clave: 'pO2',     regex: /\bPO2\s+([0-9]+(?:\.[0-9]+)?)\s*mmHg|\bpO2\s*([\d\.]+)/i },
+    { clave: 'Na_GAS',  regex: /\bNa\+\s+([0-9]+(?:\.[0-9]+)?)\s*mmol\/L|\bNa\+\s+([0-9]+(?:\.[0-9]+)?)/i },
+    { clave: 'K_GAS',   regex: /\bK\+\s+([0-9]+(?:\.[0-9]+)?)\s*mmol\/L|\bK\+\s+([0-9]+(?:\.[0-9]+)?)/i },
+    { clave: 'Ca_GAS',  regex: /\bCa\+\+\s+([0-9]+(?:\.[0-9]+)?)\s*mmol\/L|\bCa\+\+\s+([0-9]+(?:\.[0-9]+)?)/i },
+    { clave: 'Glu_GAS', regex: /\bGlu\s+([0-9]+(?:\.[0-9]+)?)\s*mg\/dL|\bGlu\s+([0-9]+(?:\.[0-9]+)?)\b/i },
+    { clave: 'LAC',     regex: /\bLac\s+([0-9]+(?:\.[0-9]+)?)\s*mmol\/L|\bLac\s*([\d\.]+)/i },
+    { clave: 'EB',      regex: /\bBEEecf\s+([+-]?[0-9]+(?:\.[0-9]+)?)\s*mmol\/L|\bBEecf\s*([\+\-]?[\d\.]+)/i },
+    { clave: 'sO2',     regex: /\bsO2\(c\)\s+([0-9]+(?:\.[0-9]+)?)\s*%|\bSO2c\s*([\d\.]+)/i },
+    { clave: 'HCO3',    regex: /\bHCO3-\(c\)\s+([0-9]+(?:\.[0-9]+)?)\s*mmol\/L|\bHCO3\s*([\d\.]+)/i },
 
     // Electrolitos / COPRO / ESPECIALES
     { clave: 'NA', regex: /SODIO\s*\(\s*Na\+?\s*\)\s*([+-]?\d+(?:\.\d+)?)\s*mmol\/L/i },
@@ -5969,20 +5980,6 @@ function procesarLaboratorios() {
     { clave: 'CRIS_O',  soloEGO: true, regex: /\bCRISTALES\.\s+(NO\s+SE\s+OBSERVAN|[A-ZÁÉÍÓÚÑ]+)/i },
     { clave: 'FIL_M',   soloEGO: true, regex: /\bFILAMENTOS\s+MUCOSOS\.?\s+(NO\s+SE\s+OBSERVAN|[A-ZÁÉÍÓÚÑ]+)|filamento\s*mucoso\s*[:=]?\s*(no\s*se\s*observa|no\s*se\s*observan|escaso|presente|negativo)/i },
     { clave: 'UROCULTIVO', soloEGO: true, regex: /urocultivo\b[:\s]*([a-záéíóúñÑ\s]+?)(?=\s*n\/a|\s*$)/i },
-
-    // Gasometrías
-    { clave: 'pH_GAS',  regex: /\bpH_GAS\s+([0-9]+(?:\.[0-9]+)?)/i },
-    { clave: 'pH',      regex: /\bpH\s*([\d\.]+)/i },
-    { clave: 'pCO2',    regex: /\bpCO2\s+([0-9]+(?:\.[0-9]+)?)\s*mmHg|\bpCO2\s*([\d\.]+)/i },
-    { clave: 'pO2',     regex: /\bPO2\s+([0-9]+(?:\.[0-9]+)?)\s*mmHg|\bpO2\s*([\d\.]+)/i },
-    { clave: 'Na_GAS',  regex: /\bNa\+\s+([0-9]+(?:\.[0-9]+)?)\s*mmol\/L/i },
-    { clave: 'K_GAS',   regex: /\bK\+\s+([0-9]+(?:\.[0-9]+)?)\s*mmol\/L/i },
-    { clave: 'Ca_GAS',  regex: /\bCa\+\+\s+([0-9]+(?:\.[0-9]+)?)\s*mmol\/L/i },
-    { clave: 'Glu_GAS', regex: /\bGlu\s+([0-9]+(?:\.[0-9]+)?)\s*mg\/dL/i },
-    { clave: 'LAC',     regex: /\bLac\s+([0-9]+(?:\.[0-9]+)?)\s*mmol\/L|\bLac\s*([\d\.]+)/i },
-    { clave: 'EB',      regex: /\bBEEecf\s+([+-]?[0-9]+(?:\.[0-9]+)?)\s*mmol\/L|\bBEecf\s*([\+\-]?[\d\.]+)/i },
-    { clave: 'sO2',     regex: /\bsO2\(c\)\s+([0-9]+(?:\.[0-9]+)?)\s*%|\bSO2c\s*([\d\.]+)/i },
-    { clave: 'HCO3',    regex: /\bHCO3-\(c\)\s+([0-9]+(?:\.[0-9]+)?)\s*mmol\/L|\bHCO3\s*([\d\.]+)/i },
 
     // Química Sanguínea (QS) / Electrolitos
     { clave: 'GLUC',     regex: /\b(?:glucosa|glu)\b\s*[:=]?\s*(\d+(?:\.\d+)?)/i },
