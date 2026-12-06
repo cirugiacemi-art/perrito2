@@ -5812,6 +5812,17 @@ function depurarSalidaLabs(textoSalida, textoCrudo = '') {
     .trim();
 }
 
+  function extraerLeucocitosEGO(textoFuente) {
+  const txt = String(textoFuente || '');
+  // Busca LEUCOCITOS / LEUCOCITOS. en sección de sedimento / EGO
+  const m = txt.match(/\bLEUCOCITOS\.?\s*[:=-]?\s*([0-9]+(?:\s*-\s*[0-9]+)?|INCONTABLES|NO\s+SE\s+OBSERVAN?|ESC(?:ASOS|\.)?|MOD(?:ERADOS|\.)?|ABUND(?:ANTES|\.)?)(?=\s*(?:\/|\n|$|\bERITROCITOS\b|\bBACTERIAS\b|\bCILINDROS\b|\bCRISTALES\b|\bFILAMENTOS\b))/i);
+  if (!m || !m[1]) return null;
+
+  const val = m[1].replace(/\s+/g, '').trim();
+  if (!val || val === '-') return null;
+  return val;
+}  
+
 function procesarLaboratorios() {
   const inputElement = document.getElementById('labInput');
   const outputElement = document.getElementById('labOutput');
