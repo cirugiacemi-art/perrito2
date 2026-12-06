@@ -5871,6 +5871,28 @@ function normalizarTextoGaso(textoRaw) {
     .replace(/\bmg\s*\/\s*dL\b/gi, 'mg/dL')
     .replace(/\n{2,}/g, '\n');
 }
+
+// Evita que LEU_M se cuele en resultados de Biometría Hemática
+const esBH = /\b(HB|HTO|VCM|HCM|CHCM|RDW|LEU|NEU|LINF|MONO|EOS|BASO|PLAQ)\b/i.test(resultadoFinal);
+if (esBH) {
+  resultadoFinal = resultadoFinal
+    .replace(/\s*\|\s*LEU_M\b[^|]*/gi, '')
+    .replace(/\bLEU_M\b[^|]*\|\s*/gi, '')
+    .replace(/^\s*LEU_M\b[^\n]*/gi, '')
+    .trim();
+}
+  
+// Evita que GLU_EQ se cuele en resultados de Química Sanguínea
+const esQS = /\b(CREAT|UREA|BUN|ACIDO\s*URICO|COLESTEROL|TRIGLICERIDOS|TGO|TGP|GLUC)\b/i.test(resultadoFinal)
+  && !/\b(DENSIDAD|NITRITOS|CILINDROS|CRISTALES|SEDIMENTO|EXAMEN\s+GENERAL\s+DE\s+ORINA|EGO|UROBILINOGENO)\b/i.test(textoOriginal || resultadoFinal);
+
+if (esQS) {
+  resultadoFinal = resultadoFinal
+    .replace(/\s*\|\s*GLU_EQ\b[^|]*/gi, '')
+    .replace(/\bGLU_EQ\b[^|]*\|\s*/gi, '')
+    .replace(/^\s*GLU_EQ\b[^|]*/gi, '')
+    .trim();
+}
   
     const diccParams = [
 // Biometría Hemática (BH)
