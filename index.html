@@ -5872,32 +5872,35 @@ function normalizarTextoGaso(textoRaw) {
     .replace(/\n{2,}/g, '\n');
 }
 
-function limpiarEtiquetasCruzadas(textoResultado, textoEntrada = '') {
-  if (typeof textoResultado !== 'string' || !textoResultado.trim()) return textoResultado;
+function depurarSalidaLabs(textoSalida, textoCrudo = '') {
+  if (typeof textoSalida !== 'string' || !textoSalida.trim()) return textoSalida;
 
-  let res = textoResultado;
-  const raw = String(textoEntrada || '');
+  const raw = String(textoCrudo || '');
+  const todo = raw + ' ' + textoSalida;
 
-  const esEGO = /\b(DENSIDAD|NITRITOS|CILINDROS|CRISTALES|SEDIMENTO|EXAMEN\s+GENERAL\s+DE\s+ORINA|EGO|UROBILINOGENO|FILAMENTOS\s+MUCOSOS)\b/i.test(raw + ' ' + res);
-  const esBH = /\b(HB|HTO|VCM|HCM|CHCM|RDW|LEU|NEU|LINF|MONO|EOS|BASO|PLAQ)\b/i.test(res);
-  const esQS = /\b(CREAT|UREA|BUN|ACIDO\s*URICO|COLESTEROL|TRIGLICERIDOS|TGO|TGP|GLUC)\b/i.test(res);
+  const pareceEGO = /\b(EXAMEN\s+GENERAL\s+DE\s+ORINA|EGO|DENSIDAD|NITRITOS|CILINDROS|CRISTALES|SEDIMENTO|UROBILINOGENO|FILAMENTOS\s+MUCOSOS|ESTERASA\s+LEUCOCITARIA)\b/i.test(todo);
+  const pareceBH = /\b(ERI|HB|HTO|VCM|HCM|CHCM|RDW|LEU|NEU|LINF|MONO|EOS|BASO|PLAQ)\b/i.test(textoSalida);
+  const pareceQS = /\b(GLUC|CREAT|UREA|BUN|ACIDO\s*URICO|COLESTEROL|TRIGLICERIDOS|TGO|TGP|FOSFATASA\s+ALCALINA|DHL)\b/i.test(textoSalida);
 
-  if (esBH && !esEGO) {
-    res = res
-      .replace(/\s*\|\s*(?:LEU_M|ERIT_M)\b[^|]*/gi, '')
-      .replace(/\b(?:LEU_M|ERIT_M)\b[^|]*\|\s*/gi, '')
-      .replace(/^\s*(?:LEU_M|ERIT_M)\b[^|]*/gi, '');
+  let limpia = textoSalida;
+
+  // Quita LEU_M y ERIT_M cuando es BH y no es EGO
+  if (pareceBH && !pareceEGO) {
+    limpia = limpia
+      .replace(/(?:^|\s*\|\s*|\s*\n\s*)(?:LEU_M|ERIT_M)\b[^|\n]*/gi, '')
+      .replace(/\b(?:LEU_M|ERIT_M)\b[^|\n]*(?:\s*\|\s*|\s*\n\s*)/gi, '');
   }
 
-  if (esQS && !esEGO) {
-    res = res
-      .replace(/\s*\|\s*GLU_EQ\b[^|]*/gi, '')
-      .replace(/\bGLU_EQ\b[^|]*\|\s*/gi, '')
-      .replace(/^\s*GLU_EQ\b[^|]*/gi, '');
+  // Quita GLU_EQ cuando es Química Sanguínea y no es EGO
+  if (pareceQS && !pareceEGO) {
+    limpia = limpia
+      .replace(/(?:^|\s*\|\s*|\s*\n\s*)GLU_EQ\b[^|\n]*/gi, '')
+      .replace(/\bGLU_EQ\b[^|\n]*(?:\s*\|\s*|\s*\n\s*)/gi, '');
   }
 
-  return res
+  return limpia
     .replace(/\s*\|\s*\|\s*/g, ' | ')
+    .replace(/\n{2,}/g, '\n')
     .replace(/^\s*\|\s*|\s*\|\s*$/g, '')
     .trim();
 }
