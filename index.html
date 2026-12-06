@@ -5722,20 +5722,78 @@ texto = texto.replace(/[+-]?\d+(?:\.\d+)?\s*(?:-|a)\s*[+-]?\d+(?:\.\d+)?/gi, ' '
 texto = texto.replace(/\s-\s*\d+(?:\.\d+)?\b/g, ' ');
 
 
-// 1. Función previa para limpiar ruido y reacomodar saltos de línea del nuevo formato de BH
-function normalizarTextoBH(textoRaw) {
+function limpiarTextoBH(textoRaw) {
   return String(textoRaw || '')
     .replace(/\r\n/g, '\n')
-    // Quita encabezados intermedios que separan el nombre del analito de su valor
-    .replace(/^\s*\(Fórmula\s+(?:Roja|Blanca)\)\s*$/gim, '')
-    .replace(/^\s*Análisis\s+Diferencial\s*\(Valores\s+(?:Relativos|Absolutos)\)\s*$/gim, '')
+    // Quita encabezados intermedios del reporte nuevo
+    .replace(/^\s*\(F[oó]rmula\s+(?:Roja|Blanca)\)\s*$/gim, '')
+    .replace(/^\s*An[aá]lisis\s+Diferencial\s*\(Valores\s+(?:Relativos|Absolutos)\)\s*$/gim, '')
     .replace(/^\s*Recuento\s+de\s+Plaquetas\s*$/gim, '')
-    // Une Eritrocitos. ... \n 3.81 4.20 -> Eritrocitos. 3.81
-    .replace(/Eritrocitos\.\s*x10\^6\/uL\s*-\s*[\d.]+\s*\n+\s*(\d+(?:\.\d+)?)\s+[\d.]+/i, 'Eritrocitos. $1')
-    // Une Plaquetas. ... \n 563 150.00 -> Plaquetas. 563
-    .replace(/Plaquetas\.\s*x10\^3\/uL\s*-\s*[\d.]+\s*\n+\s*(\d+(?:\.\d+)?)\s+[\d.]+/i, 'Plaquetas. $1')
-    // Compacta saltos de línea múltiples
+    .replace(/^\s*M\.?P\.?V\.?.*$/gim, '')
+    .replace(/^\s*P\.?D\.?W\.?.*$/gim, '')
+    .replace(/^\s*PLAQUETOCRITO.*$/gim, '')
+    .replace(/^\s*Ancho\s+de\s+distribuci[oó]n\s+eritrocitario.*$/gim, '')
+    // Une Eritrocitos con valor desplazado en formato nuevo
+    .replace(/Eritrocitos\.?\s*(?:x10\^6\/uL\s*-\s*[\d.]+\s*)?\n+\s*(\d+(?:\.\d+)?)\b[^\n]*/gi, 'Eritrocitos. $1')
+    // Une Plaquetas con valor desplazado en formato nuevo
+    .replace(/Plaquetas\.?\s*(?:x10\^3\/uL\s*-\s*[\d.]+\s*)?\n+\s*(\d+(?:\.\d+)?)\b[^\n]*/gi, 'Plaquetas. $1')
     .replace(/\n{2,}/g, '\n');
+}
+
+const ORDEN_BH = [
+  'ERI', 'HB', 'HTO', 'VCM', 'HCM', 'CHCM', 'RDW',
+  'LEU', 'NEU', 'LINF', 'MONO', 'EOS', 'BASO', 'PLAQ'
+];
+
+function extraerValorMatch(match) {
+  if (!match) return null;
+  for (let i = 1; i < match.length; i++) {
+    if (match[i] !== undefined && match[i] !== '') {
+      return String(match[i]).trim();
+    }
+  }
+  return null;
+}
+
+function ordenarSalidaBH(mapaClaves) {
+  return ORDEN_BH
+    .filter((clave) => mapaClaves[clave] !== undefined && mapaClaves[clave] !== null && mapaClaves[clave] !== '')
+    .map((clave) => `${clave} ${mapaClaves[clave]}`)
+    .join(' | ');
+}
+
+function formatearBHOrdenada(textoRaw) {
+  const txt = limpiarTextoBH(textoRaw);
+
+  const extraer = (regexList) => {
+    for (const rx of regexList) {
+      const m = txt.match(rx);
+      if (m && m[1] !== undefined) return String(m[1]).trim();
+    }
+    return null;
+  };
+
+  const campos = [
+    ['ERI', extraer([/\bEritrocitos\.?\s+(\d+(?:\.\d+)?)/i, /\b(?:eritrocitos|gl[óo]bulos\s*rojos|rbc)\b\D*(\d+\.\d+)/i])],
+    ['HB', extraer([/\bHemoglobina\.?\s+(\d+(?:\.\d+)?)/i, /\b(?:hemoglobina|hb)\b\D*(\d+(?:\.\d+)?)/i])],
+    ['HTO', extraer([/\bHemat[oó]crito\.?\s+(\d+(?:\.\d+)?)/i, /\b(?:hematocrito|hto)\b\D*(\d+(?:\.\d+)?)/i])],
+    ['VCM', extraer([/\bV\.?G\.?M\.?\s+(\d+(?:\.\d+)?)/i, /\b(?:v\.?c\.?m\.?|volumen\s*corpuscular\s*medio)\b\D*(\d+(?:\.\d+)?)/i])],
+    ['HCM', extraer([/\bH\.?C\.?M\.?\s+(\d+(?:\.\d+)?)/i, /\b(?:h\.?c\.?m\.?|hemoglobina\s*corpuscular\s*media)\b\D*(\d+(?:\.\d+)?)/i])],
+    ['CHCM', extraer([/\bM\.?C\.?H\.?C\.?\s+(\d+(?:\.\d+)?)/i, /\b(?:c\.?h\.?c\.?m\.?)\b\D*(\d+(?:\.\d+)?)/i])],
+    ['RDW', extraer([/\bRDW-CV\s+(\d+(?:\.\d+)?)/i, /\b(?:rdw|ade)\b\D*(\d+(?:\.\d+)?)/i])],
+    ['LEU', extraer([/\bLeucocitos\.?\s+(\d+(?:\.\d+)?)/i, /\b(?:leucocitos|leucos|wbc)\b\D*(\d+\.\d+|\d{4,5})/i])],
+    ['NEU', extraer([/\bNeutr[oó]filos\s+Segmentados\.\s+(\d+(?:\.\d+)?)\s*%/i, /\bNeutr[oó]filos\s+Segmentados\.\.\s+(\d+(?:\.\d+)?)/i, /\b(?:neutrofilos|neutr[óo]filos|neuts|neu)\b\D*(\d+(?:\.\d+)?)/i])],
+    ['LINF', extraer([/\bLinfocitos\.\s+(\d+(?:\.\d+)?)\s*%/i, /\bLinfocitos\.\.\s+(\d+(?:\.\d+)?)/i, /\b(?:linfocitos|linfs|linf)\b\D*(\d+(?:\.\d+)?)/i])],
+    ['MONO', extraer([/\bMonocitos\.\s+(\d+(?:\.\d+)?)\s*%/i, /\bMonocitos\.\.\s+(\d+(?:\.\d+)?)/i, /\b(?:monocitos|monos|mono)\b\D*(\d+(?:\.\d+)?)/i])],
+    ['EOS', extraer([/\bEosin[oó]filos\.\s+(\d+(?:\.\d+)?)\s*%/i, /\bEosin[oó]filos\.\.\s+(\d+(?:\.\d+)?)/i, /\b(?:eosinofilos|eosin[óo]filos|eos)\b\D*(\d+(?:\.\d+)?)/i])],
+    ['BASO', extraer([/\bBas[oó]filos\.\s+(\d+(?:\.\d+)?)\s*%/i, /\bBas[oó]filos\.\.\s+(\d+(?:\.\d+)?)/i, /\b(?:basofilos|bas[oó]filos|baso)\b\D*(\d+(?:\.\d+)?)/i])],
+    ['PLAQ', extraer([/\bPlaquetas\.?\s+(\d+(?:\.\d+)?)/i, /\b(?:plaquetas|plq|plt|plaq)\b\D*(\d+(?:\.\d+)?)/i])]
+  ];
+
+  return campos
+    .filter(([, val]) => val !== null && val !== '')
+    .map(([clave, val]) => `${clave} ${val}`)
+    .join(' | ');
 }
 
 
@@ -5815,51 +5873,22 @@ function normalizarTextoGaso(textoRaw) {
 }
   
     const diccParams = [
-        // Biometría Hemática (BH)
-        { clave: 'ERI', regex: /\b(?:eritrocitos|glóbulos\s*rojos|rbc)\b\D*(\d+\.\d+)/i },
-        { clave: 'HB', regex: /\b(?:hemoglobina|hb)\b\D*(\d+(?:\.\d+)?)/i },
-        { clave: 'HTO', regex: /\b(?:hematocrito|hto)\b\D*(\d+(?:\.\d+)?)/i },
-        { clave: 'VCM', regex: /\b(?:v\.?c\.?m\.?|volumen\s*corpuscular\s*medio)\b\D*(\d+(?:\.\d+)?)/i },
-        { clave: 'HCM', regex: /\b(?:h\.?c\.?m\.?|hemoglobina\s*corpuscular\s*media)\b\D*(\d+(?:\.\d+)?)/i },
-        { clave: 'CHCM', regex: /\b(?:c\.?h\.?c\.?m\.?)\b\D*(\d+(?:\.\d+)?)/i },
-        { clave: 'RDW', regex: /\b(?:rdw|ade)\b\D*(\d+(?:\.\d+)?)/i },
-        { clave: 'LEU', regex: /\b(?:leucocitos|leucos|wbc)\b\D*(\d+\.\d+|\d{4,5})/i },
-        { clave: 'NEU', regex: /\b(?:neutrofilos|neutrófilos|neuts|neu)\b\D*(\d+(?:\.\d+)?)/i },
-        { clave: 'LINF', regex: /\b(?:linfocitos|linfs|linf)\b\D*(\d+(?:\.\d+)?)/i },
-        { clave: 'MONO', regex: /\b(?:monocitos|monos|mono)\b\D*(\d+(?:\.\d+)?)/i },
-        { clave: 'EOS', regex: /\b(?:eosinofilos|eosinófilos|eos)\b\D*(\d+(?:\.\d+)?)/i },
-        { clave: 'BASO', regex: /\b(?:basofilos|basófilos|baso)\b\D*(\d+(?:\.\d+)?)/i },
-        { clave: 'PLAQ', regex: /\b(?:plaquetas|plq|plt|plaq)\b\D*(\d+(?:\.\d+)?)/i },
-        { clave: 'OBSERVACION', regex: /observaci[oó]n[:\s\r\n]+([a-záéíóúñÑ0-9\s,\.]+?)(?=\s*n\/a|\s*$)/i },
-      { clave: 'HBA1C', regex: /\b(?:hemoglobina\s*glucosilada|hba1c)\b[^0-9]*(\d+(?:\.\d+)?)/i },
-
-
-{ clave: 'HB',   regex: /Hemoglobina\.?\s+(\d+(?:\.\d+)?)/i },
-  { clave: 'HTO',  regex: /Hemat[oó]crito\.?\s+(\d+(?:\.\d+)?)/i },
-  { clave: 'ERIT', regex: /Eritrocitos\.?\s+(\d+(?:\.\d+)?)/i },
-  { clave: 'VCM',  regex: /V\.?G\.?M\.?\s+(\d+(?:\.\d+)?)/i },
-  { clave: 'HCM',  regex: /H\.?C\.?M\.?\s+(\d+(?:\.\d+)?)/i },
-  { clave: 'CMHC', regex: /M\.?C\.?H\.?C\.?\s+(\d+(?:\.\d+)?)/i },
-  { clave: 'RDW',  regex: /RDW-CV\s+(\d+(?:\.\d+)?)/i },
-
-  { clave: 'LEUC', regex: /Leucocitos\.?\s+(\d+(?:\.\d+)?)/i },
-
-  // Diferencial Relativo (%) -> un solo punto después del nombre y unidad %
-  { clave: 'NEU%', regex: /Neutr[oó]filos\s+Segmentados\.\s+(\d+(?:\.\d+)?)\s*%/i },
-  { clave: 'LIN%', regex: /Linfocitos\.\s+(\d+(?:\.\d+)?)\s*%/i },
-  { clave: 'MON%', regex: /Monocitos\.\s+(\d+(?:\.\d+)?)\s*%/i },
-  { clave: 'EOS%', regex: /Eosin[oó]filos\.\s+(\d+(?:\.\d+)?)\s*%/i },
-  { clave: 'BAS%', regex: /Bas[oó]filos\.\s+(\d+(?:\.\d+)?)\s*%/i },
-
-  // Diferencial Absoluto (#) -> doble punto (..) y unidad x10^3/uL
-  { clave: 'NEU#', regex: /Neutr[oó]filos\s+Segmentados\.\.\s+(\d+(?:\.\d+)?)\s*x10\^3/i },
-  { clave: 'LIN#', regex: /Linfocitos\.\.\s+(\d+(?:\.\d+)?)\s*x10\^3/i },
-  { clave: 'MON#', regex: /Monocitos\.\.\s+(\d+(?:\.\d+)?)\s*x10\^3/i },
-  { clave: 'EOS#', regex: /Eosin[oó]filos\.\.\s+(\d+(?:\.\d+)?)\s*x10\^3/i },
-  { clave: 'BAS#', regex: /Bas[oó]filos\.\.\s+(\d+(?:\.\d+)?)\s*x10\^3/i },
-
-  { clave: 'PLAQ', regex: /Plaquetas\.?\s+(\d+(?:\.\d+)?)/i },
-  { clave: 'VPM',  regex: /M\.?P\.?V\.?\s+(\d+(?:\.\d+)?)/i },
+// Biometría Hemática (BH)
+   // Biometría Hemática (BH) - Formato Nuevo + Formato Viejo unificados
+        { clave: 'ERI',  regex: /\bEritrocitos\.?\s+(\d+(?:\.\d+)?)|\b(?:eritrocitos|gl[óo]bulos\s*rojos|rbc)\b\D*(\d+\.\d+)/i },
+        { clave: 'HB',   regex: /\bHemoglobina\.?\s+(\d+(?:\.\d+)?)|\b(?:hemoglobina|hb)\b\D*(\d+(?:\.\d+)?)/i },
+        { clave: 'HTO',  regex: /\bHemat[oó]crito\.?\s+(\d+(?:\.\d+)?)|\b(?:hematocrito|hto)\b\D*(\d+(?:\.\d+)?)/i },
+        { clave: 'VCM',  regex: /\bV\.?G\.?M\.?\s+(\d+(?:\.\d+)?)|\b(?:v\.?c\.?m\.?|volumen\s*corpuscular\s*medio)\b\D*(\d+(?:\.\d+)?)/i },
+        { clave: 'HCM',  regex: /\bH\.?C\.?M\.?\s+(\d+(?:\.\d+)?)|\b(?:h\.?c\.?m\.?|hemoglobina\s*corpuscular\s*media)\b\D*(\d+(?:\.\d+)?)/i },
+        { clave: 'CHCM', regex: /\bM\.?C\.?H\.?C\.?\s+(\d+(?:\.\d+)?)|\b(?:c\.?h\.?c\.?m\.?)\b\D*(\d+(?:\.\d+)?)/i },
+        { clave: 'RDW',  regex: /\bRDW-CV\s+(\d+(?:\.\d+)?)|\b(?:rdw|ade)\b\D*(\d+(?:\.\d+)?)/i },
+        { clave: 'LEU',  regex: /\bLeucocitos\.?\s+(\d+(?:\.\d+)?)|\b(?:leucocitos|leucos|wbc)\b\D*(\d+\.\d+|\d{4,5})/i },
+        { clave: 'NEU',  regex: /\bNeutr[oó]filos\s+Segmentados\.\s+(\d+(?:\.\d+)?)\s*%|\bNeutr[oó]filos\s+Segmentados\.\.\s+(\d+(?:\.\d+)?)|\b(?:neutrofilos|neutr[óo]filos|neuts|neu)\b\D*(\d+(?:\.\d+)?)/i },
+        { clave: 'LINF', regex: /\bLinfocitos\.\s+(\d+(?:\.\d+)?)\s*%|\bLinfocitos\.\.\s+(\d+(?:\.\d+)?)|\b(?:linfocitos|linfs|linf)\b\D*(\d+(?:\.\d+)?)/i },
+        { clave: 'MONO', regex: /\bMonocitos\.\s+(\d+(?:\.\d+)?)\s*%|\bMonocitos\.\.\s+(\d+(?:\.\d+)?)|\b(?:monocitos|monos|mono)\b\D*(\d+(?:\.\d+)?)/i },
+        { clave: 'EOS',  regex: /\bEosin[oó]filos\.\s+(\d+(?:\.\d+)?)\s*%|\bEosin[oó]filos\.\.\s+(\d+(?:\.\d+)?)|\b(?:eosinofilos|eosin[óo]filos|eos)\b\D*(\d+(?:\.\d+)?)/i },
+        { clave: 'BASO', regex: /\bBas[oó]filos\.\s+(\d+(?:\.\d+)?)\s*%|\bBas[oó]filos\.\.\s+(\d+(?:\.\d+)?)|\b(?:basofilos|bas[oó]filos|baso)\b\D*(\d+(?:\.\d+)?)/i },
+        { clave: 'PLAQ', regex: /\bPlaquetas\.?\s+(\d+(?:\.\d+)?)|\b(?:plaquetas|plq|plt|plaq)\b\D*(\d+(?:\.\d+)?)/i },    
 
 //ELES
   { clave: 'NA', regex: /SODIO\s*\(\s*Na\+?\s*\)\s*([+-]?\d+(?:\.\d+)?)\s*mmol\/L/i },
