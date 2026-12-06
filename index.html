@@ -5872,34 +5872,38 @@ function normalizarTextoGaso(textoRaw) {
     .replace(/\n{2,}/g, '\n');
 }
 
-// Filtro seguro para evitar LEU_M en BH y GLU_EQ en Química Sanguínea
-try {
-  if (typeof textoSalida === 'string' && textoSalida.trim()) {
-    const baseTexto = typeof texto === 'string' ? texto : textoSalida;
+function limpiarEtiquetasCruzadas(textoResultado, textoEntrada = '') {
+  if (typeof textoResultado !== 'string' || !textoResultado.trim()) return textoResultado;
 
-    const esBH = /\b(HB|HTO|VCM|HCM|CHCM|RDW|LEU|NEU|LINF|MONO|EOS|BASO|PLAQ)\b/i.test(textoSalida);
-    if (esBH) {
-      textoSalida = textoSalida
-        .replace(/\s*\|\s*LEU_M\b[^|]*/gi, '')
-        .replace(/\bLEU_M\b[^|]*\|\s*/gi, '')
-        .replace(/^\s*LEU_M\b[^|]*/gi, '')
-        .trim();
-    }
+  let res = textoResultado;
+  const raw = String(textoEntrada || '');
 
-    const esQS = /\b(CREAT|UREA|BUN|ACIDO\s*URICO|COLESTEROL|TRIGLICERIDOS|TGO|TGP|GLUC)\b/i.test(textoSalida)
-      && !/\b(DENSIDAD|NITRITOS|CILINDROS|CRISTALES|SEDIMENTO|EXAMEN\s+GENERAL\s+DE\s+ORINA|EGO|UROBILINOGENO)\b/i.test(baseTexto);
+  const esEGO = /\b(DENSIDAD|NITRITOS|CILINDROS|CRISTALES|SEDIMENTO|EXAMEN\s+GENERAL\s+DE\s+ORINA|EGO|UROBILINOGENO|FILAMENTOS\s+MUCOSOS)\b/i.test(raw + ' ' + res);
+  const esBH = /\b(HB|HTO|VCM|HCM|CHCM|RDW|LEU|NEU|LINF|MONO|EOS|BASO|PLAQ)\b/i.test(res);
+  const esQS = /\b(CREAT|UREA|BUN|ACIDO\s*URICO|COLESTEROL|TRIGLICERIDOS|TGO|TGP|GLUC)\b/i.test(res);
 
-    if (esQS) {
-      textoSalida = textoSalida
-        .replace(/\s*\|\s*GLU_EQ\b[^|]*/gi, '')
-        .replace(/\bGLU_EQ\b[^|]*\|\s*/gi, '')
-        .replace(/^\s*GLU_EQ\b[^|]*/gi, '')
-        .trim();
-    }
+  if (esBH && !esEGO) {
+    res = res
+      .replace(/\s*\|\s*(?:LEU_M|ERIT_M)\b[^|]*/gi, '')
+      .replace(/\b(?:LEU_M|ERIT_M)\b[^|]*\|\s*/gi, '')
+      .replace(/^\s*(?:LEU_M|ERIT_M)\b[^|]*/gi, '');
   }
-} catch (e) {
-  console.warn('Error en filtro LEU_M / GLU_EQ:', e);
+
+  if (esQS && !esEGO) {
+    res = res
+      .replace(/\s*\|\s*GLU_EQ\b[^|]*/gi, '')
+      .replace(/\bGLU_EQ\b[^|]*\|\s*/gi, '')
+      .replace(/^\s*GLU_EQ\b[^|]*/gi, '');
+  }
+
+  return res
+    .replace(/\s*\|\s*\|\s*/g, ' | ')
+    .replace(/^\s*\|\s*|\s*\|\s*$/g, '')
+    .trim();
 }
+
+// Solo extraer LEU_M, ERIT_M y GLU_EQ si el texto corresponde a Examen General de Orina (EGO)
+const contextoEGO = /\b(?:EGO|EXAMEN\s+GENERAL\s+DE\s+ORINA|EXAMEN\s+QU[IÍ]MICO|EXAMEN\s+MICROSC[OÓ]PICO|DENSIDAD|NITRITOS|CILINDROS|CRISTALES|SEDIMENTO)\b/i;
   
     const diccParams = [
 // Biometría Hemática (BH)
