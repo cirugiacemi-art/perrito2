@@ -5720,6 +5720,99 @@ texto = texto.replace(/\bTemp\.?\s*[\d.]+\s*°?\s*C?\b/gi, ' ');
 texto = texto.replace(/\b(?:mmHg|mmol\/L|mg\s*\/\s*dL)\b/gi, ' ');
 texto = texto.replace(/[+-]?\d+(?:\.\d+)?\s*(?:-|a)\s*[+-]?\d+(?:\.\d+)?/gi, ' ');
 texto = texto.replace(/\s-\s*\d+(?:\.\d+)?\b/g, ' ');
+
+
+// 1. Función previa para limpiar ruido y reacomodar saltos de línea del nuevo formato de BH
+function normalizarTextoBH(textoRaw) {
+  return String(textoRaw || '')
+    .replace(/\r\n/g, '\n')
+    // Quita encabezados intermedios que separan el nombre del analito de su valor
+    .replace(/^\s*\(Fórmula\s+(?:Roja|Blanca)\)\s*$/gim, '')
+    .replace(/^\s*Análisis\s+Diferencial\s*\(Valores\s+(?:Relativos|Absolutos)\)\s*$/gim, '')
+    .replace(/^\s*Recuento\s+de\s+Plaquetas\s*$/gim, '')
+    // Une Eritrocitos. ... \n 3.81 4.20 -> Eritrocitos. 3.81
+    .replace(/Eritrocitos\.\s*x10\^6\/uL\s*-\s*[\d.]+\s*\n+\s*(\d+(?:\.\d+)?)\s+[\d.]+/i, 'Eritrocitos. $1')
+    // Une Plaquetas. ... \n 563 150.00 -> Plaquetas. 563
+    .replace(/Plaquetas\.\s*x10\^3\/uL\s*-\s*[\d.]+\s*\n+\s*(\d+(?:\.\d+)?)\s+[\d.]+/i, 'Plaquetas. $1')
+    // Compacta saltos de línea múltiples
+    .replace(/\n{2,}/g, '\n');
+}
+
+
+function normalizarTextoElectrolitos(textoRaw) {
+  return String(textoRaw || '')
+    .replace(/\r\n/g, '\n')
+    .replace(/^\s*M[eé]todo\s*:.*$/gim, '')
+    .replace(/\n{2,}/g, '\n');
+}
+
+function normalizarTextoCopro(textoRaw) {
+  return String(textoRaw || '')
+    .replace(/\r\n/g, '\n')
+    // Quita encabezados de bloque y líneas de método
+    .replace(/^\s*Examen\s+(?:Parasitoscopico|Fisico|F[ií]sico|Microscopico|Microsc[oó]pico)\s*$/gim, '')
+    .replace(/^\s*M[eé]todo\s*:.*$/gim, '')
+    // Colapsa valores duplicados pegados como "NEGATIVO NEGATIVO" -> "NEGATIVO"
+    .replace(/\b(POSITIVO|NEGATIVO|AUSENTE|PRESENTE)\s+\1\b/gi, '$1')
+    .replace(/\n{2,}/g, '\n');
+}
+
+function normalizarTextoEspeciales(textoRaw) {
+  return String(textoRaw || '')
+    .replace(/\r\n/g, '\n')
+    // Quita líneas de método, notas de cambio de metodología y escalas de interpretación
+    .replace(/^\s*M[eé]todo\s*:.*$/gim, '')
+    .replace(/^\s*Nota\s*:.*$/gim, '')
+    .replace(/^\s*(?:Normal|Lim[ií]trofe|Anormal|No\s+reactivo|Indeterminado|Reactivo)\s*:.*$/gim, '')
+    // Quita el bloque largo de advertencia de VIH
+    .replace(/EL\s+EXAMEN\s+DE\s+HIV[\s\S]*?(?=\bNO\s+REACTIVO\b)/i, '')
+    // Colapsa "NO REACTIVO NO REACTIVO" -> "NO REACTIVO"
+    .replace(/\bNO\s+REACTIVO\s+NO\s+REACTIVO\b/gi, 'NO REACTIVO')
+    // Une analitos con valor desplazado al final de su bloque
+    .replace(/(CALPROTECTINA\s+CUANTITATIVA)[\s\S]*?\n\s*(\d+(?:\.\d+)?)\s+0\.00\b/i, '$1 $2')
+    .replace(/(AC\.\s*ANTI-CITOMEGALOVIRUS\s+IgG)[\s\S]*?\n\s*(\d+(?:\.\d+)?)\s+0\.000\b/i, '$1 $2')
+    .replace(/(AC\.\s*ANTI-RUBEOLA\s+IgG)[\s\S]*?\n\s*(\d+(?:\.\d+)?)\s+0\.000\b/i, '$1 $2')
+    .replace(/(AC\.\s*ANTI\s+TOXOPLASMA\s+IgG)\s+([<>]?\d+(?:\.\d+)?)[\s\S]*?\n\s*(\d+(?:\.\d+)?)\s+0\.000\b/i, '$1 $3')
+    .replace(/\n{2,}/g, '\n');
+}
+
+function normalizarTextoEGO(textoRaw) {
+  return String(textoRaw || '')
+    .replace(/\r\n/g, '\n')
+    // Quita encabezados de sección y líneas de método / tinción
+    .replace(/^\s*Examen\s+(?:FISICO|F[IÍ]SICO|Qu[ií]mico|Microsc[oó]pico|Microscopico)\s*$/gim, '')
+    .replace(/^\s*M[eé]todo\s*:.*$/gim, '')
+    .replace(/^\s*Tinci[oó]n\s*:.*$/gim, '')
+    // Une COLOR + salto + Examen FISICO + salto + CAFE AMARILLO CLARO -> COLOR CAFE
+    .replace(/\bCOLOR\s*\n+\s*(?:Examen\s+FISICO\s*\n+\s*)?(CAFE|AMARILLO|ROJO|AMBAR|[A-ZÁÉÍÓÚÑ]+)\b[^\n]*/i, 'COLOR $1')
+    // Une ASPECTO TURBIO LIMPIO -> ASPECTO TURBIO
+    .replace(/\bASPECTO\s+(TURBIO|LIGERAMENTE\s+TURBIO|TRANSPARENTE|LIMPIO)\b[^\n]*/i, 'ASPECTO $1')
+    // Une DENSIDAD 1.025 g/dL - 1.030 ... 1.000 -> DENSIDAD 1.025
+    .replace(/\bDENSIDAD\s+(\d+(?:\.\d+)?)\b[\s\S]*?(?=\bREACCION\b)/i, 'DENSIDAD $1\n')
+    // Une CELULAS EPITELIALES ... MODERADAS ESCASAS -> CELULAS EPITELIALES MODERADAS
+    .replace(/\bCELULAS\s+EPITELIALES\b[\s\S]*?(MODERADAS|ESCASAS|ABUNDANTES|AUSENTES|NO\s+SE\s+OBSERVAN)\b[^\n]*/i, 'CELULAS EPITELIALES $1')
+    // Une FILAMENTOS MUCOSOS. ... ABUNDANTES NEGATIVO -> FILAMENTOS MUCOSOS. ABUNDANTES
+    .replace(/\bFILAMENTOS\s+MUCOSOS\.?\b[\s\S]*?(ABUNDANTES|MODERADOS|MODERADAS|ESCASOS|ESCASAS|NEGATIVO|NO\s+SE\s+OBSERVAN)\b[^\n]*/i, 'FILAMENTOS MUCOSOS. $1')
+    // Colapsa duplicados exactos como NEGATIVO NEGATIVO
+    .replace(/\b(POSITIVO|NEGATIVO|AUSENTE|PRESENTE)\s+\1\b/gi, '$1')
+    .replace(/\n{2,}/g, '\n');
+}
+
+function normalizarTextoGaso(textoRaw) {
+  return String(textoRaw || '')
+    .replace(/\r\n/g, '\n')
+    // Quita líneas de temperatura, medición y cálculo intermedias
+    .replace(/^\s*Medido\s*\([^)]*\)\s*$/gim, '')
+    .replace(/^\s*Calculado\s*$/gim, '')
+    .replace(/^\s*Temp\.\s*[\d.]+\s*°?C?\s*$/gim, '')
+    // Normaliza pH cuando viene seguido de rangos o valores desplazados
+    .replace(/\bpH\s*-\s*([0-9]+(?:\.[0-9]+)?)\b[\s\S]*?(?=\bpCO2\b)/i, 'pH_GAS $1\n')
+    // Une TCO2 si aparece con valor desplazado
+    .replace(/\bTCO2\s+([0-9]+(?:\.[0-9]+)?)\s*mmol\/L[^\n]*(?:\n+\s*([0-9]+(?:\.[0-9]+)?))?/i, 'TCO2 $1')
+    // Normaliza espacios en unidades como "mg / dL" -> "mg/dL"
+    .replace(/\bmg\s*\/\s*dL\b/gi, 'mg/dL')
+    .replace(/\n{2,}/g, '\n');
+}
   
     const diccParams = [
         // Biometría Hemática (BH)
@@ -5740,32 +5833,88 @@ texto = texto.replace(/\s-\s*\d+(?:\.\d+)?\b/g, ' ');
         { clave: 'OBSERVACION', regex: /observaci[oó]n[:\s\r\n]+([a-záéíóúñÑ0-9\s,\.]+?)(?=\s*n\/a|\s*$)/i },
       { clave: 'HBA1C', regex: /\b(?:hemoglobina\s*glucosilada|hba1c)\b[^0-9]*(\d+(?:\.\d+)?)/i },
 
-      // Biometría Hemática (BH) - soporta formato anterior y nuevo formato ISSET
-  { clave: 'ERI', regex: /\b(?:eritrocitos|glóbulos\s*rojos|rbc)\b[:.\s]*(\d+(?:\.\d+)?)/i },
-  { clave: 'HB', regex: /\b(?:hemoglobina|hb)\b[:.\s]*(\d+(?:\.\d+)?)/i },
-  { clave: 'HTO', regex: /\b(?:hemat[oó]crito|hto)\b[:.\s]*(\d+(?:\.\d+)?)/i },
-  { clave: 'VCM', regex: /\b(?:v\.?g\.?m\.?|v\.?c\.?m\.?|volumen\s*corpuscular\s*medio)\b[:.\s]*(\d+(?:\.\d+)?)/i },
-  { clave: 'HCM', regex: /\b(?:h\.?c\.?m\.?|hemoglobina\s*corpuscular\s*media)\b[:.\s]*(\d+(?:\.\d+)?)/i },
-  { clave: 'CHCM', regex: /\b(?:m\.?c\.?h\.?c\.?|c\.?h\.?c\.?m\.?)\b[:.\s]*(\d+(?:\.\d+)?)/i },
-  { clave: 'RDW', regex: /\b(?:rdw(?:-cv)?|ade)\b[:.\s]*(\d+(?:\.\d+)?)/i },
-  { clave: 'LEU', regex: /\b(?:leucocitos|leucos|wbc)\b[:.\s]*(\d+(?:\.\d+)?)/i },
 
-  // Diferencial relativo (%) — un solo punto o sin doble punto
-  { clave: 'NEU%', regex: /\b(?:neutr[oó]filos\s*segmentados|neutrofilos|neutr[oó]filos|neuts|neu)\.(?!\.)\s*(\d+(?:\.\d+)?)/i },
-  { clave: 'LINF%', regex: /\b(?:linfocitos|linfs|linf)\.(?!\.)\s*(\d+(?:\.\d+)?)/i },
-  { clave: 'MONO%', regex: /\b(?:monocitos|monos|mono)\.(?!\.)\s*(\d+(?:\.\d+)?)/i },
-  { clave: 'EOS%', regex: /\b(?:eosin[oó]filos|eos)\.(?!\.)\s*(\d+(?:\.\d+)?)/i },
-  { clave: 'BASO%', regex: /\b(?:bas[oó]filos|baso)\.(?!\.)\s*(\d+(?:\.\d+)?)/i },
+{ clave: 'HB',   regex: /Hemoglobina\.?\s+(\d+(?:\.\d+)?)/i },
+  { clave: 'HTO',  regex: /Hemat[oó]crito\.?\s+(\d+(?:\.\d+)?)/i },
+  { clave: 'ERIT', regex: /Eritrocitos\.?\s+(\d+(?:\.\d+)?)/i },
+  { clave: 'VCM',  regex: /V\.?G\.?M\.?\s+(\d+(?:\.\d+)?)/i },
+  { clave: 'HCM',  regex: /H\.?C\.?M\.?\s+(\d+(?:\.\d+)?)/i },
+  { clave: 'CMHC', regex: /M\.?C\.?H\.?C\.?\s+(\d+(?:\.\d+)?)/i },
+  { clave: 'RDW',  regex: /RDW-CV\s+(\d+(?:\.\d+)?)/i },
 
-  // Diferencial absoluto (x10^3/uL) — identificado por doble punto (..) en el nuevo formato
-  { clave: 'NEU', regex: /\b(?:neutr[oó]filos\s*segmentados|neutrofilos|neutr[oó]filos|neuts|neu)\.\.\s*(\d+(?:\.\d+)?)/i },
-  { clave: 'LINF', regex: /\b(?:linfocitos|linfs|linf)\.\.\s*(\d+(?:\.\d+)?)/i },
-  { clave: 'MONO', regex: /\b(?:monocitos|monos|mono)\.\.\s*(\d+(?:\.\d+)?)/i },
-  { clave: 'EOS', regex: /\b(?:eosin[oó]filos|eos)\.\.\s*(\d+(?:\.\d+)?)/i },
-  { clave: 'BASO', regex: /\b(?:bas[oó]filos|baso)\.\.\s*(\d+(?:\.\d+)?)/i },
+  { clave: 'LEUC', regex: /Leucocitos\.?\s+(\d+(?:\.\d+)?)/i },
 
-  { clave: 'PLAQ', regex: /\b(?:plaquetas|plq|plt|plaq)\b[:.\s]*(\d+(?:\.\d+)?)/i },
+  // Diferencial Relativo (%) -> un solo punto después del nombre y unidad %
+  { clave: 'NEU%', regex: /Neutr[oó]filos\s+Segmentados\.\s+(\d+(?:\.\d+)?)\s*%/i },
+  { clave: 'LIN%', regex: /Linfocitos\.\s+(\d+(?:\.\d+)?)\s*%/i },
+  { clave: 'MON%', regex: /Monocitos\.\s+(\d+(?:\.\d+)?)\s*%/i },
+  { clave: 'EOS%', regex: /Eosin[oó]filos\.\s+(\d+(?:\.\d+)?)\s*%/i },
+  { clave: 'BAS%', regex: /Bas[oó]filos\.\s+(\d+(?:\.\d+)?)\s*%/i },
 
+  // Diferencial Absoluto (#) -> doble punto (..) y unidad x10^3/uL
+  { clave: 'NEU#', regex: /Neutr[oó]filos\s+Segmentados\.\.\s+(\d+(?:\.\d+)?)\s*x10\^3/i },
+  { clave: 'LIN#', regex: /Linfocitos\.\.\s+(\d+(?:\.\d+)?)\s*x10\^3/i },
+  { clave: 'MON#', regex: /Monocitos\.\.\s+(\d+(?:\.\d+)?)\s*x10\^3/i },
+  { clave: 'EOS#', regex: /Eosin[oó]filos\.\.\s+(\d+(?:\.\d+)?)\s*x10\^3/i },
+  { clave: 'BAS#', regex: /Bas[oó]filos\.\.\s+(\d+(?:\.\d+)?)\s*x10\^3/i },
+
+  { clave: 'PLAQ', regex: /Plaquetas\.?\s+(\d+(?:\.\d+)?)/i },
+  { clave: 'VPM',  regex: /M\.?P\.?V\.?\s+(\d+(?:\.\d+)?)/i },
+
+//ELES
+  { clave: 'NA', regex: /SODIO\s*\(\s*Na\+?\s*\)\s*([+-]?\d+(?:\.\d+)?)\s*mmol\/L/i },
+  { clave: 'K',  regex: /POTASIO\s*\(\s*K\+?\s*\)\s*([+-]?\d+(?:\.\d+)?)\s*mmol\/L/i },
+  { clave: 'CL', regex: /CLORO\s*\(\s*Cl-?\s*\)\s*([+-]?\d+(?:\.\d+)?)\s*mmol\/L/i },
+
+// COPRO
+  { clave: 'CONS',     regex: /\bCONSISTENCIA\s+([A-ZÁÉÍÓÚÑ]+(?:\s+[A-ZÁÉÍÓÚÑ]+)?)/i },
+  { clave: 'COLOR',    regex: /\bCOLOR\.?\s+([A-ZÁÉÍÓÚÑ]+)/i },
+  { clave: 'OLOR',     regex: /\bOLOR\s+([A-ZÁÉÍÓÚÑ]+)/i },
+  { clave: 'PH_HECES', regex: /\bPH\s+EN\s+HECES\s+(\d+(?:\.\d+)?)/i },
+  { clave: 'SANG_OC',  regex: /\bSANGRE\s*\(Hb\s+HUMANA\)\s*OCULTA\s+EN\s+HECES\s+FECALES\s+([A-ZÁÉÍÓÚÑ]+)/i },
+  { clave: 'AG_HP',    regex: /\bAg\.?\s+DE\s+HELICOBACTER\s+PYLORI\s+([A-ZÁÉÍÓÚÑ]+)/i },
+  { clave: 'ERIT_H',   regex: /\bERITROCITOS\s+EN\s+HECES\s+([0-9]+(?:\s*-\s*[0-9]+)?)/i },
+  { clave: 'PIOC',     regex: /\bPIOCITOS\s+([0-9]+(?:\s*-\s*[0-9]+)?)/i },
+  { clave: 'BACT_H',   regex: /\bBACTERIAS\s+EN\s+HECES\s+([A-ZÁÉÍÓÚÑ]+)/i },
+  { clave: 'MOCO',     regex: /\bMOCO\s+([A-ZÁÉÍÓÚÑ]+)/i },
+  { clave: 'LEV',      regex: /\bLEVADURAS\.?\s+([A-ZÁÉÍÓÚÑ]+)/i },
+  { clave: 'AZ_RED',   regex: /\bAZUCARES\s+REDUCTORES\s+EN\s+HECES\s+([A-ZÁÉÍÓÚÑ]+)/i },
+
+// ESPECIALES
+  { clave: 'PCR',      regex: /\bPROTEINA\s+C\s+REACTIVA\s+([<>]?\d+(?:\.\d+)?)/i },
+  { clave: 'CALP',     regex: /\bCALPROTECTINA\s+CUANTITATIVA\s+([<>]?\d+(?:\.\d+)?)/i },
+  { clave: 'VIH',      regex: /\bAc\.\s*VIRUS\s+DE\s+INMUNODEFICIENCIA\s+HUMANA[\s\S]*?(NO\s+REACTIVO|REACTIVO)\b/i },
+  { clave: 'VDRL',     regex: /\bVDRL\s+(NO\s+REACTIVO|REACTIVO)\b/i },
+  { clave: 'CMV_IGG',  regex: /\bAC\.\s*ANTI-CITOMEGALOVIRUS\s+IgG\s+([<>]?\d+(?:\.\d+)?)/i },
+  { clave: 'RUBE_IGG', regex: /\bAC\.\s*ANTI-RUBEOLA\s+IgG\s+([<>]?\d+(?:\.\d+)?)/i },
+  { clave: 'TOXO_IGG', regex: /\bAC\.\s*ANTI\s+TOXOPLASMA\s+IgG\s+([<>]?\d+(?:\.\d+)?)/i },
+  { clave: 'FA',       regex: /\bFOSFATASA\s+ALCALINA\s+([<>]?\d+(?:\.\d+)?)/i },
+  { clave: 'AMIL',     regex: /\bAMILASA\s+SERICA\s+([<>]?\d+(?:\.\d+)?)/i },
+  { clave: 'TSH',      regex: /\bHORMONA\s+ESTIMULANTE\s+DE\s+LA\s+TIROIDES\s*\(\s*TSH\s*\)\s+([<>]?\d+(?:\.\d+)?)/i },
+
+// ORI NUEVO
+  { clave: 'COLOR_O', regex: /\bCOLOR\s+([A-ZÁÉÍÓÚÑ]+)/i },
+  { clave: 'ASP_O',   regex: /\bASPECTO\s+(LIGERAMENTE\s+TURBIO|[A-ZÁÉÍÓÚÑ]+)/i },
+  { clave: 'DENS_O',  regex: /\bDENSIDAD\s+(\d+(?:\.\d+)?)/i },
+  { clave: 'PH_O',    regex: /\bREACCION\s*\(\s*pH\s*\)\s+(\d+(?:\.\d+)?)/i },
+  { clave: 'LEU_EQ',  regex: /\bLEUCOCITOS-\s*([0-9]+|NEGATIVO|POSITIVO)/i },
+  { clave: 'NIT_O',   regex: /\bNITRITOS\s+(NEGATIVO|POSITIVO)/i },
+  { clave: 'GLU_EQ',  regex: /\bGLUCOSA,?\s*([0-9]+(?:\.\d+)?|NEGATIVO|POSITIVO)/i },
+  { clave: 'PROT_O',  regex: /\bPROTEINAS\s+([0-9]+(?:\.\d+)?|NEGATIVO|POSITIVO)/i },
+  { clave: 'CET_O',   regex: /\bCETONAS\s+([0-9]+(?:\.\d+)?|NEGATIVO|POSITIVO)/i },
+  { clave: 'BIL_O',   regex: /\bBILIRRUBINA\s+([0-9]+(?:\.\d+)?|NEGATIVO|POSITIVO)/i },
+  { clave: 'UROB_O',  regex: /\bUROBILINOGENO\s+([0-9]+(?:\.\d+)?|NEGATIVO|POSITIVO)/i },
+  { clave: 'HB_EQ',   regex: /\bHEMOGLOBINA-\s*([0-9]+(?:\.\d+)?|NEGATIVO|POSITIVO)/i },
+  { clave: 'CEL_EP',  regex: /\bCELULAS\s+EPITELIALES\s+(NO\s+SE\s+OBSERVAN|[A-ZÁÉÍÓÚÑ]+)/i },
+  { clave: 'LEU_M',   regex: /\bLEUCOCITOS\.\s+([0-9]+(?:\s*-\s*[0-9]+)?|INCONTABLES|ESC[AO]S|ABUNDANTES)/i },
+  { clave: 'ERIT_M',  regex: /\bERITROCITOS\.\s+([0-9]+(?:\s*-\s*[0-9]+)?|INCONTABLES|ESC[AO]S|ABUNDANTES)/i },
+  { clave: 'BACT_M',  regex: /\bBACTERIAS\.\s+(NO\s+SE\s+OBSERVAN|[A-ZÁÉÍÓÚÑ]+)/i },
+  { clave: 'PAR_O',   regex: /\bPARASITOS-\s*(NEGATIVO|POSITIVO)/i },
+  { clave: 'LEV_O',   regex: /\bLEVADURAS-\s*(NEGATIVO|POSITIVO)/i },
+  { clave: 'CIL_O',   regex: /\bCILINDROS\.\s+([A-ZÁÉÍÓÚÑ]+\s*\([+-]+\)|NEGATIVO|NO\s+SE\s+OBSERVAN|[A-ZÁÉÍÓÚÑ]+)/i },
+  { clave: 'CRIS_O',  regex: /\bCRISTALES\.\s+(NO\s+SE\s+OBSERVAN|[A-ZÁÉÍÓÚÑ]+)/i },
+  { clave: 'FIL_M',   regex: /\bFILAMENTOS\s+MUCOSOS\.?\s+(NO\s+SE\s+OBSERVAN|[A-ZÁÉÍÓÚÑ]+)/i },
+      
       // GAR
         { clave: 'pH', regex: /pH\s*([\d\.]+)/i },
         { clave: 'pCO2', regex: /pCO2\s*([\d\.]+)/i },
@@ -5784,23 +5933,19 @@ texto = texto.replace(/\s-\s*\d+(?:\.\d+)?\b/g, ' ');
         { clave: 'SO2c', regex: /SO2c\s*([\d\.]+)/i },
         { clave: 'THbc', regex: /THbc\s*([\d\.]+)/i },
 
-      // GAR (soporta formato anterior y nuevo formato de gasometría)
-  { clave: 'pH', regex: /\bpH\b\s*([\d.]+)/i },
-  { clave: 'pCO2', regex: /\bpCO2\b\s*([\d.]+)/i },
-  { clave: 'pO2', regex: /\bpO2\b\s*([\d.]+)/i },
-  { clave: 'Na', regex: /\bNa\+?\b\s*([\d.]+)/i },
-  { clave: 'K', regex: /\bK\+?\b\s*([\d.]+)/i },
-  { clave: 'Ca', regex: /\bCa\+\+(?!\s*\(7\.4\))\s*([\d.]+)|\bCa\b\s*([\d.]+)/i },
-  { clave: 'Glu', regex: /\bGlu\b\s*([\d.]+)/i },
-  { clave: 'Lac', regex: /\bLac\b\s*([\d.]+)/i },
-  { clave: 'Htc', regex: /\bHtc\b\s*([\d.]+)|\bHct\b\s*([\d.]+)/i },
-  { clave: 'HCO3', regex: /\bHCO3(?:-\(c\))?\b\s*([\d.]+)/i },
-  { clave: 'HCO3std', regex: /\bHCO3-?std\b\s*([\d.]+)/i },
-  { clave: 'TCO2', regex: /\bTCO2\b\s*([\d.]+)/i },
-  { clave: 'BEecf', regex: /\bBEE?ecf\b\s*([+-]?[\d.]+)/i },
-  { clave: 'BE(B)', regex: /\bBE\(B\)\b\s*([+-]?[\d.]+)/i },
-  { clave: 'SO2c', regex: /\bsO2(?:\(c\))?\b\s*([\d.]+)/i },
-  { clave: 'THbc', regex: /\btHb(?:\(c\))?\b\s*([\d.]+)/i },
+
+  // GASOS NUEVO
+  { clave: 'pH_GAS', regex: /\bpH_GAS\s+([0-9]+(?:\.[0-9]+)?)/i },
+  { clave: 'pCO2',   regex: /\bpCO2\s+([0-9]+(?:\.[0-9]+)?)\s*mmHg/i },
+  { clave: 'pO2',    regex: /\bPO2\s+([0-9]+(?:\.[0-9]+)?)\s*mmHg/i },
+  { clave: 'Na_GAS', regex: /\bNa\+\s+([0-9]+(?:\.[0-9]+)?)\s*mmol\/L/i },
+  { clave: 'K_GAS',  regex: /\bK\+\s+([0-9]+(?:\.[0-9]+)?)\s*mmol\/L/i },
+  { clave: 'Ca_GAS', regex: /\bCa\+\+\s+([0-9]+(?:\.[0-9]+)?)\s*mmol\/L/i },
+  { clave: 'Glu_GAS',regex: /\bGlu\s+([0-9]+(?:\.[0-9]+)?)\s*mg\/dL/i },
+  { clave: 'LAC',    regex: /\bLac\s+([0-9]+(?:\.[0-9]+)?)\s*mmol\/L/i },
+  { clave: 'EB',     regex: /\bBEEecf\s+([+-]?[0-9]+(?:\.[0-9]+)?)\s*mmol\/L/i },
+  { clave: 'sO2',    regex: /\bsO2\(c\)\s+([0-9]+(?:\.[0-9]+)?)\s*%/i },
+  { clave: 'HCO3',   regex: /\bHCO3-\(c\)\s+([0-9]+(?:\.[0-9]+)?)\s*mmol\/L/i },
 
         // Química Sanguínea (QS) / Electrolitos
         { clave: 'GLUC', regex: /\b(?:glucosa|glu)\b\s*[:=]?\s*(\d+(?:\.\d+)?)/i },
@@ -5814,7 +5959,7 @@ texto = texto.replace(/\s-\s*\d+(?:\.\d+)?\b/g, ' ');
         { clave: 'CA', regex: /(?:calcio|\bca\b)\s*[:=]?\s*(\d+(?:\.\d+)?)/i },
         { clave: 'MG', regex: /(?:magnesio|\bmg\b)\s*[:=]?\s*(\d+(?:\.\d+)?)/i },
 
- // Química Sanguínea (QS) y Electrolitos
+ // Química Sanguínea (QS) y Electrolitos NUEVOS
   { clave: 'GLUC', regex: /\b(?:glucosa|glu)\b\s*[:=]?\s*(\d+(?:\.\d+)?)/i },
   { clave: 'CREAT', regex: /(?:creatinina|creat)\D*(\d+(?:\.\d+)?)/i },
   { clave: 'UREA', regex: /(?:urea)\D*(\d+(?:\.\d+)?)/i },
