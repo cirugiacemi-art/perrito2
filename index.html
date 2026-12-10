@@ -5863,13 +5863,16 @@ function depurarSalidaLabs(textoSalida, textoCrudo = '') {
 function extraerMicroscopicoEGO(textoFuente, etiquetaNombre) {
   const txt = String(textoFuente || '');
   const rxBloque = new RegExp(
-    `\\b${etiquetaNombre}\\b(?!\\s*-)(?:\\s*\\.\\s*|\\s*[:=]\\s*|\\s+)(?:LEU\\/ul\\b\\s*)?(?:\\/campo\\b\\s*)?(?:0\\s*-\\s*[15]\\b\\s*)?(?:\\n+\\s*(?:Examen\\s+Microsc[oó]pico|Sedimento\\s+Urinario)\\s*)?(?:\\n+\\s*)?([<>]?\\s*[0-9]+(?:\\s*-\\s*[0-9]+)?|INCONTABLES|NO\\s+SE\\s+OBSERVAN?|AUSENTES?|NEGATIVO|ESC(?:ASOS|ASAS|\\.)?|MOD(?:ERADOS|ERADAS|\\.)?|ABUND(?:ANTES|\\.)?)`,
+    `\\b${etiquetaNombre}\\b(?!\\s*-)(?:\\s*\\.\\s*|\\s*[:=]\\s*|\\s+)(?:LEU\\/ul\\b\\s*)?(?:\\/campo\\b\\s*)?(?:\\n+\\s*(?:Examen\\s+Microsc[oó]pico|Sedimento\\s+Urinario)\\s*)?(?:\\n+\\s*)?(?:DE\\s+)?([<>]?\\s*[0-9]+(?:\\s*(?:-|A)\\s*[0-9]+)?|INCONTABLES|NO\\s+SE\\s+OBSERVAN?|AUSENTES?|NEGATIVO|ESC(?:ASOS|ASAS|\\.)?|MOD(?:ERADOS|ERADAS|\\.)?|ABUND(?:ANTES|\\.)?)`,
     'i'
   );
   const m = txt.match(rxBloque);
   if (!m || !m[1]) return null;
 
-  const val = m[1].replace(/\s*-\s*/g, '-').replace(/\s+/g, ' ').trim();
+  const val = m[1]
+    .replace(/\s*(?:-|A)\s*/gi, '-')
+    .replace(/\s+/g, ' ')
+    .trim();
   if (!val || val === '-') return null;
   return val;
 }
