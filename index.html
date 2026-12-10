@@ -5862,7 +5862,8 @@ function depurarSalidaLabs(textoSalida, textoCrudo = '') {
 
 function extraerLeucocitosEGO(textoFuente) {
   const txt = String(textoFuente || '');
-  const m = txt.match(/\bLEUCOCITOS\.?[ \t]*[:=-]?[ \t]*(?:-[ \t]*)?([0-9]+(?:[ \t]*-[ \t]*[0-9]+)?|INCONTABLES|NO[ \t]+SE[ \t]+OBSERVAN?|ESC(?:ASOS|\.)?|MOD(?:ERADOS|\.)?|ABUND(?:ANTES|\.)?)(?=[ \t]*(?:\/|\n|$|\bERITROCITOS\b|\bBACTERIAS\b|\bCILINDROS\b|\bCRISTALES\b|\bFILAMENTOS\b))/i);
+  const m = txt.match(/\bLEUCOCITOS\.(?!-)[ \t]*[:=-]?[ \t]*\n?[ \t]*([<>]?[ \t]*[0-9]+(?:[ \t]*-[ \t]*[0-9]+)?|INCONTABLES|NO[ \t]+SE[ \t]+OBSERVAN?|ESC(?:ASOS|\.)?|MOD(?:ERADOS|\.)?|ABUND(?:ANTES|\.)?)(?=[ \t]*(?:\/|\n|$|\bLEU\b|\bERITROCITOS\b|\bBACTERIAS\b|\bCILINDROS\b|\bCRISTALES\b|\bFILAMENTOS\b))/i)
+    || txt.match(/\bLEUCOCITOS[ \t]*[:=][ \t]*([<>]?[ \t]*[0-9]+(?:[ \t]*-[ \t]*[0-9]+)?|INCONTABLES|NO[ \t]+SE[ \t]+OBSERVAN?|ESC(?:ASOS|\.)?|MOD(?:ERADOS|\.)?|ABUND(?:ANTES|\.)?)/i);
   if (!m || !m[1]) return null;
 
   const val = m[1].replace(/\s*-\s*/g, '-').replace(/\s+/g, ' ').trim();
@@ -5935,11 +5936,11 @@ function formatearEGOOrdenado(textoCrudo, textoProcesado) {
     ])],
     ['LEU_M', extraerLeucocitosEGO(fuente)],
     ['ERIT_M', extraer([
-      /\bERITROCITOS\.[ \t]*\n?[ \t]*([0-9]+(?:[ \t]*-[ \t]*[0-9]+)?|INCONTABLES|NO[ \t]+SE[ \t]+OBSERVAN?|ESC(?:ASOS|\.)?|MOD(?:ERADOS|\.)?|ABUND(?:ANTES|\.)?)/i,
+      /\bERITROCITOS\.+[ \t]*\n?[ \t]*([<>]?[ \t]*[0-9]+(?:[ \t]*-[ \t]*[0-9]+)?|INCONTABLES|NO[ \t]+SE[ \t]+OBSERVAN?|ESC(?:ASOS|\.)?|MOD(?:ERADOS|\.)?|ABUND(?:ANTES|\.)?)/i,
       /\beritrocitos[ \t]*[:=]?[ \t]*([0-9O \tA-a\-]+?)(?=[ \t]*\/campo|[ \t]*0[ \t]*-[ \t]*1|[ \t]*bacterias|[ \t]*negativo|\n|$)/i
     ])],
     ['BACT_M', extraer([
-      /\bBACTERIAS\.[ \t]*\n?[ \t]*(NO[ \t]+SE[ \t]+OBSERVAN|[A-ZÁÉÍÓÚÑ]+)/i,
+      /\bBACTERIAS\.+[ \t]*\n?[ \t]*(NO[ \t]+SE[ \t]+OBSERVAN|[A-ZÁÉÍÓÚÑ]+)/i,
       /\bbacterias[ \t]*[:=]?[ \t]*(escasas|moderadas|abundantes|negativo|no[ \t]*se[ \t]*observa)/i
     ])],
     ['PAR_O', extraer([
@@ -5950,11 +5951,11 @@ function formatearEGOOrdenado(textoCrudo, textoProcesado) {
       /\blevaduras[ \t]*[:=]?[ \t]*(no[ \t]*se[ \t]*observa|no[ \t]*se[ \t]*observan|escasas|presente|positivo|negativo)/i
     ])],
     ['CIL_O', extraer([
-      /\bCILINDROS\.[ \t]*\n?[ \t]*([A-ZÁÉÍÓÚÑ]+[ \t]*\([+-]+\)|NEGATIVO|NO[ \t]+SE[ \t]+OBSERVAN|[A-ZÁÉÍÓÚÑ]+)/i,
+      /\bCILINDROS\.+[ \t]*\n?[ \t]*([A-ZÁÉÍÓÚÑ]+[ \t]*\([+-]+\)|NEGATIVO|NO[ \t]+SE[ \t]+OBSERVAN|[A-ZÁÉÍÓÚÑ]+)/i,
       /\bcilindros[ \t]*(?:granulosos)?[ \t]*[:=]?[ \t]*(no[ \t]*se[ \t]*observa|no[ \t]*se[ \t]*observan|escasos|presentes|negativo)/i
     ])],
     ['CRIS_O', extraer([
-      /\bCRISTALES\.[ \t]*\n?[ \t]*(NO[ \t]+SE[ \t]+OBSERVAN|[A-ZÁÉÍÓÚÑ]+)/i
+      /\bCRISTALES\.+[ \t]*\n?[ \t]*(NO[ \t]+SE[ \t]+OBSERVAN|[A-ZÁÉÍÓÚÑ]+)/i
     ])],
     ['FIL_M', extraer([
       /\bFILAMENTOS[ \t]+MUCOSOS\.?[ \t]*\n?[ \t]*(NO[ \t]+SE[ \t]+OBSERVAN|[A-ZÁÉÍÓÚÑ]+)/i,
@@ -6135,13 +6136,13 @@ function procesarLaboratorios() {
     { clave: 'UROB_O',  soloEGO: true, regex: /\bUROBILINOGENO\s+([0-9]+(?:\.\d+)?|NEGATIVO|POSITIVO)|urobilin[oó]geno\s*[:=]?\s*(normal|\d+(?:\.\d+)?\s*(?:mg\/dl)?)/i },
     { clave: 'HB_EQ',   soloEGO: true, regex: /\bHEMOGLOBINA-\s*([0-9]+(?:\.\d+)?|NEGATIVO|POSITIVO)/i },
     { clave: 'CEL_EP',  soloEGO: true, regex: /\bCELULAS\s+EPITELIALES\s+(NO\s+SE\s+OBSERVAN|[A-ZÁÉÍÓÚÑ]+)|c[eé]lulas\s+epiteliales\s*[:=]?\s*(escasas|moderadas|abundantes|negativo)/i },
-    { clave: 'LEU_M',   soloEGO: true, regex: /\bLEUCOCITOS\.\s+([0-9]+(?:\s*-\s*[0-9]+)?|INCONTABLES|ESC[AO]S|ABUNDANTES)|leucocitos\s*[:=]?\s*([0-9\sA-a\-]+?)(?=\s*\/campo|\s*0\s*-\s*5|\s*eritrocitos|\s*negativo|$)/i },
-    { clave: 'ERIT_M',  soloEGO: true, regex: /\bERITROCITOS\.\s+([0-9]+(?:\s*-\s*[0-9]+)?|INCONTABLES|ESC[AO]S|ABUNDANTES)|eritrocitos\s*[:=]?\s*([0-9O\sA-a\-]+?)(?=\s*\/campo|\s*0\s*-\s*1|\s*bacterias|\s*negativo|$)/i },
-    { clave: 'BACT_M',  soloEGO: true, regex: /\bBACTERIAS\.\s+(NO\s+SE\s+OBSERVAN|[A-ZÁÉÍÓÚÑ]+)|bacterias\s*[:=]?\s*(escasas|moderadas|abundantes|negativo|no\s*se\s*observa)/i },
+    { clave: 'LEU_M',   soloEGO: true, regex: /\bLEUCOCITOS\.+\s+([0-9]+(?:\s*-\s*[0-9]+)?|INCONTABLES|ESC[AO]S|ABUNDANTES)|leucocitos\s*[:=]?\s*([0-9\sA-a\-]+?)(?=\s*\/campo|\s*0\s*-\s*5|\s*eritrocitos|\s*negativo|$)/i },
+    { clave: 'ERIT_M',  soloEGO: true, regex: /\bERITROCITOS\.+\s+([0-9]+(?:\s*-\s*[0-9]+)?|INCONTABLES|ESC[AO]S|ABUNDANTES)|eritrocitos\s*[:=]?\s*([0-9O\sA-a\-]+?)(?=\s*\/campo|\s*0\s*-\s*1|\s*bacterias|\s*negativo|$)/i },
+    { clave: 'BACT_M',  soloEGO: true, regex: /\bBACTERIAS\.+\s+(NO\s+SE\s+OBSERVAN|[A-ZÁÉÍÓÚÑ]+)|bacterias\s*[:=]?\s*(escasas|moderadas|abundantes|negativo|no\s*se\s*observa)/i },
     { clave: 'PAR_O',   soloEGO: true, regex: /\bPARASITOS-\s*(NEGATIVO|POSITIVO)/i },
     { clave: 'LEV_O',   soloEGO: true, regex: /\bLEVADURAS-\s*(NEGATIVO|POSITIVO)|levaduras\s*[:=]?\s*(no\s*se\s*observa|no\s*se\s*observan|escasas|presente|positivo|negativo)/i },
-    { clave: 'CIL_O',   soloEGO: true, regex: /\bCILINDROS\.\s+([A-ZÁÉÍÓÚÑ]+\s*\([+-]+\)|NEGATIVO|NO\s+SE\s+OBSERVAN|[A-ZÁÉÍÓÚÑ]+)|cilindros\s*(?:granulosos)?\s*[:=]?\s*(no\s*se\s*observa|no\s*se\s*observan|escasos|presentes|negativo)/i },
-    { clave: 'CRIS_O',  soloEGO: true, regex: /\bCRISTALES\.\s+(NO\s+SE\s+OBSERVAN|[A-ZÁÉÍÓÚÑ]+)/i },
+    { clave: 'CIL_O',   soloEGO: true, regex: /\bCILINDROS\.+\s+([A-ZÁÉÍÓÚÑ]+\s*\([+-]+\)|NEGATIVO|NO\s+SE\s+OBSERVAN|[A-ZÁÉÍÓÚÑ]+)|cilindros\s*(?:granulosos)?\s*[:=]?\s*(no\s*se\s*observa|no\s*se\s*observan|escasos|presentes|negativo)/i },
+    { clave: 'CRIS_O',  soloEGO: true, regex: /\bCRISTALES\.+\s+(NO\s+SE\s+OBSERVAN|[A-ZÁÉÍÓÚÑ]+)/i },
     { clave: 'FIL_M',   soloEGO: true, regex: /\bFILAMENTOS\s+MUCOSOS\.?\s+(NO\s+SE\s+OBSERVAN|[A-ZÁÉÍÓÚÑ]+)|filamento\s*mucoso\s*[:=]?\s*(no\s*se\s*observa|no\s*se\s*observan|escaso|presente|negativo)/i },
     { clave: 'UROCULTIVO', soloEGO: true, regex: /urocultivo\b[:\s]*([a-záéíóúñÑ\s]+?)(?=\s*n\/a|\s*$)/i },
 
