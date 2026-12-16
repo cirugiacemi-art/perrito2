@@ -1871,18 +1871,6 @@ div[class*="postit-green"] {
   }
 }  
 
-.lab-result {
-  background: #F8FAFC;
-  border: 1px solid var(--border);
-  padding: 10px;
-  border-radius: 8px;
-  font-family: monospace;
-  font-size: 0.82rem;
-  white-space: pre-wrap;
-  word-break: break-all;
-  min-height: 70px;
-}
-
 /* Estilo científico de laboratorio + paleta del día + misma animación de botones */
 .lab-analizador-card {
   position: relative !important;
@@ -1937,44 +1925,9 @@ div[class*="postit-green"] {
   }
 }
 
-/* Nuevo cuadro de acceso directo al chat educado */
-.lab-acceso-chat-box {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 10px;
-  border-radius: 10px;
-  background: #F0F9FF;
-  border: 1.5px dashed #7DD3FC;
-}
-
-.lab-acceso-chat-info {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.lab-acceso-chat-titulo {
-  font-size: 0.8rem;
-  color: var(--primary-dark, #0E7490);
-}
-
-.lab-acceso-chat-desc {
-  margin: 0;
-  font-size: 0.72rem;
-  line-height: 1.35;
-  color: #475569;
-}
-
 .lab-input-muestra {
-  width: 100%;
-  box-sizing: border-box;
-  min-height: 64px;
-  padding: 8px 10px;
-  border-radius: 8px;
-  resize: vertical;
   border: 1.5px solid #BAE6FD !important;
-  background: #FFFFFF !important;
+  background: #F0F9FF !important;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
   font-size: 0.78rem !important;
   transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease !important;
@@ -2043,28 +1996,11 @@ div[class*="postit-green"] {
   position: relative !important;
   overflow: hidden !important;
   margin: 0 !important;
-  border: none !important;
   border-radius: 8px !important;
-  padding: 8px 12px !important;
-  font-size: 0.78rem !important;
   font-weight: 700 !important;
-  text-decoration: none !important;
-  text-align: center !important;
   cursor: pointer !important;
   color: #FFFFFF !important;
   transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease, filter 0.15s ease, background-color 0.25s ease !important;
-}
-
-.lab-btn-chat {
-  flex: 1 !important;
-  background-color: var(--primary, #0284C7) !important;
-  box-shadow: 0 3px 10px color-mix(in srgb, var(--primary, #0284C7) 35%, transparent) !important;
-}
-
-.lab-btn-enviar-resultado {
-  flex: 1 !important;
-  background-color: var(--primary-dark, #0E7490) !important;
-  box-shadow: 0 3px 10px color-mix(in srgb, var(--primary-dark, #0E7490) 32%, transparent) !important;
 }
 
 .lab-btn-copiar {
@@ -4276,34 +4212,35 @@ div[class*="postit-green"] {
 <!-- COLUMNA 3: Laboratorios y Post-its -->
   <div class="column">
     
-<div id="labAccesoDirectoBox" class="lab-acceso-chat-box">
-        <textarea
-          id="labInput"
-          class="lab-input-muestra"
-          placeholder="Pega aquí los labs crudos..."
-          onfocus="this.value='';"
-          oninput="if (typeof actualizarEstadoLab === 'function') actualizarEstadoLab();"
-        ></textarea>
-
-        <div class="lab-acciones-fila">
-          <a
-            href="https://chatgpt.com/c/6b231695-4038-83e8-a40e-8ef72ec5ce65"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="lab-btn-accion lab-btn-chat"
-            onclick="if (typeof animarYEjecutar === 'function') animarYEjecutar(this, () => { if (typeof copiarPromptYDatosLab === 'function') copiarPromptYDatosLab(); });"
-          >
-            Abrir Chat PERRITO ↗
-          </a>
-          <button
-            type="button"
-            class="lab-btn-accion lab-btn-enviar-resultado"
-            onclick="if (typeof animarYEjecutar === 'function') animarYEjecutar(this, () => { if (typeof enviarRespuestaChatAResultado === 'function') enviarRespuestaChatAResultado(); if (typeof actualizarEstadoLab === 'function') actualizarEstadoLab(); })"
-          >
-            Pasar a Resultado
-          </button>
-        </div>
+    <div class="card lab-analizador-card">
+      <div class="card-title lab-analizador-titulo">
+        <span>🧪 Procesador de Laboratorios</span>
+        <span id="labEstadoBadge" class="lab-estado-badge">
+          <span class="lab-led"></span>
+          <span id="labEstadoTexto">READY</span>
+        </span>
       </div>
+
+      <textarea
+        id="labInput"
+        class="lab-input-muestra"
+        placeholder="Ejemplo: Hemoglobina 10.8 Leucocitos..."
+        onfocus="this.value='';"
+        oninput="procesarLaboratorios(); actualizarEstadoLab();"
+      ></textarea>
+
+      <label class="lab-etiqueta-salida">Resultado:</label>
+      <div class="lab-result lab-output-cientifico" id="labOutput">Esperando datos...</div>
+
+      <div class="lab-acciones-fila">
+        <button type="button" id="btnCopiarLab" class="lab-btn-accion lab-btn-copiar" onclick="animarYEjecutar(this, () => copiarResultadoConCheck(this))">
+          Copiar Formato
+        </button>
+        <button type="button" class="lab-btn-accion lab-btn-limpiar" onclick="animarYEjecutar(this, () => { limpiarResultadoLaboratorios(); actualizarEstadoLab(); })">
+          Limpiar
+        </button>
+      </div>
+    </div>
 
 <!-- MÓDULO: CONVERSOR DE MAYÚSCULAS Y MINÚSCULAS -->
         <div class="card conversor-texto-card">
@@ -5720,242 +5657,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
 // FIN DE GUARDIOMETRO Y CALENDARIO
   
-// CONFIGURACIÓN DE ACCESO DIRECTO A CHAT EDUCADO
-const URL_CHAT_PERRITO = "https://chatgpt.com/c/6b231695-4038-83e8-a40e-8ef72ec5ce65";
-
-const PROMPT_CHAT_PERRITO = [
-  "SON LABS",
-  "Entrégalos en formato abreviado, en MAYÚSCULAS, en una sola línea y sin interpretación, separados por ' | '.",
-  "BH: ERI | HB | HTO | VCM | HCM | CHCM | RDW | LEU | NEU % | LINF % | MON % | EOS % | BAS % | ABSOLUTOS | PLQ | MPV.",
-  "Después agrega QS, ELECTROLITOS, PFH, INFLAMACIÓN, COAGULACIÓN o EGO según correspondan, sin inventar ni omitir resultados y sin mezclar etiquetas de otros estudios."
-].join("\n");
-
-function dispararAnimacionResultado(outputElement) {
-  if (!outputElement) return;
-  outputElement.classList.remove("animar-resultado", "resultado-actualizado", "lab-animar-salida");
-  void outputElement.offsetWidth;
-  outputElement.classList.add("animar-resultado", "resultado-actualizado", "lab-animar-salida");
-}
-
-function abrirChatPerrito() {
-  window.open(URL_CHAT_PERRITO, "_blank", "noopener,noreferrer");
-}
-
-function copiarPromptYDatosLab() {
-  const inputElement = document.getElementById("labInput");
-  const datos = inputElement ? inputElement.value.trim() : "";
-  const textoAEnviar = datos
-    ? `${PROMPT_CHAT_PERRITO}\n\n${datos}`
-    : PROMPT_CHAT_PERRITO;
-
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(textoAEnviar).catch(() => {});
-  }
-  window.open(URL_CHAT_PERRITO, "_blank", "noopener,noreferrer");
-}
-
-function enviarRespuestaChatAResultado() {
-  const inputElement = document.getElementById("labInput");
-  const outputElement = document.getElementById("labOutput");
-  if (!outputElement) return;
-
-  const textoChat = inputElement ? inputElement.value.trim() : "";
-  if (!textoChat) {
-    outputElement.innerText = "Pega aquí la respuesta de tu chat PERRITO para mostrarla.";
-    dispararAnimacionResultado(outputElement);
-    return;
-  }
-
-  // Limpia saltos extra manteniendo formato en una línea si viene en varios renglones
-  const formateado = textoChat
-    .replace(/\r\n/g, "\n")
-    .split("\n")
-    .map((linea) => linea.trim())
-    .filter(Boolean)
-    .join(" | ")
-    .replace(/\s*\|\s*\|\s*/g, " | ");
-
-  outputElement.innerText = formateado || "No se detectaron parámetros reconocidos.";
-  dispararAnimacionResultado(outputElement);
-}
-
-function limpiarResultadoLaboratorios() {
-  const inputElement = document.getElementById("labInput");
-  const outputElement = document.getElementById("labOutput");
-  if (inputElement) inputElement.value = "";
-  if (outputElement) {
-    outputElement.innerText = "Esperando datos...";
-    dispararAnimacionResultado(outputElement);
-  }
-}
-
-function actualizarEstadoLab() {
-  const inputElement = document.getElementById("labInput");
-  const outputElement = document.getElementById("labOutput");
-  const estadoTexto = document.getElementById("labEstadoTexto");
-  const estadoBadge = document.getElementById("labEstadoBadge");
-
-  const tieneEntrada = Boolean(inputElement && inputElement.value.trim());
-  const tieneSalida = Boolean(
-    outputElement &&
-    outputElement.innerText.trim() &&
-    outputElement.innerText.trim() !== "Esperando datos..."
-  );
-
-  if (estadoTexto) {
-    estadoTexto.textContent = tieneSalida ? "LISTO" : tieneEntrada ? "CHAT" : "READY";
-  }
-  if (estadoBadge) {
-    estadoBadge.classList.toggle("activo", tieneSalida || tieneEntrada);
-  }
-}
-
-function copiarResultadoConCheck(btnElemento) {
-  const outputElement = document.getElementById("labOutput");
-  if (!outputElement || !outputElement.innerText.trim()) return;
-  const texto = outputElement.innerText.trim();
-  if (texto === "Esperando datos...") return;
-
-  const btn = btnElemento || document.getElementById("btnCopiarLab");
-  navigator.clipboard.writeText(texto).then(() => {
-    if (btn) {
-      const textoOriginal = btn.textContent;
-      const colorOriginal = btn.style.backgroundColor;
-      btn.textContent = "✓ Copiado";
-      btn.style.backgroundColor = "#059669";
-      setTimeout(() => {
-        btn.textContent = textoOriginal;
-        btn.style.backgroundColor = colorOriginal || "#10B981";
-      }, 1200);
-    }
-  });
-}
-
-// CONFIGURACIÓN DE ACCESO DIRECTO A CHAT EDUCADO
-const URL_CHAT_PERRITO = "https://chatgpt.com/c/6b231695-4038-83e8-a40e-8ef72ec5ce65";
-
-const PROMPT_CHAT_PERRITO = [
-  "SON LABS",
-  "Entrégalos en formato abreviado, en MAYÚSCULAS, en una sola línea y sin interpretación, separados por ' | '.",
-  "BH: ERI | HB | HTO | VCM | HCM | CHCM | RDW | LEU | NEU % | LINF % | MON % | EOS % | BAS % | ABSOLUTOS | PLQ | MPV.",
-  "Después agrega QS, ELECTROLITOS, PFH, INFLAMACIÓN, COAGULACIÓN o EGO según correspondan, sin inventar ni omitir resultados y sin mezclar etiquetas de otros estudios."
-].join("\n");
-
-function dispararAnimacionResultado(outputElement) {
-  if (!outputElement) return;
-  const estadoBadge = document.getElementById("labEstadoBadge");
-  outputElement.classList.remove("escaneo-activo", "animar-resultado", "resultado-actualizado", "lab-animar-salida");
-  void outputElement.offsetWidth;
-  outputElement.classList.add("escaneo-activo", "animar-resultado", "resultado-actualizado", "lab-animar-salida");
-
-  if (estadoBadge) {
-    estadoBadge.classList.add("procesando");
-    setTimeout(() => estadoBadge.classList.remove("procesando"), 750);
-  }
-}
-
-function abrirChatPerrito() {
-  window.open(URL_CHAT_PERRITO, "_blank", "noopener,noreferrer");
-}
-
-function copiarPromptYDatosLab() {
-  const inputElement = document.getElementById("labInput");
-  const datos = inputElement ? inputElement.value.trim() : "";
-  const textoAEnviar = datos
-    ? `${PROMPT_CHAT_PERRITO}\n\n${datos}`
-    : PROMPT_CHAT_PERRITO;
-
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(textoAEnviar).catch(() => {});
-  }
-  window.open(URL_CHAT_PERRITO, "_blank", "noopener,noreferrer");
-}
-
-function enviarRespuestaChatAResultado() {
-  const inputElement = document.getElementById("labInput");
-  const outputElement = document.getElementById("labOutput");
-  if (!outputElement) return;
-
-  const texto = inputElement ? inputElement.value.trim() : "";
-  if (!texto) {
-    outputElement.innerText = "Pega aquí los labs para procesarlos.";
-    dispararAnimacionResultado(outputElement);
-    return;
-  }
-
-  // Si el texto tiene pinta de reporte crudo de laboratorio, usa tu procesador local
-  const pareceCrudo = /(?:Eritrocitos\.?|Hemoglobina\.?|Hemat[oó]crito\.?|Leucocitos\.?|Plaquetas\.?|V\.?G\.?M\.?|H\.?C\.?M\.?|M\.?C\.?H\.?C\.?|RDW-CV|F[oó]rmula\s+(?:Roja|Blanca)|An[aá]lisis\s+Diferencial|x10\^|gr\/dL|mmol\/L|EXAMEN\s+GENERAL\s+DE\s+ORINA)/i.test(texto);
-
-  if (pareceCrudo && typeof procesarLaboratorios === "function") {
-    procesarLaboratorios();
-    return;
-  }
-
-  // Si ya viene formateado desde ChatGPT, solo lo limpia y lo pasa al cuadro
-  const formateado = texto
-    .replace(/\r\n/g, "\n")
-    .split("\n")
-    .map((linea) => linea.trim())
-    .filter(Boolean)
-    .join(" | ")
-    .replace(/\s*\|\s*\|\s*/g, " | ");
-
-  outputElement.innerText = formateado || "No se detectaron parámetros reconocidos.";
-  dispararAnimacionResultado(outputElement);
-}
-
-function limpiarResultadoLaboratorios() {
-  const inputElement = document.getElementById("labInput");
-  const outputElement = document.getElementById("labOutput");
-  if (inputElement) inputElement.value = "";
-  if (outputElement) {
-    outputElement.innerText = "Esperando datos...";
-    dispararAnimacionResultado(outputElement);
-  }
-}
-
-function actualizarEstadoLab() {
-  const inputElement = document.getElementById("labInput");
-  const outputElement = document.getElementById("labOutput");
-  const estadoTexto = document.getElementById("labEstadoTexto");
-  const estadoBadge = document.getElementById("labEstadoBadge");
-
-  const tieneEntrada = Boolean(inputElement && inputElement.value.trim());
-  const tieneSalida = Boolean(
-    outputElement &&
-    outputElement.innerText.trim() &&
-    outputElement.innerText.trim() !== "Esperando datos..."
-  );
-
-  if (estadoTexto) {
-    estadoTexto.textContent = tieneSalida ? "LISTO" : tieneEntrada ? "CHAT" : "READY";
-  }
-  if (estadoBadge) {
-    estadoBadge.classList.toggle("activo", tieneSalida || tieneEntrada);
-  }
-}
-
-function copiarResultadoConCheck(btnElemento) {
-  const outputElement = document.getElementById("labOutput");
-  if (!outputElement || !outputElement.innerText.trim()) return;
-  const texto = outputElement.innerText.trim();
-  if (texto === "Esperando datos...") return;
-
-  const btn = btnElemento || document.getElementById("btnCopiarLab");
-  navigator.clipboard.writeText(texto).then(() => {
-    if (btn) {
-      const textoOriginal = btn.textContent;
-      const colorOriginal = btn.style.backgroundColor;
-      btn.textContent = "✓ Copiado";
-      btn.style.backgroundColor = "#059669";
-      setTimeout(() => {
-        btn.textContent = textoOriginal;
-        btn.style.backgroundColor = colorOriginal || "#10B981";
-      }, 1200);
-    }
-  });
-}
-
 // LABORATORIOS ROTULADOS
 const ORDEN_BH = [
   'ERI', 'HB', 'HTO', 'VCM', 'HCM', 'CHCM', 'RDW',
@@ -6262,10 +5963,7 @@ function procesarLaboratorios() {
   const inputElement = document.getElementById('labInput');
   const outputElement = document.getElementById('labOutput');
   if (!inputElement || !inputElement.value.trim()) {
-    if (outputElement) {
-      outputElement.innerText = "Por favor, ingresa datos para procesar.";
-      dispararAnimacionResultado(outputElement);
-    }
+    if (outputElement) outputElement.innerText = "Por favor, ingresa datos para procesar.";
     return;
   }
 
@@ -6338,7 +6036,6 @@ function procesarLaboratorios() {
     const salidaEGO = formatearEGOOrdenado(textoOriginal);
     if (outputElement) {
       outputElement.innerText = salidaEGO || "No se detectaron parámetros reconocidos.";
-      dispararAnimacionResultado(outputElement);
     }
     return;
   }
@@ -6349,7 +6046,6 @@ function procesarLaboratorios() {
       const salidaBH = depurarSalidaLabs(bhOrdenada, textoOriginal);
       if (outputElement) {
         outputElement.innerText = salidaBH || "No se detectaron parámetros reconocidos.";
-        dispararAnimacionResultado(outputElement);
       }
       return;
     }
@@ -6494,7 +6190,6 @@ function procesarLaboratorios() {
   const salida = depurarSalidaLabs(hallazgos.join(' | '), textoOriginal);
   if (outputElement) {
     outputElement.innerText = salida || "No se detectaron parámetros reconocidos.";
-    dispararAnimacionResultado(outputElement);
   }
 }
 
