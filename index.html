@@ -4276,27 +4276,11 @@ div[class*="postit-green"] {
 <!-- COLUMNA 3: Laboratorios y Post-its -->
   <div class="column">
     
-    <div class="card lab-analizador-card">
-      <div class="card-title lab-analizador-titulo">
-        <span>🧪 Procesador de Laboratorios</span>
-        <span id="labEstadoBadge" class="lab-estado-badge">
-          <span class="lab-led"></span>
-          <span id="labEstadoTexto">READY</span>
-        </span>
-      </div>
-
-      <div id="labAccesoDirectoBox" class="lab-acceso-chat-box">
-        <div class="lab-acceso-chat-info">
-          <strong class="lab-acceso-chat-titulo">Chat Educado: Acceso directo PERRITO</strong>
-          <p class="lab-acceso-chat-desc">
-            Abre tu chat entrenado para formatear laboratorios o pega aquí la respuesta del chat para enviarla al cuadro de resultado.
-          </p>
-        </div>
-
+<div id="labAccesoDirectoBox" class="lab-acceso-chat-box">
         <textarea
           id="labInput"
           class="lab-input-muestra"
-          placeholder="Pega aquí la respuesta de ChatGPT (o escribe una nota/labs para copiar con el prompt)..."
+          placeholder="Pega aquí los labs crudos..."
           onfocus="this.value='';"
           oninput="if (typeof actualizarEstadoLab === 'function') actualizarEstadoLab();"
         ></textarea>
@@ -4320,19 +4304,6 @@ div[class*="postit-green"] {
           </button>
         </div>
       </div>
-
-      <label class="lab-etiqueta-salida">Resultado:</label>
-      <div class="lab-result lab-output-cientifico" id="labOutput">Esperando datos...</div>
-
-      <div class="lab-acciones-fila">
-        <button type="button" id="btnCopiarLab" class="lab-btn-accion lab-btn-copiar" onclick="animarYEjecutar(this, () => copiarResultadoConCheck(this))">
-          Copiar Formato
-        </button>
-        <button type="button" class="lab-btn-accion lab-btn-limpiar" onclick="animarYEjecutar(this, () => { limpiarResultadoLaboratorios(); actualizarEstadoLab(); })">
-          Limpiar
-        </button>
-      </div>
-    </div>
 
 <!-- MÓDULO: CONVERSOR DE MAYÚSCULAS Y MINÚSCULAS -->
         <div class="card conversor-texto-card">
@@ -5797,6 +5768,131 @@ function enviarRespuestaChatAResultado() {
 
   // Limpia saltos extra manteniendo formato en una línea si viene en varios renglones
   const formateado = textoChat
+    .replace(/\r\n/g, "\n")
+    .split("\n")
+    .map((linea) => linea.trim())
+    .filter(Boolean)
+    .join(" | ")
+    .replace(/\s*\|\s*\|\s*/g, " | ");
+
+  outputElement.innerText = formateado || "No se detectaron parámetros reconocidos.";
+  dispararAnimacionResultado(outputElement);
+}
+
+function limpiarResultadoLaboratorios() {
+  const inputElement = document.getElementById("labInput");
+  const outputElement = document.getElementById("labOutput");
+  if (inputElement) inputElement.value = "";
+  if (outputElement) {
+    outputElement.innerText = "Esperando datos...";
+    dispararAnimacionResultado(outputElement);
+  }
+}
+
+function actualizarEstadoLab() {
+  const inputElement = document.getElementById("labInput");
+  const outputElement = document.getElementById("labOutput");
+  const estadoTexto = document.getElementById("labEstadoTexto");
+  const estadoBadge = document.getElementById("labEstadoBadge");
+
+  const tieneEntrada = Boolean(inputElement && inputElement.value.trim());
+  const tieneSalida = Boolean(
+    outputElement &&
+    outputElement.innerText.trim() &&
+    outputElement.innerText.trim() !== "Esperando datos..."
+  );
+
+  if (estadoTexto) {
+    estadoTexto.textContent = tieneSalida ? "LISTO" : tieneEntrada ? "CHAT" : "READY";
+  }
+  if (estadoBadge) {
+    estadoBadge.classList.toggle("activo", tieneSalida || tieneEntrada);
+  }
+}
+
+function copiarResultadoConCheck(btnElemento) {
+  const outputElement = document.getElementById("labOutput");
+  if (!outputElement || !outputElement.innerText.trim()) return;
+  const texto = outputElement.innerText.trim();
+  if (texto === "Esperando datos...") return;
+
+  const btn = btnElemento || document.getElementById("btnCopiarLab");
+  navigator.clipboard.writeText(texto).then(() => {
+    if (btn) {
+      const textoOriginal = btn.textContent;
+      const colorOriginal = btn.style.backgroundColor;
+      btn.textContent = "✓ Copiado";
+      btn.style.backgroundColor = "#059669";
+      setTimeout(() => {
+        btn.textContent = textoOriginal;
+        btn.style.backgroundColor = colorOriginal || "#10B981";
+      }, 1200);
+    }
+  });
+}
+
+// CONFIGURACIÓN DE ACCESO DIRECTO A CHAT EDUCADO
+const URL_CHAT_PERRITO = "https://chatgpt.com/c/6b231695-4038-83e8-a40e-8ef72ec5ce65";
+
+const PROMPT_CHAT_PERRITO = [
+  "SON LABS",
+  "Entrégalos en formato abreviado, en MAYÚSCULAS, en una sola línea y sin interpretación, separados por ' | '.",
+  "BH: ERI | HB | HTO | VCM | HCM | CHCM | RDW | LEU | NEU % | LINF % | MON % | EOS % | BAS % | ABSOLUTOS | PLQ | MPV.",
+  "Después agrega QS, ELECTROLITOS, PFH, INFLAMACIÓN, COAGULACIÓN o EGO según correspondan, sin inventar ni omitir resultados y sin mezclar etiquetas de otros estudios."
+].join("\n");
+
+function dispararAnimacionResultado(outputElement) {
+  if (!outputElement) return;
+  const estadoBadge = document.getElementById("labEstadoBadge");
+  outputElement.classList.remove("escaneo-activo", "animar-resultado", "resultado-actualizado", "lab-animar-salida");
+  void outputElement.offsetWidth;
+  outputElement.classList.add("escaneo-activo", "animar-resultado", "resultado-actualizado", "lab-animar-salida");
+
+  if (estadoBadge) {
+    estadoBadge.classList.add("procesando");
+    setTimeout(() => estadoBadge.classList.remove("procesando"), 750);
+  }
+}
+
+function abrirChatPerrito() {
+  window.open(URL_CHAT_PERRITO, "_blank", "noopener,noreferrer");
+}
+
+function copiarPromptYDatosLab() {
+  const inputElement = document.getElementById("labInput");
+  const datos = inputElement ? inputElement.value.trim() : "";
+  const textoAEnviar = datos
+    ? `${PROMPT_CHAT_PERRITO}\n\n${datos}`
+    : PROMPT_CHAT_PERRITO;
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(textoAEnviar).catch(() => {});
+  }
+  window.open(URL_CHAT_PERRITO, "_blank", "noopener,noreferrer");
+}
+
+function enviarRespuestaChatAResultado() {
+  const inputElement = document.getElementById("labInput");
+  const outputElement = document.getElementById("labOutput");
+  if (!outputElement) return;
+
+  const texto = inputElement ? inputElement.value.trim() : "";
+  if (!texto) {
+    outputElement.innerText = "Pega aquí los labs para procesarlos.";
+    dispararAnimacionResultado(outputElement);
+    return;
+  }
+
+  // Si el texto tiene pinta de reporte crudo de laboratorio, usa tu procesador local
+  const pareceCrudo = /(?:Eritrocitos\.?|Hemoglobina\.?|Hemat[oó]crito\.?|Leucocitos\.?|Plaquetas\.?|V\.?G\.?M\.?|H\.?C\.?M\.?|M\.?C\.?H\.?C\.?|RDW-CV|F[oó]rmula\s+(?:Roja|Blanca)|An[aá]lisis\s+Diferencial|x10\^|gr\/dL|mmol\/L|EXAMEN\s+GENERAL\s+DE\s+ORINA)/i.test(texto);
+
+  if (pareceCrudo && typeof procesarLaboratorios === "function") {
+    procesarLaboratorios();
+    return;
+  }
+
+  // Si ya viene formateado desde ChatGPT, solo lo limpia y lo pasa al cuadro
+  const formateado = texto
     .replace(/\r\n/g, "\n")
     .split("\n")
     .map((linea) => linea.trim())
