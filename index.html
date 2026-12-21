@@ -9059,6 +9059,23 @@ function pulsarLucesNavidad(el) {
       }
     }
   });
+
+(function moverSubespecialidadesAlAcordeon() {
+  const contBase = document.getElementById("filtrosEspecialidad");
+  const contSub = document.getElementById("filtrosSubespecialidad");
+  if (!contBase || !contSub) return;
+
+  const baseSet = new Set(["TODAS", "GYO", "MI", "TYO", "URG", "CIRUGIA", "PEDIA", "APOYO", "JEFE"]);
+  const botones = Array.from(contBase.querySelectorAll(".btn-filtro-esp"));
+
+  botones.forEach((btn) => {
+    const esp = (btn.dataset.esp || "").toUpperCase();
+    if (!baseSet.has(esp)) {
+      contSub.appendChild(btn);
+    }
+  });
+})();
+  
 </script>
   
 </body>
