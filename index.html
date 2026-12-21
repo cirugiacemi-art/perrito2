@@ -8700,18 +8700,20 @@ function pulsarLucesNavidad(el) {
   });
 
 //ETIQUETAS ESP
-  const STORAGE_KEY_ETIQUETAS = "perrito2_etiquetas_custom";
+const STORAGE_KEY_ETIQUETAS = "perrito2_etiquetas_custom";
 
 function obtenerEtiquetasCustom() {
   try {
     return JSON.parse(localStorage.getItem(STORAGE_KEY_ETIQUETAS)) || [];
-  } catch {
+  } catch (e) {
     return [];
   }
 }
 
 function guardarEtiquetasCustom(lista) {
-  localStorage.setItem(STORAGE_KEY_ETIQUETAS, JSON.stringify(lista));
+  try {
+    localStorage.setItem(STORAGE_KEY_ETIQUETAS, JSON.stringify(lista));
+  } catch (e) {}
 }
 
 function toggleCreadorEtiqueta() {
@@ -8733,13 +8735,14 @@ function toggleCreadorEtiqueta() {
 
 function inyectarEtiquetaEnSelect(etiq) {
   const select = document.getElementById("selectEspecialidadCuenta");
-  if (!select) return;
-  const yaExiste = Array.from(select.options).some((opt) => opt.value === etiq.id);
+  if (!select || !etiq || !etiq.id) return;
+  const id = String(etiq.id).toUpperCase();
+  const yaExiste = Array.from(select.options).some((opt) => opt.value === id);
   if (!yaExiste) {
     const option = document.createElement("option");
-    option.value = etiq.id;
-    option.textContent = `${etiq.emoji} ${etiq.nombre}`;
-    option.dataset.color = etiq.color;
+    option.value = id;
+    option.textContent = `${etiq.emoji || "🏷️"} ${etiq.nombre || id}`;
+    option.dataset.color = etiq.color || "#0E7490";
     select.appendChild(option);
   }
 }
@@ -8750,7 +8753,7 @@ function actualizarMuestraColorEspecialidad() {
   if (!sel || !muestra) return;
 
   const opt = sel.options[sel.selectedIndex];
-  if (opt?.dataset?.color) {
+  if (opt && opt.dataset && opt.dataset.color) {
     muestra.style.background = opt.dataset.color;
     return;
   }
@@ -8769,9 +8772,13 @@ function actualizarMuestraColorEspecialidad() {
 }
 
 function crearNuevaEtiquetaEspecialidad() {
-  const emoji = (document.getElementById("inputEmojiEtiqueta")?.value || "🏷️").trim();
-  const nombre = (document.getElementById("inputNombreEtiqueta")?.value || "").trim().toUpperCase();
-  const color = document.getElementById("inputColorEtiqueta")?.value || "#0E7490";
+  const emojiEl = document.getElementById("inputEmojiEtiqueta");
+  const nombreEl = document.getElementById("inputNombreEtiqueta");
+  const colorEl = document.getElementById("inputColorEtiqueta");
+
+  const emoji = ((emojiEl && emojiEl.value) || "🏷️").trim();
+  const nombre = ((nombreEl && nombreEl.value) || "").trim().toUpperCase();
+  const color = (colorEl && colorEl.value) || "#0E7490";
 
   if (!nombre) {
     alert("Escribe el nombre de la especialidad (ej. NEURO).");
@@ -8787,30 +8794,72 @@ function crearNuevaEtiquetaEspecialidad() {
     return;
   }
 
-  const nueva = { id: nombre, emoji, nombre, color };
+  const nueva = { id: nombre, emoji: emoji, nombre: nombre, color: color };
   lista.push(nueva);
   guardarEtiquetasCustom(lista);
-
   inyectarEtiquetaEnSelect(nueva);
 
   if (select) select.value = nueva.id;
   actualizarMuestraColorEspecialidad();
 
-  const inputEmoji = document.getElementById("inputEmojiEtiqueta");
-  const inputNombre = document.getElementById("inputNombreEtiqueta");
+  if (typeof API_URL !== "undefined" && API_URL) {
+    fetch(API_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ accion: "guardarEspecialidad", especialidad: nueva })
+    }).catch(function () {});
+  }
+
+  if (emojiEl) emojiEl.value = "";
+  if (nombreEl) nombreEl.value = "";
   const panel = document.getElementById("panelNuevaEtiqueta");
-  if (inputEmoji) inputEmoji.value = "";
-  if (inputNombre) inputNombre.value = "";
   if (panel) {
     panel.dataset.abierto = "0";
     panel.style.setProperty("display", "none", "important");
   }
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-  obtenerEtiquetasCustom().forEach(inyectarEtiquetaEnSelect);
+function sincronizarEspecialidadesDesdeApi() {
+  const locales = obtenerEtiquetasCustom();
+  locales.forEach(inyectarEtiquetaEnSelect);
   actualizarMuestraColorEspecialidad();
-});
+
+  if (typeof API_URL === "undefined" || !API_URL) return;
+
+  fetch(API_URL + "?accion=especialidades")
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+      const listaApi = Array.isArray(data) ? data : (data && data.especialidades) || [];
+      if (!listaApi.length) return;
+
+      const mapa = new Map();
+      locales.forEach(function (e) { mapa.set(e.id, e); });
+      listaApi.forEach(function (e) {
+        if (e && e.id) {
+          const id = String(e.id).toUpperCase();
+          mapa.set(id, {
+            id: id,
+            emoji: e.emoji || "🏷️",
+            nombre: String(e.nombre || id).toUpperCase(),
+            color: e.color || "#0E7490"
+          });
+        }
+      });
+
+      const combinadas = Array.from(mapa.values());
+      guardarEtiquetasCustom(combinadas);
+      combinadas.forEach(inyectarEtiquetaEnSelect);
+      actualizarMuestraColorEspecialidad();
+    })
+    .catch(function () {});
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", sincronizarEspecialidadesDesdeApi);
+} else {
+  sincronizarEspecialidadesDesdeApi();
+}
   
 </script>
   
