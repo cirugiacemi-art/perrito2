@@ -3866,37 +3866,82 @@ div[class*="postit-green"] {
             </div>
 
           <div class="card">
-            <div class="card-title" onclick="toggleAgregarCuenta()" style="cursor: pointer; user-select: none;">
-              <span>➕ Agregar / Editar Cuenta <small id="flechaAgregarCuenta" style="font-size: 0.85rem; margin-left: 6px;">▸</small></span>
-            </div>
-            <div id="contenidoAgregarCuenta" style="display: none; margin-top: 8px;">
-              <p style="font-size: 0.72rem; color: #64748B; background: #F8FAFC; border-left: 3px solid #0284C7; padding: 5px 8px; border-radius: 6px; margin: 0 0 8px 0; line-height: 1.3;">
-                💡 Para editar contraseña, pon el mismo usuario con la nueva clave y da clic en <strong>Guardar Cuenta</strong>.
-              </p>
-              <label style="font-size:0.8rem;">Usuario / Servicio</label>
-              <input type="text" id="usernameInput" placeholder="Ej. ZAMIR.SANT">
-              <label style="font-size:0.8rem;">Contraseña / Clave</label>
-              <input type="text" id="passwordInput" placeholder="Ej. ZSANT2026">
-              <div style="display: flex; align-items: center; gap: 8px; margin: 8px 0;">
-                <label for="selectEspecialidadCuenta" style="font-size: 0.8rem; font-weight: 700;">Especialidad:</label>
-                <select id="selectEspecialidadCuenta" onchange="actualizarMuestraColorEspecialidad()" style="padding: 6px 8px; border-radius: 8px; border: 1px solid #CBD5E1; font-weight: 600;">
-                  <option value="">Sin especialidad</option>
-                  <option value="GYO">🤰 GYO (Rosado)</option>
-                  <option value="MI">🩺 MI (Azul celeste)</option>
-                  <option value="TYO">🦴 TYO (Rojo)</option>
-                  <option value="URG">🚨 URG (Rojo sangre)</option>
-                  <option value="CIRUGIA">🔪 CIRUGIA (Azul marino)</option>
-                  <option value="PEDIA">🧸 PEDIA (Amarillo)</option>
-                  <option value="APOYO">🤝 APOYO (Médicos de Apoyo)</option>
-                </select>
-                <span id="muestraColorEsp" style="display: inline-block; width: 18px; height: 18px; border-radius: 50%; border: 1px solid #334155; background: #E2E8F0;"></span>
-              </div>
-              <div class="btn-group-row">
-                <button onclick="guardarUsuario()" style="width: 100%;">Guardar Cuenta</button>
-                <button class="btn-danger" onclick="eliminarUsuario()">Eliminar</button>
-              </div>
-            </div>
-          </div>
+  <div class="card-title" onclick="toggleAgregarCuenta()" style="cursor: pointer; user-select: none;">
+    <span>➕ Agregar / Editar Cuenta <small id="flechaAgregarCuenta" style="font-size: 0.85rem; margin-left: 6px;">▸</small></span>
+  </div>
+  <div id="contenidoAgregarCuenta" style="display: none; margin-top: 8px;">
+    <p style="font-size: 0.72rem; color: #64748B; background: #F8FAFC; border-left: 3px solid #0284C7; padding: 5px 8px; border-radius: 6px; margin: 0 0 8px 0; line-height: 1.3;">
+      💡 Para editar contraseña, pon el mismo usuario con la nueva clave y da clic en <strong>Guardar Cuenta</strong>.
+    </p>
+    <label style="font-size:0.8rem;">Usuario / Servicio</label>
+    <input type="text" id="usernameInput" placeholder="Ej. ZAMIR.SANT">
+    <label style="font-size:0.8rem;">Contraseña / Clave</label>
+    <input type="text" id="passwordInput" placeholder="Ej. ZSANT2026">
+
+    <div style="display: flex; align-items: center; gap: 8px; margin: 8px 0;">
+      <label for="selectEspecialidadCuenta" style="font-size: 0.8rem; font-weight: 700;">Especialidad:</label>
+      <select id="selectEspecialidadCuenta" onchange="actualizarMuestraColorEspecialidad()" style="padding: 6px 8px; border-radius: 8px; border: 1px solid #CBD5E1; font-weight: 600;">
+        <option value="">Sin especialidad</option>
+        <option value="GYO">🤰 GYO (Rosado)</option>
+        <option value="MI">🩺 MI (Azul celeste)</option>
+        <option value="TYO">🦴 TYO (Rojo)</option>
+        <option value="URG">🚨 URG (Rojo sangre)</option>
+        <option value="CIRUGIA">🔪 CIRUGIA (Azul marino)</option>
+        <option value="PEDIA">🧸 PEDIA (Amarillo)</option>
+        <option value="APOYO">🤝 APOYO (Médicos de Apoyo)</option>
+      </select>
+      <span id="muestraColorEsp" style="display: inline-block; width: 18px; height: 18px; border-radius: 50%; border: 1px solid #334155; background: #E2E8F0;"></span>
+    </div>
+
+    <!-- NUEVA OPCIÓN: Crear etiqueta de especialidad -->
+    <div style="margin: 6px 0 10px 0;">
+      <button
+        type="button"
+        onclick="toggleCreadorEtiqueta()"
+        style="background: #F0F9FF; color: #0369A1; border: 1px dashed #38BDF8; border-radius: 8px; padding: 5px 10px; font-size: 0.74rem; font-weight: 700; cursor: pointer; width: 100%;"
+      >
+        ➕ Crear nueva etiqueta de especialidad
+      </button>
+
+      <div id="panelNuevaEtiqueta" style="display: none; gap: 6px; align-items: center; margin-top: 6px; padding: 8px; background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 8px;">
+        <input
+          type="text"
+          id="inputEmojiEtiqueta"
+          placeholder="🧠"
+          maxlength="4"
+          title="Emoji"
+          style="width: 42px; text-align: center; padding: 5px; border-radius: 6px; border: 1px solid #CBD5E1; font-size: 0.9rem; margin: 0;"
+        >
+        <input
+          type="text"
+          id="inputNombreEtiqueta"
+          placeholder="Ej. NEURO, CARDIO..."
+          maxlength="16"
+          style="flex: 1; min-width: 90px; padding: 5px 8px; border-radius: 6px; border: 1px solid #CBD5E1; font-size: 0.78rem; text-transform: uppercase; margin: 0;"
+        >
+        <input
+          type="color"
+          id="inputColorEtiqueta"
+          value="#0E7490"
+          title="Color de la etiqueta"
+          style="width: 32px; height: 30px; padding: 1px; border-radius: 6px; border: 1px solid #CBD5E1; cursor: pointer; margin: 0;"
+        >
+        <button
+          type="button"
+          onclick="crearNuevaEtiquetaEspecialidad()"
+          style="background: #059669; color: #FFFFFF; border: none; border-radius: 6px; padding: 6px 10px; font-size: 0.75rem; font-weight: 700; cursor: pointer; margin: 0; white-space: nowrap;"
+        >
+          Agregar
+        </button>
+      </div>
+    </div>
+
+    <div class="btn-group-row">
+      <button onclick="guardarUsuario()" style="width: 100%;">Guardar Cuenta</button>
+      <button class="btn-danger" onclick="eliminarUsuario()">Eliminar</button>
+    </div>
+  </div>
+</div>
 
 <!-- CUADRO DE CONSULTORIOS 1 AL 45 -->
 <div class="card consultorios-card-animada">
@@ -8648,6 +8693,107 @@ function pulsarLucesNavidad(el) {
       }
     }
   });
+
+const STORAGE_KEY_ETIQUETAS = "perrito2_etiquetas_custom";
+
+function obtenerEtiquetasCustom() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY_ETIQUETAS)) || [];
+  } catch {
+    return [];
+  }
+}
+
+function guardarEtiquetasCustom(lista) {
+  localStorage.setItem(STORAGE_KEY_ETIQUETAS, JSON.stringify(lista));
+}
+
+function toggleCreadorEtiqueta() {
+  const panel = document.getElementById("panelNuevaEtiqueta");
+  if (!panel) return;
+  const visible = panel.style.display !== "none";
+  panel.style.display = visible ? "none" : "flex";
+  if (!visible) {
+    const inputNombre = document.getElementById("inputNombreEtiqueta");
+    if (inputNombre) inputNombre.focus();
+  }
+}
+
+function inyectarEtiquetaEnSelect(etiq) {
+  const select = document.getElementById("selectEspecialidadCuenta");
+  if (!select) return;
+  const yaExiste = Array.from(select.options).some((opt) => opt.value === etiq.id);
+  if (!yaExiste) {
+    const option = document.createElement("option");
+    option.value = etiq.id;
+    option.textContent = `${etiq.emoji} ${etiq.nombre}`;
+    option.dataset.color = etiq.color;
+    select.appendChild(option);
+  }
+}
+
+function actualizarMuestraColorEspecialidad() {
+  const sel = document.getElementById("selectEspecialidadCuenta");
+  const muestra = document.getElementById("muestraColorEsp");
+  if (!sel || !muestra) return;
+
+  const opt = sel.options[sel.selectedIndex];
+  if (opt?.dataset?.color) {
+    muestra.style.background = opt.dataset.color;
+    return;
+  }
+
+  const coloresBase = {
+    GYO: "#F472B6",
+    MI: "#38BDF8",
+    TYO: "#EF4444",
+    URG: "#991B1B",
+    CIRUGIA: "#1E3A8A",
+    PEDIA: "#FACC15",
+    APOYO: "#64748B"
+  };
+
+  muestra.style.background = coloresBase[sel.value] || "#E2E8F0";
+}
+
+function crearNuevaEtiquetaEspecialidad() {
+  const emoji = (document.getElementById("inputEmojiEtiqueta")?.value || "🏷️").trim();
+  const nombre = (document.getElementById("inputNombreEtiqueta")?.value || "").trim().toUpperCase();
+  const color = document.getElementById("inputColorEtiqueta")?.value || "#0E7490";
+
+  if (!nombre) {
+    alert("Escribe el nombre de la especialidad (ej. NEURO).");
+    return;
+  }
+
+  const lista = obtenerEtiquetasCustom();
+  const select = document.getElementById("selectEspecialidadCuenta");
+  const existeEnSelect = select && Array.from(select.options).some((o) => o.value === nombre);
+
+  if (existeEnSelect || lista.some((e) => e.id === nombre)) {
+    alert("Esa especialidad ya existe.");
+    return;
+  }
+
+  const nueva = { id: nombre, emoji, nombre, color };
+  lista.push(nueva);
+  guardarEtiquetasCustom(lista);
+
+  inyectarEtiquetaEnSelect(nueva);
+
+  if (select) select.value = nueva.id;
+  actualizarMuestraColorEspecialidad();
+
+  document.getElementById("inputEmojiEtiqueta").value = "";
+  document.getElementById("inputNombreEtiqueta").value = "";
+  document.getElementById("panelNuevaEtiqueta").style.display = "none";
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  obtenerEtiquetasCustom().forEach(inyectarEtiquetaEnSelect);
+  actualizarMuestraColorEspecialidad();
+});
+  
 </script>
   
 </body>
