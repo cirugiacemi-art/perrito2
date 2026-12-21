@@ -9063,65 +9063,48 @@ function pulsarLucesNavidad(el) {
 ////////////////////////////////
   // ACORDEON SUBESP////
 ///////////////////////////
-(function fijarTodasYEvitarGlitch() {
+(function repararFiltrosSinRomperClicks() {
   const BASE = new Set(["TODAS", "GYO", "MI", "TYO", "URG", "CIRUGIA", "PEDIA", "APOYO", "JEFE"]);
 
-  function normalizarContenedores() {
+  function acomodarSinDestruir() {
     const contBase = document.getElementById("filtrosEspecialidad");
     const contSub = document.getElementById("filtrosSubespecialidad");
     const acordeon = document.getElementById("acordeonSubesp");
     const badge = document.getElementById("subespActivaBadge");
     if (!contBase || !contSub) return;
 
-    const todos = Array.from(
+    const botones = Array.from(
       document.querySelectorAll("#filtrosEspecialidad .btn-filtro-esp, #filtrosSubespecialidad .btn-filtro-esp")
     );
 
-    // 1. Asegurar que el botón "Todas" tenga data-esp="TODAS"
-    todos.forEach((btn) => {
+    const vistos = new Set();
+    let subActivaBtn = null;
+
+    botones.forEach((btn) => {
       const txt = (btn.textContent || "").toUpperCase();
       if (!btn.dataset.esp && txt.includes("TODAS")) {
         btn.dataset.esp = "TODAS";
       }
-    });
 
-    // 2. Quitar duplicados por clave
-    const vistos = new Set();
-    const unicos = [];
-    todos.forEach((btn) => {
-      const clave = (btn.dataset.esp || btn.textContent || "").trim().toUpperCase();
-      if (!clave || vistos.has(clave)) {
+      const esp = (btn.dataset.esp || txt.trim()).toUpperCase();
+      if (!esp) return;
+
+      if (vistos.has(esp)) {
         btn.remove();
         return;
       }
-      vistos.add(clave);
-      unicos.push(btn);
-    });
+      vistos.add(esp);
 
-    // 3. Armar fragmentos en memoria para evitar el parpadeo (1 solo repintado)
-    const fragBase = document.createDocumentFragment();
-    const fragSub = document.createDocumentFragment();
-    let subActivaBtn = null;
-
-    // Poner TODAS primero si existe
-    const btnTodas = unicos.find((b) => (b.dataset.esp || "").toUpperCase() === "TODAS");
-    if (btnTodas) fragBase.appendChild(btnTodas);
-
-    unicos.forEach((btn) => {
-      if (btn === btnTodas) return;
-      const esp = (btn.dataset.esp || "").toUpperCase();
-      if (BASE.has(esp)) {
-        fragBase.appendChild(btn);
+      if (esp === "TODAS") {
+        if (btn.parentElement !== contBase) contBase.prepend(btn);
+      } else if (BASE.has(esp)) {
+        if (btn.parentElement !== contBase) contBase.appendChild(btn);
       } else {
-        fragSub.appendChild(btn);
+        if (btn.parentElement !== contSub) contSub.appendChild(btn);
         if (btn.classList.contains("activo")) subActivaBtn = btn;
       }
     });
 
-    contBase.replaceChildren(fragBase);
-    contSub.replaceChildren(fragSub);
-
-    // 4. Actualizar insignia del acordeón sin forzar apertura brusca si elegiste base/TODAS
     if (acordeon && badge) {
       if (subActivaBtn) {
         badge.hidden = false;
@@ -9134,31 +9117,45 @@ function pulsarLucesNavidad(el) {
     }
   }
 
-  // Interceptar de forma síncrona (antes de que el navegador pinte el frame)
-  if (typeof window.renderFiltrosEspecialidad === "function") {
+  // Envolver renderFiltrosEspecialidad si existe, sin bloquear clics
+  if (typeof window.renderFiltrosEspecialidad === "function" && !window.renderFiltrosEspecialidad.__parcheado) {
     const orig = window.renderFiltrosEspecialidad;
-    window.renderFiltrosEspecialidad = function (...args) {
-      const r = orig.apply(this, args);
-      normalizarContenedores();
-      return r;
+    const wrapped = function (...args) {
+      const res = orig.apply(this, args);
+      requestAnimationFrame(acomodarSinDestruir);
+      return res;
     };
+    wrapped.__parcheado = true;
+    window.renderFiltrosEspecialidad = wrapped;
   }
 
-  const target = document.getElementById("filtrosEspecialidad")?.parentElement;
-  if (target) {
-    let programando = false;
-    const obs = new MutationObserver(() => {
-      if (programando) return;
-      programando = true;
-      requestAnimationFrame(() => {
-        normalizarContenedores();
-        programando = false;
-      });
+  // Delegación segura: no cancela el onclick nativo del botón
+  if (!window.__filtroDelegacionLista) {
+    window.__filtroDelegacionLista = true;
+    document.addEventListener("click", (e) => {
+      const btn = e.target && e.target.closest ? e.target.closest(".btn-filtro-esp") : null;
+      if (!btn) return;
+
+      const esp = (btn.dataset.esp || "").toUpperCase();
+      if (esp && typeof window.especialidadActiva !== "undefined") {
+        window.especialidadActiva = esp;
+      }
+
+      document.querySelectorAll(".btn-filtro-esp.activo").forEach((el) => el.classList.remove("activo"));
+      btn.classList.add("activo");
+
+      if (typeof window.filtrarUsuarios === "function") {
+        setTimeout(() => {
+          window.filtrarUsuarios();
+          acomodarSinDestruir();
+        }, 0);
+      } else {
+        setTimeout(acomodarSinDestruir, 0);
+      }
     });
-    obs.observe(target, { childList: true, subtree: true });
   }
 
-  normalizarContenedores();
+  acomodarSinDestruir();
 })();
   
 </script>
