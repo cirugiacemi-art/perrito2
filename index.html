@@ -9063,48 +9063,70 @@ function pulsarLucesNavidad(el) {
 ////////////////////////////////
   // ACORDEON SUBESP////
 ///////////////////////////
-(function acoplarSubespecialidadesSiempre() {
+(function fijarTodasYEvitarGlitch() {
   const BASE = new Set(["TODAS", "GYO", "MI", "TYO", "URG", "CIRUGIA", "PEDIA", "APOYO", "JEFE"]);
 
-  function organizarFiltros() {
+  function normalizarContenedores() {
     const contBase = document.getElementById("filtrosEspecialidad");
     const contSub = document.getElementById("filtrosSubespecialidad");
     const acordeon = document.getElementById("acordeonSubesp");
     const badge = document.getElementById("subespActivaBadge");
     if (!contBase || !contSub) return;
 
-    // 1. Quitar duplicados por data-esp entre ambos contenedores
-    const vistos = new Set();
-    [contBase, contSub].forEach((cont) => {
-      Array.from(cont.querySelectorAll(".btn-filtro-esp")).forEach((btn) => {
-        const esp = (btn.dataset.esp || "").toUpperCase();
-        if (vistos.has(esp)) {
-          btn.remove();
-        } else {
-          vistos.add(esp);
-        }
-      });
+    const todos = Array.from(
+      document.querySelectorAll("#filtrosEspecialidad .btn-filtro-esp, #filtrosSubespecialidad .btn-filtro-esp")
+    );
+
+    // 1. Asegurar que el botón "Todas" tenga data-esp="TODAS"
+    todos.forEach((btn) => {
+      const txt = (btn.textContent || "").toUpperCase();
+      if (!btn.dataset.esp && txt.includes("TODAS")) {
+        btn.dataset.esp = "TODAS";
+      }
     });
 
-    // 2. Mover subespecialidades al acordeón y base/JEFE arriba
-    let subActivaBtn = null;
-    Array.from(document.querySelectorAll("#filtrosEspecialidad .btn-filtro-esp, #filtrosSubespecialidad .btn-filtro-esp"))
-      .forEach((btn) => {
-        const esp = (btn.dataset.esp || "").toUpperCase();
-        if (BASE.has(esp)) {
-          if (btn.parentElement !== contBase) contBase.appendChild(btn);
-        } else {
-          if (btn.parentElement !== contSub) contSub.appendChild(btn);
-          if (btn.classList.contains("activo")) subActivaBtn = btn;
-        }
-      });
+    // 2. Quitar duplicados por clave
+    const vistos = new Set();
+    const unicos = [];
+    todos.forEach((btn) => {
+      const clave = (btn.dataset.esp || btn.textContent || "").trim().toUpperCase();
+      if (!clave || vistos.has(clave)) {
+        btn.remove();
+        return;
+      }
+      vistos.add(clave);
+      unicos.push(btn);
+    });
 
-    // 3. Actualizar insignia y estado del acordeón
+    // 3. Armar fragmentos en memoria para evitar el parpadeo (1 solo repintado)
+    const fragBase = document.createDocumentFragment();
+    const fragSub = document.createDocumentFragment();
+    let subActivaBtn = null;
+
+    // Poner TODAS primero si existe
+    const btnTodas = unicos.find((b) => (b.dataset.esp || "").toUpperCase() === "TODAS");
+    if (btnTodas) fragBase.appendChild(btnTodas);
+
+    unicos.forEach((btn) => {
+      if (btn === btnTodas) return;
+      const esp = (btn.dataset.esp || "").toUpperCase();
+      if (BASE.has(esp)) {
+        fragBase.appendChild(btn);
+      } else {
+        fragSub.appendChild(btn);
+        if (btn.classList.contains("activo")) subActivaBtn = btn;
+      }
+    });
+
+    contBase.replaceChildren(fragBase);
+    contSub.replaceChildren(fragSub);
+
+    // 4. Actualizar insignia del acordeón sin forzar apertura brusca si elegiste base/TODAS
     if (acordeon && badge) {
       if (subActivaBtn) {
-        acordeon.open = true;
         badge.hidden = false;
-        badge.textContent = subActivaBtn.textContent;
+        badge.textContent = subActivaBtn.textContent.trim();
+        acordeon.open = true;
       } else {
         badge.hidden = true;
         badge.textContent = "";
@@ -9112,24 +9134,31 @@ function pulsarLucesNavidad(el) {
     }
   }
 
-  // Enganchar después de renderFiltrosEspecialidad()
-  const originalRender = window.renderFiltrosEspecialidad;
-  if (typeof originalRender === "function") {
+  // Interceptar de forma síncrona (antes de que el navegador pinte el frame)
+  if (typeof window.renderFiltrosEspecialidad === "function") {
+    const orig = window.renderFiltrosEspecialidad;
     window.renderFiltrosEspecialidad = function (...args) {
-      const res = originalRender.apply(this, args);
-      organizarFiltros();
-      return res;
+      const r = orig.apply(this, args);
+      normalizarContenedores();
+      return r;
     };
   }
 
-  // Delegación por si algún clic dispara re-render externo
-  document.addEventListener("click", (e) => {
-    if (e.target && e.target.closest(".btn-filtro-esp")) {
-      setTimeout(organizarFiltros, 0);
-    }
-  });
+  const target = document.getElementById("filtrosEspecialidad")?.parentElement;
+  if (target) {
+    let programando = false;
+    const obs = new MutationObserver(() => {
+      if (programando) return;
+      programando = true;
+      requestAnimationFrame(() => {
+        normalizarContenedores();
+        programando = false;
+      });
+    });
+    obs.observe(target, { childList: true, subtree: true });
+  }
 
-  organizarFiltros();
+  normalizarContenedores();
 })();
   
 </script>
