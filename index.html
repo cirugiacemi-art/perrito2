@@ -3865,7 +3865,7 @@ div[class*="postit-green"] {
                 <div class="user-list" id="userList"></div>
             </div>
 
-          <div class="card">
+      <div class="card">
   <div class="card-title" onclick="toggleAgregarCuenta()" style="cursor: pointer; user-select: none;">
     <span>➕ Agregar / Editar Cuenta <small id="flechaAgregarCuenta" style="font-size: 0.85rem; margin-left: 6px;">▸</small></span>
   </div>
@@ -3893,24 +3893,28 @@ div[class*="postit-green"] {
       <span id="muestraColorEsp" style="display: inline-block; width: 18px; height: 18px; border-radius: 50%; border: 1px solid #334155; background: #E2E8F0;"></span>
     </div>
 
-    <!-- NUEVA OPCIÓN: Crear etiqueta de especialidad -->
     <div style="margin: 6px 0 10px 0;">
       <button
         type="button"
+        id="btnToggleNuevaEtiqueta"
         onclick="toggleCreadorEtiqueta()"
-        style="background: #F0F9FF; color: #0369A1; border: 1px dashed #38BDF8; border-radius: 8px; padding: 5px 10px; font-size: 0.74rem; font-weight: 700; cursor: pointer; width: 100%;"
+        style="background: #059669; color: #FFFFFF; border: none; border-radius: 8px; padding: 7px 12px; font-size: 0.78rem; font-weight: 700; cursor: pointer; width: 100%;"
       >
         ➕ Crear nueva etiqueta de especialidad
       </button>
 
-      <div id="panelNuevaEtiqueta" style="display: none; gap: 6px; align-items: center; margin-top: 6px; padding: 8px; background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 8px;">
+      <div
+        id="panelNuevaEtiqueta"
+        data-abierto="0"
+        style="display: none; gap: 6px; align-items: center; margin-top: 6px; padding: 8px; background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 8px;"
+      >
         <input
           type="text"
           id="inputEmojiEtiqueta"
           placeholder="🧠"
           maxlength="4"
           title="Emoji"
-          style="width: 42px; text-align: center; padding: 5px; border-radius: 6px; border: 1px solid #CBD5E1; font-size: 0.9rem; margin: 0;"
+          style="width: 44px; text-align: center; padding: 5px; border-radius: 6px; border: 1px solid #CBD5E1; font-size: 0.9rem; margin: 0;"
         >
         <input
           type="text"
@@ -3924,12 +3928,12 @@ div[class*="postit-green"] {
           id="inputColorEtiqueta"
           value="#0E7490"
           title="Color de la etiqueta"
-          style="width: 32px; height: 30px; padding: 1px; border-radius: 6px; border: 1px solid #CBD5E1; cursor: pointer; margin: 0;"
+          style="width: 34px; height: 30px; padding: 1px; border-radius: 6px; border: 1px solid #CBD5E1; cursor: pointer; margin: 0;"
         >
         <button
           type="button"
           onclick="crearNuevaEtiquetaEspecialidad()"
-          style="background: #059669; color: #FFFFFF; border: none; border-radius: 6px; padding: 6px 10px; font-size: 0.75rem; font-weight: 700; cursor: pointer; margin: 0; white-space: nowrap;"
+          style="background: #0284C7; color: #FFFFFF; border: none; border-radius: 6px; padding: 6px 10px; font-size: 0.75rem; font-weight: 700; cursor: pointer; margin: 0; white-space: nowrap;"
         >
           Agregar
         </button>
@@ -3942,6 +3946,7 @@ div[class*="postit-green"] {
     </div>
   </div>
 </div>
+         
 
 <!-- CUADRO DE CONSULTORIOS 1 AL 45 -->
 <div class="card consultorios-card-animada">
@@ -8694,7 +8699,8 @@ function pulsarLucesNavidad(el) {
     }
   });
 
-const STORAGE_KEY_ETIQUETAS = "perrito2_etiquetas_custom";
+//ETIQUETAS ESP
+  const STORAGE_KEY_ETIQUETAS = "perrito2_etiquetas_custom";
 
 function obtenerEtiquetasCustom() {
   try {
@@ -8711,11 +8717,17 @@ function guardarEtiquetasCustom(lista) {
 function toggleCreadorEtiqueta() {
   const panel = document.getElementById("panelNuevaEtiqueta");
   if (!panel) return;
-  const visible = panel.style.display !== "none";
-  panel.style.display = visible ? "none" : "flex";
-  if (!visible) {
+
+  const estaAbierto = panel.dataset.abierto === "1";
+  if (estaAbierto) {
+    panel.dataset.abierto = "0";
+    panel.style.setProperty("display", "none", "important");
+  } else {
+    panel.dataset.abierto = "1";
+    panel.style.setProperty("display", "flex", "important");
+    panel.style.setProperty("flex-wrap", "wrap", "important");
     const inputNombre = document.getElementById("inputNombreEtiqueta");
-    if (inputNombre) inputNombre.focus();
+    if (inputNombre) setTimeout(() => inputNombre.focus(), 30);
   }
 }
 
@@ -8784,9 +8796,15 @@ function crearNuevaEtiquetaEspecialidad() {
   if (select) select.value = nueva.id;
   actualizarMuestraColorEspecialidad();
 
-  document.getElementById("inputEmojiEtiqueta").value = "";
-  document.getElementById("inputNombreEtiqueta").value = "";
-  document.getElementById("panelNuevaEtiqueta").style.display = "none";
+  const inputEmoji = document.getElementById("inputEmojiEtiqueta");
+  const inputNombre = document.getElementById("inputNombreEtiqueta");
+  const panel = document.getElementById("panelNuevaEtiqueta");
+  if (inputEmoji) inputEmoji.value = "";
+  if (inputNombre) inputNombre.value = "";
+  if (panel) {
+    panel.dataset.abierto = "0";
+    panel.style.setProperty("display", "none", "important");
+  }
 }
 
 document.addEventListener("DOMContentLoaded", () => {
