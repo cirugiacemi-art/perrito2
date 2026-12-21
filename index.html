@@ -9067,47 +9067,50 @@ function pulsarLucesNavidad(el) {
 ////////////////////////////////
   // ACORDEON SUBESP////
 ///////////////////////////
-(function antiGlitchFiltrosSinRomperClicks() {
+(function fijarAcordeonSinDuplicados() {
   const BASE = new Set(["TODAS", "GYO", "MI", "TYO", "URG", "CIRUGIA", "PEDIA", "APOYO", "JEFE"]);
-  let bloqueandoReacomodo = false;
+  let rafId = null;
 
-  function acomodarEnSilencio() {
-    if (bloqueandoReacomodo) return;
+  function sincronizarAcordeon() {
+    rafId = null;
     const contBase = document.getElementById("filtrosEspecialidad");
     const contSub = document.getElementById("filtrosSubespecialidad");
     const acordeon = document.getElementById("acordeonSubesp");
     const badge = document.getElementById("subespActivaBadge");
     if (!contBase || !contSub) return;
 
-    const botones = Array.from(
+    const todos = Array.from(
       document.querySelectorAll("#filtrosEspecialidad .btn-filtro-esp, #filtrosSubespecialidad .btn-filtro-esp")
     );
-    if (!botones.length) return;
+    if (!todos.length) return;
 
     const vistos = new Set();
+    const fragBase = document.createDocumentFragment();
+    const fragSub = document.createDocumentFragment();
     let subActivaBtn = null;
 
-    botones.forEach((btn) => {
+    todos.forEach((btn) => {
       const txt = (btn.textContent || "").toUpperCase();
       if (!btn.dataset.esp && txt.includes("TODAS")) btn.dataset.esp = "TODAS";
       const esp = (btn.dataset.esp || txt.trim()).toUpperCase();
-      if (!esp) return;
-
-      if (vistos.has(esp)) {
+      if (!esp || vistos.has(esp)) {
         btn.remove();
         return;
       }
       vistos.add(esp);
 
-      const destino = (esp === "TODAS" || BASE.has(esp)) ? contBase : contSub;
-      if (btn.parentElement !== destino) {
-        if (esp === "TODAS") contBase.prepend(btn);
-        else destino.appendChild(btn);
-      }
-      if (destino === contSub && btn.classList.contains("activo")) {
-        subActivaBtn = btn;
+      if (esp === "TODAS" || BASE.has(esp)) {
+        if (esp === "TODAS") fragBase.prepend(btn);
+        else fragBase.appendChild(btn);
+      } else {
+        fragSub.appendChild(btn);
+        if (btn.classList.contains("activo")) subActivaBtn = btn;
       }
     });
+
+    // Reemplaza ambos contenedores en un solo paso (evita duplicados y glitch)
+    contBase.replaceChildren(fragBase);
+    contSub.replaceChildren(fragSub);
 
     if (acordeon && badge) {
       if (subActivaBtn) {
@@ -9121,26 +9124,31 @@ function pulsarLucesNavidad(el) {
     }
   }
 
-  // Envuelve renderFiltrosEspecialidad de forma síncrona (mismo frame, cero salto)
-  if (typeof window.renderFiltrosEspecialidad === "function" && !window.renderFiltrosEspecialidad.__antiGlitch) {
+  function programarSync() {
+    if (rafId !== null) return;
+    rafId = requestAnimationFrame(sincronizarAcordeon);
+  }
+
+  // Envolver renderFiltrosEspecialidad si existe en window
+  if (typeof window.renderFiltrosEspecialidad === "function" && !window.renderFiltrosEspecialidad.__syncAcordeon) {
     const orig = window.renderFiltrosEspecialidad;
     const wrapped = function (...args) {
-      bloqueandoReacomodo = true;
       const res = orig.apply(this, args);
-      bloqueandoReacomodo = false;
-      acomodarEnSilencio();
+      sincronizarAcordeon();
       return res;
     };
-    wrapped.__antiGlitch = true;
+    wrapped.__syncAcordeon = true;
     window.renderFiltrosEspecialidad = wrapped;
   }
 
-  // Un solo pase inicial tras cargar
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => setTimeout(acomodarEnSilencio, 0), { once: true });
-  } else {
-    setTimeout(acomodarEnSilencio, 0);
-  }
+  // Al hacer clic en cualquier botón de filtro, programar un único sync tras el render original
+  document.addEventListener("click", (e) => {
+    if (e.target && e.target.closest && e.target.closest(".btn-filtro-esp")) {
+      programarSync();
+    }
+  });
+
+  sincronizarAcordeon();
 })();
   
 </script>
