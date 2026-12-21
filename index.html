@@ -9060,20 +9060,76 @@ function pulsarLucesNavidad(el) {
     }
   });
 
-(function moverSubespecialidadesAlAcordeon() {
-  const contBase = document.getElementById("filtrosEspecialidad");
-  const contSub = document.getElementById("filtrosSubespecialidad");
-  if (!contBase || !contSub) return;
+////////////////////////////////
+  // ACORDEON SUBESP////
+///////////////////////////
+(function acoplarSubespecialidadesSiempre() {
+  const BASE = new Set(["TODAS", "GYO", "MI", "TYO", "URG", "CIRUGIA", "PEDIA", "APOYO", "JEFE"]);
 
-  const baseSet = new Set(["TODAS", "GYO", "MI", "TYO", "URG", "CIRUGIA", "PEDIA", "APOYO", "JEFE"]);
-  const botones = Array.from(contBase.querySelectorAll(".btn-filtro-esp"));
+  function organizarFiltros() {
+    const contBase = document.getElementById("filtrosEspecialidad");
+    const contSub = document.getElementById("filtrosSubespecialidad");
+    const acordeon = document.getElementById("acordeonSubesp");
+    const badge = document.getElementById("subespActivaBadge");
+    if (!contBase || !contSub) return;
 
-  botones.forEach((btn) => {
-    const esp = (btn.dataset.esp || "").toUpperCase();
-    if (!baseSet.has(esp)) {
-      contSub.appendChild(btn);
+    // 1. Quitar duplicados por data-esp entre ambos contenedores
+    const vistos = new Set();
+    [contBase, contSub].forEach((cont) => {
+      Array.from(cont.querySelectorAll(".btn-filtro-esp")).forEach((btn) => {
+        const esp = (btn.dataset.esp || "").toUpperCase();
+        if (vistos.has(esp)) {
+          btn.remove();
+        } else {
+          vistos.add(esp);
+        }
+      });
+    });
+
+    // 2. Mover subespecialidades al acordeón y base/JEFE arriba
+    let subActivaBtn = null;
+    Array.from(document.querySelectorAll("#filtrosEspecialidad .btn-filtro-esp, #filtrosSubespecialidad .btn-filtro-esp"))
+      .forEach((btn) => {
+        const esp = (btn.dataset.esp || "").toUpperCase();
+        if (BASE.has(esp)) {
+          if (btn.parentElement !== contBase) contBase.appendChild(btn);
+        } else {
+          if (btn.parentElement !== contSub) contSub.appendChild(btn);
+          if (btn.classList.contains("activo")) subActivaBtn = btn;
+        }
+      });
+
+    // 3. Actualizar insignia y estado del acordeón
+    if (acordeon && badge) {
+      if (subActivaBtn) {
+        acordeon.open = true;
+        badge.hidden = false;
+        badge.textContent = subActivaBtn.textContent;
+      } else {
+        badge.hidden = true;
+        badge.textContent = "";
+      }
+    }
+  }
+
+  // Enganchar después de renderFiltrosEspecialidad()
+  const originalRender = window.renderFiltrosEspecialidad;
+  if (typeof originalRender === "function") {
+    window.renderFiltrosEspecialidad = function (...args) {
+      const res = originalRender.apply(this, args);
+      organizarFiltros();
+      return res;
+    };
+  }
+
+  // Delegación por si algún clic dispara re-render externo
+  document.addEventListener("click", (e) => {
+    if (e.target && e.target.closest(".btn-filtro-esp")) {
+      setTimeout(organizarFiltros, 0);
     }
   });
+
+  organizarFiltros();
 })();
   
 </script>
