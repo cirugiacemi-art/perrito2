@@ -602,6 +602,50 @@
   font-weight: 800;
   margin-left: 6px;
   vertical-align: middle;
+  border: 1.5px solid transparent;
+}
+
+/* Desplegable compacto para subespecialidades */
+.subesp-acordeon {
+  margin-bottom: 8px;
+  border: 1px solid #CBD5E1;
+  border-radius: 10px;
+  background: #F8FAFC;
+  overflow: hidden;
+}
+
+.subesp-summary {
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #334155;
+}
+
+.subesp-summary::-webkit-details-marker {
+  display: none;
+}
+
+.subesp-grid {
+  padding: 0 8px 8px 8px;
+  margin-top: 2px;
+  margin-bottom: 0;
+  max-height: 120px;
+  overflow-y: auto;
+}
+
+.subesp-badge {
+  font-size: 0.66rem;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #E0F2FE;
+  color: #0369A1;
+  font-weight: 800;
 }
 
 /* GYO - Rosado */
@@ -705,7 +749,7 @@
 }
 
 .btn-filtro-esp[data-esp="HEMATO"],
-.badge-esp.esp-HEMA {
+.badge-esp.esp-HEMATO {
   background-color: #FFE4E6 !important;
   color: #881337 !important;
   border-color: #9F1239 !important;
@@ -734,7 +778,7 @@
 }
 
 .btn-filtro-esp[data-esp="NEUROCIRU"],
-.badge-esp.esp-NEUROCIR {
+.badge-esp.esp-NEUROCIRU {
   background-color: #EDE9FE !important;
   color: #4C1D95 !important;
   border-color: #4C1D95 !important;
@@ -762,7 +806,7 @@
 }
 
 .btn-filtro-esp[data-esp="ONCOCIRU"],
-.badge-esp.esp-ONCOCIR {
+.badge-esp.esp-ONCOCIRU {
   background-color: #E2E8F0 !important;
   color: #1E293B !important;
   border-color: #334155 !important;
@@ -4026,7 +4070,7 @@ div[class*="postit-green"] {
 
 <!-- COLUMNA 1: Buscador y Agregar/Editar -->
         <div class="column">
-          <div class="card">  
+<div class="card">
                 <div class="card-title"><span>🔍 Buscador de Cuentas</span></div>
                 <!-- Leyenda de ayuda para copiar Usr / Pass -->
                 <div style="display: flex; align-items: center; justify-content: space-between; background-color: #F8FAFC; border: 1px solid #E2E8F0; padding: 6px 10px; border-radius: 8px; margin-bottom: 10px; font-size: 0.72rem;">
@@ -4041,6 +4085,13 @@ div[class*="postit-green"] {
                 </div>
                 <!-- Botones de filtro por especialidad debajo de Usr / Pass -->
                 <div id="filtrosEspecialidad" class="filtro-especialidades"></div>
+                <details id="acordeonSubesp" class="subesp-acordeon">
+                    <summary class="subesp-summary">
+                        <span>🧩 Subespecialidades</span>
+                        <span id="subespActivaBadge" class="subesp-badge" hidden></span>
+                    </summary>
+                    <div id="filtrosSubespecialidad" class="filtro-especialidades subesp-grid"></div>
+                </details>
                 <div style="display: flex; align-items: center; gap: 6px;">
                     <input type="text" id="searchInput" oninput="filtrarUsuarios()" placeholder="Buscar usuario, servicio o clave..." style="flex: 1; margin: 0;">
                     <button type="button" onclick="limpiarBusquedaCuentas()" title="Limpiar búsqueda" style="margin: 0; padding: 7px 10px; font-size: 0.78rem; font-weight: 700; border-radius: 8px; white-space: nowrap;">✕</button>
@@ -5059,113 +5110,186 @@ div[class*="postit-green"] {
 
   const cuentasIniciales = [];
 
-  const ESPECIALIDADES_CUENTAS = {
-      GYO:        { label: "GYO",        emoji: "🤰", color: "#EC4899" },
-      MI:         { label: "MI",         emoji: "🩺", color: "#0EA5E9" },
-      TYO:        { label: "TYO",        emoji: "🦴", color: "#EF4444" },
-      URG:        { label: "URG",        emoji: "🚨", color: "#991B1B" },
-      CIRUGIA:    { label: "CIRUGIA",    emoji: "🔪", color: "#1E3A8A" },
-      PEDIA:      { label: "PEDIA",      emoji: "🧸", color: "#EAB308" },
-      APOYO:      { label: "APOYO",      emoji: "🤝", color: "#8B5CF6" },
-      JEFE:       { label: "JEFE",       emoji: "👑", color: "#D97706" },
+const ESPECIALIDADES_CUENTAS = {
+    GYO:        { label: "GYO",        emoji: "🤰", color: "#EC4899" },
+    MI:         { label: "MI",         emoji: "🩺", color: "#0EA5E9" },
+    TYO:        { label: "TYO",        emoji: "🦴", color: "#EF4444" },
+    URG:        { label: "URG",        emoji: "🚨", color: "#991B1B" },
+    CIRUGIA:    { label: "CIRUGIA",    emoji: "🔪", color: "#1E3A8A" },
+    PEDIA:      { label: "PEDIA",      emoji: "🧸", color: "#EAB308" },
+    APOYO:      { label: "APOYO",      emoji: "🤝", color: "#8B5CF6" },
+    JEFE:       { label: "JEFE",       emoji: "👑", color: "#D97706" },
 
-      // Subespecialidades - Medicina Interna
-      CARDIO:     { label: "CARDIO",     emoji: "❤️", color: "#DC2626" },
-      NEURO:      { label: "NEURO",      emoji: "🧠", color: "#7C3AED" },
-      NEFRO:      { label: "NEFRO",      emoji: "🩺", color: "#0284C7" },
-      NEUMO:      { label: "NEUMO",      emoji: "🩺", color: "#0D9488" },
-      GASTRO:     { label: "GASTRO",     emoji: "🩺", color: "#B45309" },
-      HEMA:       { label: "HEMATO",       emoji: "🩸", color: "#9F1239" },
-      REUMA:      { label: "REUMA",      emoji: "🖐️", color: "#6D28D9" },
-      UCI:        { label: "UCI",        emoji: "💓", color: "#BE123C" },
+    // Subespecialidades - Medicina Interna
+    CARDIO:     { label: "CARDIO",     emoji: "❤️", color: "#DC2626" },
+    NEURO:      { label: "NEURO",      emoji: "🧠", color: "#7C3AED" },
+    NEFRO:      { label: "NEFRO",      emoji: "🫘", color: "#0284C7" },
+    NEUMO:      { label: "NEUMO",      emoji: "🫁", color: "#0D9488" },
+    GASTRO:     { label: "GASTRO",     emoji: "🫃", color: "#B45309" },
+    HEMATO:     { label: "HEMATO",     emoji: "🩸", color: "#9F1239" },
+    REUMA:      { label: "REUMA",      emoji: "🖐️", color: "#6D28D9" },
+    UCI:        { label: "UCI",        emoji: "💓", color: "#BE123C" },
 
-      // Subespecialidades - Cirugía
-      COLOPROCTO: { label: "COLOPROCTO", emoji: "🎗️", color: "#78350F" },
-      NEUROCIR:   { label: "NEUROCIRU",   emoji: "⚡", color: "#4C1D95" },
-      URO:        { label: "URO",        emoji: "💧", color: "#2563EB" },
-      ANGIO:      { label: "ANGIO",      emoji: "🧬", color: "#E11D48" },
-      PLASTICA:   { label: "PLASTICA",   emoji: "✨", color: "#DB2777" },
-      ONCOCIR:    { label: "ONCOCIRU",    emoji: "🛡️", color: "#334155" },
+    // Subespecialidades - Cirugía
+    COLOPROCTO: { label: "COLOPROCTO", emoji: "🎗️", color: "#78350F" },
+    NEUROCIRU:  { label: "NEUROCIRU",  emoji: "⚡", color: "#4C1D95" },
+    URO:        { label: "URO",        emoji: "💧", color: "#2563EB" },
+    ANGIO:      { label: "ANGIO",      emoji: "🧬", color: "#E11D48" },
+    PLASTICA:   { label: "PLASTICA",   emoji: "✨", color: "#DB2777" },
+    ONCOCIRU:   { label: "ONCOCIRU",   emoji: "🛡️", color: "#334155" },
 
-      // Subespecialidades - GYO
-      UROGINE:    { label: "UROGINE",    emoji: "🌸", color: "#EC4899" },
-      GYOAR:      { label: "GYOAR",      emoji: "🩺", color: "#C026D3" },
+    // Subespecialidades - GYO
+    UROGINE:    { label: "UROGINE",    emoji: "🌸", color: "#EC4899" },
+    GYOAR:      { label: "GYOAR",      emoji: "🩺", color: "#C026D3" },
 
-      // Subespecialidades - Pediatría
-      NEUROPEDIA: { label: "NEUROPEDIA", emoji: "🧩", color: "#8B5CF6" },
-      ONCOPEDIA:  { label: "ONCOPEDIA",  emoji: "🌟", color: "#D97706" },
-      NEO:        { label: "NEO",        emoji: "🍼", color: "#F59E0B" },
+    // Subespecialidades - Pediatría
+    NEUROPEDIA: { label: "NEUROPEDIA", emoji: "🧩", color: "#8B5CF6" },
+    ONCOPEDIA:  { label: "ONCOPEDIA",  emoji: "🌟", color: "#D97706" },
+    NEO:        { label: "NEO",        emoji: "🍼", color: "#F59E0B" },
 
-      // Subespecialidades - TYO
-      MAXILO:     { label: "MAXILO",     emoji: "🦷", color: "#475569" },
+    // Subespecialidades - TYO
+    MAXILO:     { label: "MAXILO",     emoji: "🦷", color: "#475569" },
 
-      // Subespecialidades - Apoyo
-      OTORRI:     { label: "OTORRI",     emoji: "👂", color: "#0891B2" },
-      OFTALMO:    { label: "OFTALMO",    emoji: "👁️", color: "#059669" },
-      ANESTESIO:  { label: "ANESTESIO",  emoji: "💤", color: "#6366F1" },
-      PSIQ:       { label: "PSIQ",       emoji: "🌙", color: "#5B21B6" }
-    };
+    // Subespecialidades - Apoyo
+    OTORRI:     { label: "OTORRI",     emoji: "👂", color: "#0891B2" },
+    OFTALMO:    { label: "OFTALMO",    emoji: "👁️", color: "#059669" },
+    ANESTESIO:  { label: "ANESTESIO",  emoji: "💤", color: "#6366F1" },
+    PSIQ:       { label: "PSIQ",       emoji: "🌙", color: "#5B21B6" }
+  };
+
+  const ESPECIALIDADES_BASE = [
+    "GYO", "MI", "TYO", "URG", "CIRUGIA", "PEDIA", "APOYO", "JEFE"
+  ];
+
   let especialidadActiva = "TODAS";
   let especialidadesGuardadas = JSON.parse(localStorage.getItem("perrito_esp_cuentas") || "{}");
 
-  let usuariosGuardados = JSON.parse(localStorage.getItem('perrito_cuentas')) || cuentasIniciales;
-  let usuarios = usuariosGuardados.filter((u, i, arr) => arr.findIndex(item => obtenerLimpio(item.usuario).toLowerCase() === obtenerLimpio(u.usuario).toLowerCase()) === i);
-  const guardias = ['A', 'B', 'C', 'D'];
+  let usuariosGuardados = JSON.parse(localStorage.getItem("perrito_cuentas")) || cuentasIniciales;
+  let usuarios = usuariosGuardados.filter((u, i, arr) =>
+    arr.findIndex(item => obtenerLimpio(item.usuario).toLowerCase() === obtenerLimpio(u.usuario).toLowerCase()) === i
+  );
+  const guardias = ["A", "B", "C", "D"];
 
   function obtenerLimpio(texto) {
-    return (texto || "").replace(/\s*\(.*?\)\s*/g, '').trim();
+    return (texto || "").replace(/\s*\(.*?\)\s*/g, "").trim();
   }
 
-function obtenerEspecialidadCuenta(cuenta) {
-  const claveBase = obtenerLimpio(cuenta && cuenta.usuario).toLowerCase();
-  if (claveBase && especialidadesGuardadas[claveBase]) {
-    return especialidadesGuardadas[claveBase];
+  function obtenerEspecialidadCuenta(cuenta) {
+    const claveBase = obtenerLimpio(cuenta && cuenta.usuario).toLowerCase();
+    if (claveBase && especialidadesGuardadas[claveBase]) {
+      return especialidadesGuardadas[claveBase];
+    }
+    if (cuenta && cuenta.especialidad) {
+      const espUpper = String(cuenta.especialidad).toUpperCase();
+      if (espUpper === "HEMA") return "HEMATO";
+      if (espUpper === "NEUROCIR") return "NEUROCIRU";
+      if (espUpper === "ONCOCIR") return "ONCOCIRU";
+      if (ESPECIALIDADES_CUENTAS[espUpper]) return espUpper;
+    }
+    const raw = ((cuenta && cuenta.usuario) || "").toUpperCase();
+
+    // Jefatura / Dirección
+    if (raw.includes("JEFE") || raw.includes("SUBDIRECCION") || raw.includes("DIRECTOR")) return "JEFE";
+
+    // Subespecialidades específicas (antes de las base)
+    if (raw.includes("NEUROCIR")) return "NEUROCIRU";
+    if (raw.includes("NEUROPEDIA")) return "NEUROPEDIA";
+    if (raw.includes("NEURO")) return "NEURO";
+    if (raw.includes("CARDIO")) return "CARDIO";
+    if (raw.includes("NEFRO")) return "NEFRO";
+    if (raw.includes("NEUMO")) return "NEUMO";
+    if (raw.includes("GASTRO")) return "GASTRO";
+    if (raw.includes("HEMATO") || raw.includes("HEMA")) return "HEMATO";
+    if (raw.includes("REUMA")) return "REUMA";
+    if (raw.includes("UCI") || raw.includes("INTENSIV")) return "UCI";
+    if (raw.includes("COLOPROCTO")) return "COLOPROCTO";
+    if (raw.includes("UROGINE")) return "UROGINE";
+    if (raw.includes("URO")) return "URO";
+    if (raw.includes("ANGIO")) return "ANGIO";
+    if (raw.includes("PLASTICA")) return "PLASTICA";
+    if (raw.includes("ONCOPEDIA")) return "ONCOPEDIA";
+    if (raw.includes("ONCOCIR")) return "ONCOCIRU";
+    if (raw.includes("GYOAR")) return "GYOAR";
+    if (raw.includes("NEO") || raw.includes("NEONATO")) return "NEO";
+    if (raw.includes("MAXILO")) return "MAXILO";
+    if (raw.includes("OTORRI")) return "OTORRI";
+    if (raw.includes("OFTALMO")) return "OFTALMO";
+    if (raw.includes("ANESTESIO")) return "ANESTESIO";
+    if (raw.includes("PSIQ")) return "PSIQ";
+
+    // Especialidades base
+    if (raw.includes("GYO") || raw.includes("GINEC")) return "GYO";
+    if (raw.includes("M.I") || raw.includes("MI ") || raw.includes("INTERNA")) return "MI";
+    if (raw.includes("TYO") || raw.includes("TRAUMA") || raw.includes("ORTO")) return "TYO";
+    if (raw.includes("URG")) return "URG";
+    if (raw.includes("CIRU")) return "CIRUGIA";
+    if (raw.includes("PEDIA")) return "PEDIA";
+    if (raw.includes("APOYO") || raw.includes("CUBRE")) return "APOYO";
+    return "";
   }
-  if (cuenta && cuenta.especialidad && ESPECIALIDADES_CUENTAS[String(cuenta.especialidad).toUpperCase()]) {
-    return String(cuenta.especialidad).toUpperCase();
+
+  function seleccionarEspecialidadFiltro(clave) {
+    especialidadActiva = clave || "TODAS";
+    renderFiltrosEspecialidad();
+    if (typeof filtrarUsuarios === "function") {
+      filtrarUsuarios();
+    }
   }
-  const raw = ((cuenta && cuenta.usuario) || "").toUpperCase();
 
-  // Jefatura / Dirección
-  if (raw.includes("JEFE") || raw.includes("SUBDIRECCION") || raw.includes("DIRECTOR")) return "JEFE";
+  function renderFiltrosEspecialidad() {
+    const contBase = document.getElementById("filtrosEspecialidad");
+    const contSub = document.getElementById("filtrosSubespecialidad");
+    const badge = document.getElementById("subespActivaBadge");
+    const acordeon = document.getElementById("acordeonSubesp");
+    if (!contBase) return;
 
-  // Subespecialidades específicas (antes de las base)
-  if (raw.includes("NEUROCIR")) return "NEUROCIR";
-  if (raw.includes("NEUROPEDIA")) return "NEUROPEDIA";
-  if (raw.includes("NEURO")) return "NEURO";
-  if (raw.includes("CARDIO")) return "CARDIO";
-  if (raw.includes("NEFRO")) return "NEFRO";
-  if (raw.includes("NEUMO")) return "NEUMO";
-  if (raw.includes("GASTRO")) return "GASTRO";
-  if (raw.includes("HEMA") || raw.includes("HEMATO")) return "HEMA";
-  if (raw.includes("REUMA")) return "REUMA";
-  if (raw.includes("UCI") || raw.includes("INTENSIV")) return "UCI";
-  if (raw.includes("COLOPROCTO")) return "COLOPROCTO";
-  if (raw.includes("UROGINE")) return "UROGINE";
-  if (raw.includes("URO")) return "URO";
-  if (raw.includes("ANGIO")) return "ANGIO";
-  if (raw.includes("PLASTICA")) return "PLASTICA";
-  if (raw.includes("ONCOPEDIA")) return "ONCOPEDIA";
-  if (raw.includes("ONCOCIR")) return "ONCOCIR";
-  if (raw.includes("GYOAR")) return "GYOAR";
-  if (raw.includes("NEO") || raw.includes("NEONATO")) return "NEO";
-  if (raw.includes("MAXILO")) return "MAXILO";
-  if (raw.includes("OTORRI")) return "OTORRI";
-  if (raw.includes("OFTALMO")) return "OFTALMO";
-  if (raw.includes("ANESTESIO")) return "ANESTESIO";
-  if (raw.includes("PSIQ")) return "PSIQ";
+    const crearBoton = (clave, texto) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn-filtro-esp" + (especialidadActiva === clave ? " activo" : "");
+      btn.dataset.esp = clave;
+      btn.textContent = texto;
+      btn.onclick = () => seleccionarEspecialidadFiltro(clave);
+      return btn;
+    };
 
-  // Especialidades base
-  if (raw.includes("GYO") || raw.includes("GINEC")) return "GYO";
-  if (raw.includes("M.I") || raw.includes("MI ") || raw.includes("INTERNA")) return "MI";
-  if (raw.includes("TYO") || raw.includes("TRAUMA") || raw.includes("ORTO")) return "TYO";
-  if (raw.includes("URG")) return "URG";
-  if (raw.includes("CIRU")) return "CIRUGIA";
-  if (raw.includes("PEDIA")) return "PEDIA";
-  if (raw.includes("APOYO") || raw.includes("CUBRE")) return "APOYO";
-  return "";
-}
+    contBase.innerHTML = "";
+    if (contSub) contSub.innerHTML = "";
 
+    // Fila principal: Todas + Base + JEFE
+    contBase.appendChild(crearBoton("TODAS", "📋 Todas"));
+    ESPECIALIDADES_BASE.forEach((clave) => {
+      const cfg = ESPECIALIDADES_CUENTAS[clave];
+      if (cfg) {
+        contBase.appendChild(crearBoton(clave, `${cfg.emoji} ${cfg.label}`));
+      }
+    });
+
+    // Acordeón: Subespecialidades
+    let subActivaCfg = null;
+    Object.keys(ESPECIALIDADES_CUENTAS).forEach((clave) => {
+      if (ESPECIALIDADES_BASE.includes(clave)) return;
+      const cfg = ESPECIALIDADES_CUENTAS[clave];
+      if (contSub) {
+        contSub.appendChild(crearBoton(clave, `${cfg.emoji} ${cfg.label}`));
+      }
+      if (especialidadActiva === clave) {
+        subActivaCfg = cfg;
+      }
+    });
+
+    if (badge && acordeon) {
+      if (subActivaCfg) {
+        badge.hidden = false;
+        badge.textContent = `${subActivaCfg.emoji} ${subActivaCfg.label}`;
+        acordeon.open = true;
+      } else {
+        badge.hidden = true;
+        badge.textContent = "";
+      }
+    }
+  }
+  
   async function asignarEspecialidadCuenta(usuarioNombre, nuevaEsp) {
     const claveBase = obtenerLimpio(usuarioNombre).toLowerCase();
     if (!claveBase) return;
