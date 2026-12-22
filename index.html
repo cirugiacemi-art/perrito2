@@ -4565,221 +4565,127 @@ div[class*="postit-green"] {
  </div>
     
 <!-- TARJETA DESPLEGABLE: TIRO AL BLANCO (MINI-DESESTRÉS ANIMADO) -->
-    <div class="card tiro-consola-card" style="text-align: center;">
-      <div class="card-title" onclick="toggleTiroBlanco()" style="cursor: pointer; user-select: none; justify-content: center;">
-        <span>🎯 Tiro al Blanco<small id="flechaTiroBlanco" style="font-size: 0.85rem; margin-left: 6px;">▸</small></span>
-      </div>
+<style>
+  .juegos-hub {
+    background: #FFFFFF;
+    border-radius: 16px;
+    padding: 14px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+    margin-bottom: 16px;
+  }
 
-      <div id="contenidoTiroBlanco" style="display: none; margin-top: 8px;">
-        <div class="tiro-carcasa">
-          <div class="tiro-header-bar">
-            <span>ARCADE · GUARDIA</span>
-            <span id="tiroComboBadge" class="tiro-combo-pill">⚡ Combo x1</span>
-            <button type="button" class="tiro-modo-btn" onclick="alternarArenaNocheTiro()" title="Cambiar arena día / noche">🌙/☀️</button>
-          </div>
+  .juegos-hub-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
 
-          <p class="tiro-subtitulo">Atínale a los pendientes antes de que se escapen y arma tu racha.</p>
+  .juegos-hub-title {
+    font-weight: 800;
+    font-size: 1rem;
+    color: #1E293B;
+  }
 
-          <!-- Marcador animado -->
-          <div class="tiro-marcador">
-            <div class="tiro-stat-box">
-              <span>Puntos</span>
-              <strong id="targetScore" style="color: #059669;">0</strong>
-            </div>
-            <div class="tiro-stat-box">
-              <span>Récord</span>
-              <strong id="targetHighScore" style="color: #0284C7;">0</strong>
-            </div>
-          </div>
+  .juegos-hub-select {
+    flex: 1;
+    max-width: 220px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    border: 1.5px solid #CBD5E1;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 700;
+    font-size: 0.82rem;
+    color: #1E293B;
+    background: #F8FAFC;
+    cursor: pointer;
+  }
 
-          <!-- Arena animada con cuadrícula, mira y textos flotantes -->
-          <div id="targetArea" class="tiro-arena" onmousemove="moverMiraTiro(event)" onmouseleave="ocultarMiraTiro()">
-            <div id="tiroMira" class="tiro-mira">🎯</div>
-            <div id="targetItem" class="tiro-blanco-chip" onclick="impactoTarget(event)">📋 Nota sin Firma</div>
-          </div>
+  .juegos-hub-body > * {
+    margin: 0 !important;
+    box-shadow: none !important;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+  }
+</style>
 
-          <!-- Botón de inicio/reiniciar -->
-          <button type="button" class="tiro-btn-reiniciar" onclick="reiniciarJuegoTarget()">🎮 Reiniciar Juego</button>
+<script>
+  (function agruparJuegosEnDesplegable() {
+    const NOMBRES = [
+      { key: "tiro", label: "🎯 Tiro al Blanco", match: /tiro al blanco/i },
+      { key: "volado", label: "🎲 Un Volado", match: /un volado/i },
+      { key: "tamagotchi", label: "🐾 Perrito Tamagotchi", match: /perrito tamagotchi/i }
+    ];
+
+    function montarHub() {
+      if (document.getElementById("juegosHubCard")) return;
+
+      // Buscar tarjetas/secciones directas que contengan cada juego
+      const encontrados = [];
+      const candidatos = Array.from(document.querySelectorAll(".dashboard details, .dashboard .card, .dashboard > div > div"));
+
+      NOMBRES.forEach((cfg) => {
+        const nodo = candidatos.find((el) => {
+          const txt = (el.textContent || "").trim();
+          return cfg.match.test(txt) && txt.length < 2500 && !encontrados.some((e) => e.el.contains(el) || el.contains(e.el));
+        });
+        if (nodo) encontrados.push({ ...cfg, el: nodo });
+      });
+
+      if (encontrados.length < 2) return;
+
+      // Crear la tarjeta contenedora en la posición del primer juego
+      const hub = document.createElement("div");
+      hub.id = "juegosHubCard";
+      hub.className = "juegos-hub";
+      hub.innerHTML = `
+        <div class="juegos-hub-header">
+          <span class="juegos-hub-title">🎮 Juegos</span>
+          <select id="juegosHubSelect" class="juegos-hub-select" aria-label="Elegir juego">
+            <option value="">— Elige un juego —</option>
+          </select>
         </div>
-      </div>
-    </div>
+        <div id="juegosHubBody" class="juegos-hub-body"></div>
+      `;
 
-<!-- TARJETA DESPLEGABLE: MONEDA RÁPIDA DE GUARDIA -->
-    <div class="card">
-      <div class="card-title" onclick="toggleMonedaRapida()" style="cursor: pointer; user-select: none;">
-        <span>🎲 UN VOLADO <small id="flechaMonedaRapida" style="font-size: 0.85rem; margin-left: 6px;">▸</small></span>
-      </div>
+      const primerNodo = encontrados[0].el;
+      primerNodo.parentElement.insertBefore(hub, primerNodo);
 
-      <div id="contenidoMonedaRapida" style="display: none; margin-top: 8px;">
-        <label style="font-size: 0.78rem; font-weight: 700;">¿Qué se decide? (Opción / Reto)</label>
-        <input
-          type="text"
-          id="monedaOpcionInput"
-          placeholder="Ej. Quién va por café o quién toma el ingreso"
-          style="margin-bottom: 10px;"
-        >
+      const select = hub.querySelector("#juegosHubSelect");
+      const body = hub.querySelector("#juegosHubBody");
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;">
-          <div>
-            <label style="font-size: 0.75rem; font-weight: 700; color: #1E3A8A;">Miembro / Lado 1</label>
-            <input
-              type="text"
-              id="monedaMiembro1"
-              placeholder="Ej. Comip A"
-              style="margin: 4px 0 6px 0;"
-            >
-            <select id="monedaLado1" style="margin: 0; padding: 6px 8px; font-size: 0.8rem;">
-              <option value="AGUILA" selected>🦅 Águila</option>
-              <option value="SOL">☀️ Sol</option>
-            </select>
-          </div>
+      encontrados.forEach((item) => {
+        const opt = document.createElement("option");
+        opt.value = item.key;
+        opt.textContent = item.label;
+        select.appendChild(opt);
 
-          <div>
-            <label style="font-size: 0.75rem; font-weight: 700; color: #9D174D;">Miembro / Lado 2</label>
-            <input
-              type="text"
-              id="monedaMiembro2"
-              placeholder="Ej. Comip B"
-              style="margin: 4px 0 6px 0;"
-            >
-            <select id="monedaLado2" style="margin: 0; padding: 6px 8px; font-size: 0.8rem;">
-              <option value="AGUILA">🦅 Águila</option>
-              <option value="SOL" selected>☀️ Sol</option>
-            </select>
-          </div>
-        </div>
+        // Si el juego es un <details>, lo dejamos listo para abrir al seleccionarse
+        item.el.dataset.juegoKey = item.key;
+        item.el.style.display = "none";
+        body.appendChild(item.el);
+      });
 
-        <div class="moneda-stage">
-          <div id="monedaDisco" class="moneda-disco">🎲</div>
-          <div id="monedaResultadoTexto" class="moneda-resultado">
-            Escribe la opción y los miembros, luego lanza la moneda.
-          </div>
-        </div>
+      select.addEventListener("change", () => {
+        const elegido = select.value;
+        encontrados.forEach((item) => {
+          const visible = item.key === elegido;
+          item.el.style.display = visible ? "" : "none";
+          if (visible && item.el.tagName === "DETAILS") {
+            item.el.open = true;
+          }
+        });
+      });
+    }
 
-        <div class="btn-group-row" style="margin-top: 10px;">
-          <button type="button" onclick="lanzarMonedaRapida()" style="flex: 1; background-color: #D97706;">
-            🎲 Lanzar Moneda
-          </button>
-          <button type="button" onclick="limpiarMonedaRapida()" style="background-color: #64748B;">
-            Limpiar
-          </button>
-        </div>
-      </div>
-    </div>
-
-<!-- TARJETA DESPLEGABLE: PERRITO TAMAGOTCHI (MODO VIDEOJUEGO) -->
-    <div class="card">
-      <div
-        class="card-title tama-acordeon-header"
-        onclick="toggleTamagotchiPerrito()"
-        role="button"
-        tabindex="0"
-        aria-expanded="false"
-        aria-controls="contenidoTamagotchiPerrito"
-        onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleTamagotchiPerrito();}"
-      >
-        <span>🐶 Perrito Tamagotchi</span>
-        <span id="flechaTamagotchiPerrito" class="tama-flecha">▸</span>
-      </div>
-
-      <div id="contenidoTamagotchiPerrito" class="tama-cuerpo-desplegable" style="display: none;">
-        <div id="tamaCarcasa" class="tama-carcasa">
-          <!-- Cabecera estilo consola -->
-          <div class="tama-topbar">
-            <span id="tamaNivelBadge">LVL 1 · CACHORRO</span>
-            <span id="tamaMonedasBadge">🪙 15</span>
-            <button type="button" class="tama-mini-btn" onclick="alternarPantallaOscuraTama()" title="Alternar pantalla día/noche">🌙/☀️</button>
-          </div>
-
-          <!-- Barra de XP -->
-          <div class="tama-xp-wrap">
-            <div class="tama-xp-meta">
-              <span>XP</span>
-              <span id="tamaXpTexto">0 / 100</span>
-            </div>
-            <div class="tama-xp-bg">
-              <div id="tamaXpBar" class="tama-xp-fill" style="width: 0%;"></div>
-            </div>
-          </div>
-
-          <!-- Pantalla LCD del juego -->
-          <div id="tamaPantalla" class="tama-pantalla">
-            <div class="tama-hud-top">
-              <span id="tamaEstadoChip">FELIZ</span>
-              <span id="tamaRachaChip">🔥 Racha: 0</span>
-            </div>
-
-            <div id="tamaEfectoFlotante" class="tama-efecto"></div>
-            <div id="tamaSprite" class="tama-sprite" onclick="acariciarPerrito()" title="Toca para acariciar">🐶</div>
-            <div id="tamaFrase" class="tama-frase">"¡Guau! Tócame para apapacharme o dame algo rico."</div>
-          </div>
-
-          <!-- 4 Barras de cuidado -->
-          <div class="tama-stats">
-            <div class="tama-grid-stats">
-              <div>
-                <div class="tama-stat-row">
-                  <span>🍖 Hambre</span>
-                  <span id="tamaHambreVal">80%</span>
-                </div>
-                <div class="tama-barra-bg">
-                  <div id="tamaHambreBar" class="tama-barra-fill" style="width: 80%;"></div>
-                </div>
-              </div>
-
-              <div>
-                <div class="tama-stat-row">
-                  <span>⚡ Energía</span>
-                  <span id="tamaEnergiaVal">75%</span>
-                </div>
-                <div class="tama-barra-bg">
-                  <div id="tamaEnergiaBar" class="tama-barra-fill" style="width: 75%;"></div>
-                </div>
-              </div>
-
-              <div>
-                <div class="tama-stat-row">
-                  <span>💛 Ánimo</span>
-                  <span id="tamaAnimoVal">80%</span>
-                </div>
-                <div class="tama-barra-bg">
-                  <div id="tamaAnimoBar" class="tama-barra-fill" style="width: 80%;"></div>
-                </div>
-              </div>
-
-              <div>
-                <div class="tama-stat-row">
-                  <span>🛁 Limpieza</span>
-                  <span id="tamaLimpiezaVal">85%</span>
-                </div>
-                <div class="tama-barra-bg">
-                  <div id="tamaLimpiezaBar" class="tama-barra-fill" style="width: 85%;"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Menú 1: Alimentos & Premios -->
-          <div class="tama-seccion-lbl">🍽️ Alimentar y Premiar</div>
-          <div class="tama-controles-3">
-            <button type="button" class="tama-btn" onclick="alimentarPerrito('croqueta', '🦴', 0)">🦴 Croqueta<br><small>Gratis</small></button>
-            <button type="button" class="tama-btn" onclick="alimentarPerrito('cafe', '☕', 2)">☕ Café<br><small>🪙 2</small></button>
-            <button type="button" class="tama-btn" onclick="alimentarPerrito('premio', '🥩', 5)">🥩 Filete<br><small>🪙 5</small></button>
-          </div>
-
-          <!-- Menú 2: Cuidados y Juego -->
-          <div class="tama-seccion-lbl">🎮 Cuidados y Recompensas</div>
-          <div class="tama-controles-2">
-            <button type="button" class="tama-btn tama-btn-care" onclick="acariciarPerrito()">💛 Acariciar</button>
-            <button type="button" class="tama-btn tama-btn-care" onclick="banarPerrito()">🛁 Bañar</button>
-            <button type="button" class="tama-btn tama-btn-sleep" onclick="dormirPerrito()">💤 Siesta</button>
-            <button type="button" class="tama-btn tama-btn-play" onclick="jugarRetoPerrito()">🎲 Reto (+🪙)</button>
-          </div>
-        </div>
-      </div>
-    </div>
-    
-  </div>
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", () => setTimeout(montarHub, 0), { once: true });
+    } else {
+      setTimeout(montarHub, 0);
+    }
+  })();
+</script>
 
 <!-- Pestaña lateral vertical para abrir/ocultar Sub-Tracker -->
 <button
