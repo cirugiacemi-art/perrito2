@@ -3944,244 +3944,128 @@ div[class*="postit-green"] {
 .btn-filtro-esp {
   transition: none !important;
 }
-
-.header-principal {
-  position: relative;
-  width: 100%;
-  overflow: visible;
-  z-index: 30;
-}
-
-.header-top-stage {
-  background: transparent;
-  width: 100%;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
-  padding: 10px 38px; /* Margen extra para no chocar con pestañas laterales */
-}
-
-.header-slot {
-  background: transparent !important;
-  border: none;
-  box-shadow: none;
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  pointer-events: none;
-}
-
-.header-slot--izq {
-  justify-content: flex-start;
-}
-
-.header-slot--der {
-  justify-content: flex-end;
-}
-
-.header-slot > * {
-  pointer-events: auto;
-}
-
-.header-logo-wrap {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.logo-perrito-img {
-  max-height: 90px;
-  width: auto;
-  object-fit: contain;
-  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.25));
-}
-
-.medalla-zamir {
-  background: transparent;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  transform: translateY(6px) rotate(-4deg);
-  transition: transform 0.2s ease;
-  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.35));
-}
-
-.medalla-zamir:hover {
-  transform: translateY(4px) rotate(0deg) scale(1.05);
-}
-
-.medalla-zamir img {
-  height: 96px;
-  width: auto;
-  display: block;
-}
-
-.sello-edicion {
-  background: rgba(15, 23, 42, 0.78);
-  color: #FDE047;
-  border: 1.5px solid rgba(245, 158, 11, 0.9);
-  border-radius: 999px;
-  padding: 6px 14px;
-  font-size: 0.74rem;
-  font-weight: 800;
-  letter-spacing: 0.05em;
-  cursor: pointer;
-  white-space: nowrap;
-  backdrop-filter: blur(4px);
-}
-
-@media (max-width: 768px) {
-  .header-top-stage {
-    grid-template-columns: auto 1fr auto;
-    padding: 8px 14px;
-    gap: 8px;
-  }
-
-  .logo-perrito-img {
-    max-height: 62px;
-  }
-
-  .medalla-zamir img {
-    height: 58px;
-  }
-
-  .sello-edicion {
-    font-size: 0.62rem;
-    padding: 4px 9px;
-  }
-}   
   
   </style>
   
 </head>
 <body id="app-body">
 
-<header class="header-principal">
-  <div class="header-top-stage">
-    <!-- Contenedor transparente izquierdo -->
-    <div class="header-slot header-slot--izq" id="headerSlotIzq" aria-label="Insignia izquierda">
-      <button type="button" class="medalla-zamir" onclick="abrirModalCreditos()" title="Zamir · Creador Fundador Perrito 2">
-        <img src="medalla-zamir.png" alt="Medalla Zamir - Creador Fundador Perrito 2">
-      </button>
-    </div>
 
-    <!-- Centro: tu PERRITO2.png exacto -->
-    <div class="header-logo-wrap">
-      <img src="PERRITO2.png" alt="PERRITO 2" class="logo-perrito-img">
-    </div>
-
+<header>
+  <div style="background: transparent !important; width: 100%; display: flex; justify-content: center; align-items: center; margin-bottom: 12px; padding: 10px;">
+    <img src="PERRITO2.png" alt="PERRITO 2" style="max-height: 90px; width: auto; object-fit: contain; filter: drop-shadow(0 3px 8px rgba(0,0,0,0.25));">
+</div>
+  
   <div class="word-rain-wrapper">
     <div class="word-rain-track">
-      <span class="word-item initial">🤰</span>
-      <span class="word-item">GYO</span>
-      <span class="word-item initial">🤰</span>
-      <span class="word-item">PERRITO</span>
-      <span class="word-item initial">E</span>
-      <span class="word-item">VAA EHH</span>
-      <span class="word-item initial">C</span>
-      <span class="word-item">ESOOOO</span>
-      <span class="word-item initial">Z</span>
-      <span class="word-item">ES QUE TU TAMBIEN</span>
-      <span class="word-item initial">🚨</span>
-      <span class="word-item">URGENCIAS</span>
-      <span class="word-item initial">🚨</span>
-      <span class="word-item">UBI DEL SUB</span>
-      <span class="word-item initial">H</span>
-      <span class="word-item">PURAS FALLAS</span>
-      <span class="word-item initial">P</span>
-      <span class="word-item">LECHUGA</span>
-      <span class="word-item initial">E</span>
-      <span class="word-item">VALEN MADRE</span>
-      <span class="word-item initial">🐶</span>
-      <span class="word-item">UMF</span>
-      <span class="word-item initial">🐶</span>
-      <span class="word-item">AY PADRE</span>
-      <span class="word-item initial">J</span>
-      <span class="word-item">DEJA RESUELVO</span>
-      <span class="word-item initial">A</span>
-      <span class="word-item">YA ME ESTRESE</span>
-      <span class="word-item initial">V</span>
-      <span class="word-item">QUE FEO ERES</span>
-      <span class="word-item initial">🩺</span>
-      <span class="word-item">MEDICINA INTERNA</span>
-      <span class="word-item initial">🩺</span>
-      <span class="word-item">DISTOCIASTE</span>
-      <span class="word-item initial">I</span>
-      <span class="word-item">ME TRABO</span>
-      <span class="word-item initial">P</span>
-      <span class="word-item">CHEEMS</span>
-      <span class="word-item initial">K</span>
-      <span class="word-item">QUE FEO ERES</span>
-      <span class="word-item initial">🔪</span>
-      <span class="word-item">CIRUGIA</span>
-      <span class="word-item initial">🔪</span>
-      <span class="word-item">PUES EN SI</span>
-      <span class="word-item initial">Z</span>
-      <span class="word-item">ADIOS</span>
-      <span class="word-item initial">A</span>
-      <span class="word-item">POR SIEMPRE</span>
-      <span class="word-item initial">M</span>
-      <span class="word-item">PARA EL CEMI</span>
-      <span class="word-item initial">🧸</span>
-      <span class="word-item">PEDIATRIA</span>
-      <span class="word-item initial">🧸</span>
+<span class="word-item initial">🤰</span>
+<span class="word-item">GYO</span>
+<span class="word-item initial">🤰</span>
+<span class="word-item">PERRITO</span>
+<span class="word-item initial">E</span>
+<span class="word-item">VAA EHH</span>
+<span class="word-item initial">C</span>
+<span class="word-item">ESOOOO</span>
+<span class="word-item initial">Z</span>
+<span class="word-item">ES QUE TU TAMBIEN</span>
+<span class="word-item initial">🚨</span>
+<span class="word-item">URGENCIAS</span>
+<span class="word-item initial">🚨</span>
+<span class="word-item">UBI DEL SUB</span>
+<span class="word-item initial">H</span>
+<span class="word-item">PURAS FALLAS</span>
+<span class="word-item initial">P</span>
+<span class="word-item">LECHUGA</span>
+<span class="word-item initial">E</span>
+<span class="word-item">VALEN MADRE</span>
+<span class="word-item initial">🐶</span>
+<span class="word-item">UMF</span>
+<span class="word-item initial">🐶</span>
+<span class="word-item">AY PADRE</span>
+<span class="word-item initial">J</span>
+<span class="word-item">DEJA RESUELVO</span>
+<span class="word-item initial">A</span>
+<span class="word-item">YA ME ESTRESE</span>
+<span class="word-item initial">V</span>
+<span class="word-item">QUE FEO ERES</span>
+<span class="word-item initial">🩺</span>
+<span class="word-item">MEDICINA INTERNA</span>
+<span class="word-item initial">🩺</span>
+<span class="word-item">DISTOCIASTE</span>
+<span class="word-item initial">I</span>
+<span class="word-item">ME TRABO</span>
+<span class="word-item initial">P</span>
+<span class="word-item">CHEEMS</span>
+<span class="word-item initial">K</span>
+<span class="word-item">QUE FEO ERES</span>
+<span class="word-item initial">🔪</span>
+<span class="word-item">CIRUGIA</span>
+<span class="word-item initial">🔪</span>
+<span class="word-item">PUES EN SI</span>
+<span class="word-item initial">Z</span>
+<span class="word-item">ADIOS</span>
+<span class="word-item initial">A</span>
+<span class="word-item">POR SIEMPRE</span>
+<span class="word-item initial">M</span>
+<span class="word-item">PARA EL CEMI</span>
+<span class="word-item initial">🧸</span>
+<span class="word-item">PEDIATRIA</span>
+<span class="word-item initial">🧸</span>
 
       <!-- Duplicado continuo -->
       <span class="word-item initial">🤰</span>
-      <span class="word-item">GYO</span>
-      <span class="word-item initial">🤰</span>
-      <span class="word-item">PERRITO</span>
-      <span class="word-item initial">E</span>
-      <span class="word-item">VAA EHH</span>
-      <span class="word-item initial">C</span>
-      <span class="word-item">ESOOOO</span>
-      <span class="word-item initial">Z</span>
-      <span class="word-item">ES QUE TU TAMBIEN</span>
-      <span class="word-item initial">🚨</span>
-      <span class="word-item">URGENCIAS</span>
-      <span class="word-item initial">🚨</span>
-      <span class="word-item">UBI DEL SUB</span>
-      <span class="word-item initial">H</span>
-      <span class="word-item">PURAS FALLAS</span>
-      <span class="word-item initial">P</span>
-      <span class="word-item">LECHUGA</span>
-      <span class="word-item initial">E</span>
-      <span class="word-item">VALEN MADRE</span>
-      <span class="word-item initial">🐶</span>
-      <span class="word-item">UMF</span>
-      <span class="word-item initial">🐶</span>
-      <span class="word-item">AY PADRE</span>
-      <span class="word-item initial">J</span>
-      <span class="word-item">DEJA RESUELVO</span>
-      <span class="word-item initial">A</span>
-      <span class="word-item">YA ME ESTRESE</span>
-      <span class="word-item initial">V</span>
-      <span class="word-item">QUE FEO ERES</span>
-      <span class="word-item initial">🩺</span>
-      <span class="word-item">MEDICINA INTERNA</span>
-      <span class="word-item initial">🩺</span>
-      <span class="word-item">DISTOCIASTE</span>
-      <span class="word-item initial">I</span>
-      <span class="word-item">ME TRABO</span>
-      <span class="word-item initial">P</span>
-      <span class="word-item">CHEEMS</span>
-      <span class="word-item initial">K</span>
-      <span class="word-item">QUE FEO ERES</span>
-      <span class="word-item initial">🔪</span>
-      <span class="word-item">CIRUGIA</span>
-      <span class="word-item initial">🔪</span>
-      <span class="word-item">PUES EN SI</span>
-      <span class="word-item initial">Z</span>
-      <span class="word-item">ADIOS</span>
-      <span class="word-item initial">A</span>
-      <span class="word-item">POR SIEMPRE</span>
-      <span class="word-item initial">M</span>
-      <span class="word-item">PARA EL CEMI</span>
-      <span class="word-item initial">🧸</span>
-      <span class="word-item">PEDIATRIA</span>
-      <span class="word-item initial">🧸</span>
+<span class="word-item">GYO</span>
+<span class="word-item initial">🤰</span>
+<span class="word-item">PERRITO</span>
+<span class="word-item initial">E</span>
+<span class="word-item">VAA EHH</span>
+<span class="word-item initial">C</span>
+<span class="word-item">ESOOOO</span>
+<span class="word-item initial">Z</span>
+<span class="word-item">ES QUE TU TAMBIEN</span>
+<span class="word-item initial">🚨</span>
+<span class="word-item">URGENCIAS</span>
+<span class="word-item initial">🚨</span>
+<span class="word-item">UBI DEL SUB</span>
+<span class="word-item initial">H</span>
+<span class="word-item">PURAS FALLAS</span>
+<span class="word-item initial">P</span>
+<span class="word-item">LECHUGA</span>
+<span class="word-item initial">E</span>
+<span class="word-item">VALEN MADRE</span>
+<span class="word-item initial">🐶</span>
+<span class="word-item">UMF</span>
+<span class="word-item initial">🐶</span>
+<span class="word-item">AY PADRE</span>
+<span class="word-item initial">J</span>
+<span class="word-item">DEJA RESUELVO</span>
+<span class="word-item initial">A</span>
+<span class="word-item">YA ME ESTRESE</span>
+<span class="word-item initial">V</span>
+<span class="word-item">QUE FEO ERES</span>
+<span class="word-item initial">🩺</span>
+<span class="word-item">MEDICINA INTERNA</span>
+<span class="word-item initial">🩺</span>
+<span class="word-item">DISTOCIASTE</span>
+<span class="word-item initial">I</span>
+<span class="word-item">ME TRABO</span>
+<span class="word-item initial">P</span>
+<span class="word-item">CHEEMS</span>
+<span class="word-item initial">K</span>
+<span class="word-item">QUE FEO ERES</span>
+<span class="word-item initial">🔪</span>
+<span class="word-item">CIRUGIA</span>
+<span class="word-item initial">🔪</span>
+<span class="word-item">PUES EN SI</span>
+<span class="word-item initial">Z</span>
+<span class="word-item">ADIOS</span>
+<span class="word-item initial">A</span>
+<span class="word-item">POR SIEMPRE</span>
+<span class="word-item initial">M</span>
+<span class="word-item">PARA EL CEMI</span>
+<span class="word-item initial">🧸</span>
+<span class="word-item">PEDIATRIA</span>
+<span class="word-item initial">🧸</span>
     </div>
   </div>
 </header>
