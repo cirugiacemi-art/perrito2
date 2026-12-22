@@ -9407,24 +9407,11 @@ function pulsarLucesNavidad(el) {
 })(); 
 
 (function parcheSyncCuentasRegresivas() {
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxXTBgJJLBtRgfdsRoks9lPAsIJWPcIxWkEumNvIpTyqbjYe4s489Mh0fdq1HJezEpgFw/exec";
   const CACHE_KEY = "perrito2_countdowns_cache_v1";
   const POLL_MS = 45000;
 
-  // Si ya tienes la URL de tu Web App en una variable global, la toma; si no, pega la tuya aquí
-  function obtenerScriptUrl() {
-    if (window.PERRITO_SCRIPT_URL) return String(window.PERRITO_SCRIPT_URL).trim();
-    if (window.API_URL) return String(window.API_URL).trim();
-    if (window.SCRIPT_URL) return String(window.SCRIPT_URL).trim();
-    const scripts = Array.from(document.scripts || []);
-    for (const s of scripts) {
-      const txt = s.textContent || "";
-      const match = txt.match(/https:\/\/script\.google\.com\/macros\/s\/[a-zA-Z0-9_-]+\/exec/);
-      if (match) return match[0];
-    }
-    return "TU_URL_DE_WEB_APP_AQUI";
-  }
-
-  const SCRIPT_URL = obtenerScriptUrl();
+  window.PERRITO_SCRIPT_URL = SCRIPT_URL;
 
   function leerCache() {
     try { return JSON.parse(localStorage.getItem(CACHE_KEY) || "[]"); } catch (_) { return []; }
@@ -9487,7 +9474,6 @@ function pulsarLucesNavidad(el) {
       window.renderizarCuentasRegresivas(items);
     }
 
-    // Si existe una lista/contenedor de pestañas conocido, sincroniza atributos sin romper onclicks
     const cont = encontrarContenedorCuentas();
     if (cont) {
       cont.dataset.countdownsCount = String(items.length);
@@ -9500,7 +9486,6 @@ function pulsarLucesNavidad(el) {
     const normalizadas = normalizarLista(items);
     if (!normalizadas.length) return;
     guardarCache(normalizadas);
-    if (!SCRIPT_URL || SCRIPT_URL.startsWith("TU_URL")) return;
 
     await fetch(SCRIPT_URL, {
       method: "POST",
@@ -9513,10 +9498,6 @@ function pulsarLucesNavidad(el) {
   }
 
   async function sincronizarDesdeSheets() {
-    if (!SCRIPT_URL || SCRIPT_URL.startsWith("TU_URL")) {
-      pintarEnUI(leerCache());
-      return;
-    }
     try {
       const res = await fetch(`${SCRIPT_URL}?action=get_countdowns&_=${Date.now()}`, { cache: "no-store" });
       if (!res.ok) throw new Error("HTTP " + res.status);
@@ -9536,7 +9517,6 @@ function pulsarLucesNavidad(el) {
     }
   }
 
-  // Escucha clics en "+ Fecha" o "×" para empujar cambios recientes tras un breve margen
   let timerSyncPost = null;
   document.addEventListener("click", (e) => {
     const target = e.target && e.target.closest ? e.target.closest("button, a") : null;
