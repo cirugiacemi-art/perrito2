@@ -9,7 +9,7 @@
  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   
   <style>
-    :root {
+:root {
       --primary: #4169E1; /* Azul Rey */
       --primary-dark: #1D4ED8;
       --card-bg: #FFFFFF;
@@ -18,12 +18,9 @@
       --bg-gradient: linear-gradient(-45deg, #a8c0ff, #3f2b96, #89f7fe, #66a6ff, #f77062, #fe5196);
     }
 
-* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
-    
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+
     body {
-      <div style="background: transparent !important; width: 100%; display: flex; justify-content: center; align-items: center; margin-bottom: 12px; padding: 10px;">
-    <img src="PERRITO2.png" alt="PERRITO 2" style="max-height: 90px; width: auto; object-fit: contain; filter: drop-shadow(0 3px 8px rgba(0,0,0,0.25));">
-</div>
       background: var(--bg-gradient);
       background-size: 400% 400%;
       animation: gradientBG 12s ease infinite;
@@ -39,19 +36,31 @@
     }
 
     header {
-      text-align: center;
       margin-bottom: 25px;
       background-color: var(--primary) !important;
       color: white;
-      padding: 20px;
+      padding: 16px 20px;
       border-radius: 16px;
       box-shadow: 0 8px 20px rgba(65, 105, 225, 0.3);
+      display: grid;
+      grid-template-columns: minmax(140px, 1fr) auto minmax(140px, 1fr);
+      align-items: center;
+      gap: 16px;
+    }
+
+    header .header-logo {
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
     }
-    
+
+    header .header-logo img {
+      max-height: 126px; /* Logo central más grande */
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 10px rgba(0,0,0,0.28));
+    }
+
     header h1 {
       color: #FFFFFF;
       font-size: 2.2rem;
@@ -69,9 +78,10 @@
       font-weight: 600;
     }
 
-    /* Cinta Horizontal Dinámica */
+    /* Cinta Horizontal Dinámica (en laterales del logo) */
     .word-rain-wrapper {
       width: 100%;
+      min-width: 0;
       overflow: hidden;
       background: rgba(255, 255, 255, 0.2);
       border-radius: 20px;
@@ -83,7 +93,12 @@
       display: flex;
       gap: 12px;
       white-space: nowrap;
+      width: max-content;
       animation: rainScroll 22s linear infinite;
+    }
+
+    .word-rain-wrapper--der .word-rain-track {
+      animation-direction: reverse;
     }
 
     .word-item {
@@ -106,6 +121,21 @@
     @keyframes rainScroll {
       0% { transform: translateX(0); }
       100% { transform: translateX(-50%); }
+    }
+
+    @media (max-width: 900px) {
+      header {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      header .header-logo {
+        order: -1;
+      }
+
+      header .header-logo img {
+        max-height: 92px;
+      }
     }
 
     /* Layout Estricto de 3 Columnas */
