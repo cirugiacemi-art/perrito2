@@ -9409,54 +9409,54 @@ function pulsarLucesNavidad(el) {
 /////////////////////////////////////
 //CUENTA REGRESIVA PARCHE//////////
   //////////////////////////////////
-  (function parcheCuentasRegresivasFix() {
+(function perrito2CountdownDefinitivo() {
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxXTBgJJLBtRgfdsRoks9lPAsIJWPcIxWkEumNvIpTyqbjYe4s489Mh0fdq1HJezEpgFw/exec";
-  const CACHE_KEY = "perrito2_countdowns_cache_v4";
-  const TOMBSTONE_KEY = "perrito2_countdowns_deleted_v4";
-  const POLL_MS = 35000;
+  const CACHE_KEY = "perrito2_cd_def_v1";
+  const SYNC_COOLDOWN_MS = 12000;
+  const POLL_MS = 45000;
 
+  if (window.__PERRITO2_CD_DEF_INSTALLED__) return;
+  window.__PERRITO2_CD_DEF_INSTALLED__ = true;
   window.PERRITO_SCRIPT_URL = SCRIPT_URL;
 
-  let estadoCuentas = [];
-  let indiceActiva = 0;
-  let guardandoRemoto = false;
-  let ultimoGuardadoMs = 0;
+  let items = [];
+  let activeIdx = 0;
+  let lastMutationAt = 0;
+  let isSaving = false;
+  let lastSignature = "";
 
-  function leerJson(key, fallback) {
-    try {
-      const v = JSON.parse(localStorage.getItem(key) || "null");
-      return v ?? fallback;
-    } catch (_) {
-      return fallback;
-    }
-  }
-
-  function guardarJson(key, val) {
-    try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
-  }
-
-  function slugId(texto, idx = 0) {
-    const limpio = String(texto || "")
+  function slug(text, idx = 0) {
+    const s = String(text || "")
       .toLowerCase()
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "")
       .replace(/[^a-z0-9]+/g, "_")
       .replace(/^_|_$/g, "");
-    return limpio || `cuenta_${idx + 1}`;
+    return s || `cuenta_${idx + 1}`;
   }
 
-  function normalizarFechaIso(val) {
+  function parseIso(val) {
     if (!val) return "";
     const d = new Date(String(val).trim());
     return Number.isNaN(d.getTime()) ? "" : d.toISOString();
   }
 
-  function normalizarItem(raw, idx = 0) {
+  function formatDateEs(iso) {
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return "";
+    return d.toLocaleDateString("es-MX", {
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    });
+  }
+
+  function normalizeItem(raw, idx = 0) {
     if (!raw || typeof raw !== "object") return null;
-    const titulo = String(raw.titulo || raw.title || raw.nombre || raw.label || `Cuenta ${idx + 1}`).trim();
-    const fechaIso = normalizarFechaIso(raw.fecha_iso || raw.fechaIso || raw.fecha || raw.targetDate || raw.date);
-    if (!fechaIso) return null;
-    const id = String(raw.id || raw.key || slugId(titulo, idx)).trim();
+    const titulo = String(raw.titulo || raw.title || raw.nombre || raw.label || "").trim();
+    const fechaIso = parseIso(raw.fecha_iso || raw.fechaIso || raw.fecha || raw.targetDate || raw.date);
+    if (!titulo || !fechaIso) return null;
+    const id = String(raw.id || raw.key || slug(titulo, idx)).trim();
     return {
       id,
       titulo,
@@ -9466,163 +9466,146 @@ function pulsarLucesNavidad(el) {
     };
   }
 
-  function normalizarLista(data) {
+  function normalizeList(data) {
     const arr = Array.isArray(data)
       ? data
-      : (data && Array.isArray(data.items) ? data.items : (data && Array.isArray(data.countdowns) ? data.countdowns : []));
-    const tombstones = leerJson(TOMBSTONE_KEY, {});
-    const mapa = new Map();
-
+      : (data && Array.isArray(data.items) ? data.items
+        : (data && Array.isArray(data.countdowns) ? data.countdowns : []));
+    const map = new Map();
     arr.forEach((raw, idx) => {
-      const item = normalizarItem(raw, idx);
-      if (!item) return;
-      const borradaTs = tombstones[item.id] || 0;
-      const itemTs = Date.parse(item.actualizado_en || 0) || 0;
-      // Evita que un GET atrasado resucite una fecha recién borrada
-      if (borradaTs && itemTs <= borradaTs) return;
-      mapa.set(item.id, item);
+      const item = normalizeItem(raw, idx);
+      if (item) map.set(item.id, item);
     });
-
-    return Array.from(mapa.values());
+    return Array.from(map.values());
   }
 
-  function encontrarTarjetaRegresiva() {
-    return document.querySelector(".regresiva-dorada-card")
-      || Array.from(document.querySelectorAll(".card, section, div")).find((el) => (el.textContent || "").includes("Cuenta Regresiva"))
-      || null;
+  function signatureOf(list) {
+    return JSON.stringify(list.map(x => [x.id, x.titulo, x.fecha_iso]));
   }
 
-  function formatearFechaLegible(iso) {
-    const d = new Date(iso);
-    if (Number.isNaN(d.getTime())) return "";
-    return d.toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric" });
-  }
-
-  function actualizarRelojActivo() {
-    const card = encontrarTarjetaRegresiva();
-    if (!card || !estadoCuentas.length) return;
-    const actual = estadoCuentas[indiceActiva] || estadoCuentas[0];
-    const objetivo = new Date(actual.fecha_iso).getTime();
-    if (Number.isNaN(objetivo)) return;
-
-    const diff = Math.max(0, objetivo - Date.now());
-    const dias = Math.floor(diff / 86400000);
-    const hrs = Math.floor((diff % 86400000) / 3600000);
-    const mins = Math.floor((diff % 3600000) / 60000);
-    const segs = Math.floor((diff % 60000) / 1000);
-
-    const nums = card.querySelectorAll(".regresiva-num-valor");
-    if (nums.length >= 4) {
-      nums[0].textContent = String(dias).padStart(2, "0");
-      nums[1].textContent = String(hrs).padStart(2, "0");
-      nums[2].textContent = String(mins).padStart(2, "0");
-      nums[3].textContent = String(segs).padStart(2, "0");
-    }
-
-    const sub = card.querySelector(".regresiva-dorada-sub");
-    if (sub) sub.textContent = `Tiempo restante para el ${formatearFechaLegible(actual.fecha_iso)}:`;
-  }
-
-  function renderizarChips(items) {
-    estadoCuentas = items.slice();
-    if (indiceActiva >= estadoCuentas.length) indiceActiva = 0;
-
-    guardarJson(CACHE_KEY, estadoCuentas);
-    window.cuentasRegresivasGlobal = estadoCuentas;
-
-    const card = encontrarTarjetaRegresiva();
-    if (card) {
-      const primerChip = card.querySelector(".cd-chip-btn");
-      const wrapChips = primerChip ? primerChip.parentElement : null;
-
-      if (wrapChips && estadoCuentas.length) {
-        const frag = document.createDocumentFragment();
-        estadoCuentas.forEach((item, idx) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "cd-chip-btn" + (idx === indiceActiva ? " activa" : "");
-          btn.dataset.id = item.id;
-
-          const txt = document.createElement("span");
-          txt.textContent = `⏳ ${item.titulo}`;
-          btn.appendChild(txt);
-
-          // Siempre muestra la tachita para poder eliminar cualquier fecha
-          const del = document.createElement("span");
-          del.className = "cd-chip-del";
-          del.setAttribute("role", "button");
-          del.setAttribute("tabindex", "0");
-          del.title = "Eliminar fecha";
-          del.textContent = "×";
-          del.addEventListener("click", (ev) => {
-            ev.preventDefault();
-            ev.stopPropagation();
-            eliminarCuenta(item.id);
-          });
-          btn.appendChild(del);
-
-          btn.addEventListener("click", () => {
-            indiceActiva = idx;
-            renderizarChips(estadoCuentas);
-          });
-
-          frag.appendChild(btn);
-        });
-        wrapChips.replaceChildren(frag);
-      }
-    }
-
-    actualizarRelojActivo();
-    document.dispatchEvent(new CustomEvent("perrito2:countdowns-updated", { detail: estadoCuentas }));
-  }
-
-  async function enviarPost(payload) {
-    guardandoRemoto = true;
-    ultimoGuardadoMs = Date.now();
+  function readCache() {
     try {
-      const res = await fetch(SCRIPT_URL, {
-        method: "POST",
-        redirect: "follow",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
-      });
-      return res.ok;
-    } catch (err) {
-      console.warn("[Countdowns] POST error:", err);
-      return false;
-    } finally {
-      setTimeout(() => { guardandoRemoto = false; }, 1200);
+      const parsed = JSON.parse(localStorage.getItem(CACHE_KEY) || "[]");
+      return normalizeList(parsed);
+    } catch (_) {
+      return [];
     }
   }
 
-  async function eliminarCuenta(id) {
-    if (!id) return;
-    const tombstones = leerJson(TOMBSTONE_KEY, {});
-    tombstones[id] = Date.now();
-    guardarJson(TOMBSTONE_KEY, tombstones);
+  function writeCache(list) {
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(list)); } catch (_) {}
+  }
 
-    const restantes = estadoCuentas.filter((x) => x.id !== id);
-    if (!restantes.length) {
-      restantes.push({
+  function getCard() {
+    return document.querySelector(".regresiva-dorada-card");
+  }
+
+  function ensureFallback() {
+    if (!items.length) {
+      items = [{
         id: "2027",
         titulo: "Cuenta Regresiva 2027",
         fecha_iso: "2027-01-01T00:00:00-06:00",
         activa: true,
         actualizado_en: new Date().toISOString()
-      });
+      }];
     }
-
-    indiceActiva = 0;
-    renderizarChips(restantes);
-
-    // Intenta borrado directo en Apps Script y respalda con la lista completa
-    await enviarPost({ action: "delete_countdown", id });
-    await enviarPost({ action: "save_countdowns", countdowns: restantes });
+    if (activeIdx < 0 || activeIdx >= items.length) activeIdx = 0;
   }
 
-  async function cargarDesdeSheets(forzar = false) {
-    if (guardandoRemoto) return;
-    if (!forzar && Date.now() - ultimoGuardadoMs < 5000) return;
+  function updateClockOnly() {
+    const card = getCard();
+    if (!card) return;
+    ensureFallback();
+
+    const current = items[activeIdx];
+    const targetMs = new Date(current.fecha_iso).getTime();
+    if (Number.isNaN(targetMs)) return;
+
+    const diff = Math.max(0, targetMs - Date.now());
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor((diff % 86400000) / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+
+    const nums = card.querySelectorAll(".regresiva-num-valor");
+    if (nums.length >= 4) {
+      nums[0].textContent = String(d).padStart(2, "0");
+      nums[1].textContent = String(h).padStart(2, "0");
+      nums[2].textContent = String(m).padStart(2, "0");
+      nums[3].textContent = String(s).padStart(2, "0");
+    }
+
+    const sub = card.querySelector(".regresiva-dorada-sub");
+    if (sub) {
+      sub.textContent = `Tiempo restante para el ${formatDateEs(current.fecha_iso)}:`;
+    }
+  }
+
+  function renderChips() {
+    const card = getCard();
+    if (!card) return;
+    ensureFallback();
+
+    const chip0 = card.querySelector(".cd-chip-btn");
+    const wrap = chip0 ? chip0.parentElement : null;
+    if (!wrap) return;
+
+    // Reconstruye chips de forma limpia y con delegación estable
+    const frag = document.createDocumentFragment();
+    items.forEach((item, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "cd-chip-btn" + (idx === activeIdx ? " activa" : "");
+      btn.dataset.cdIndex = String(idx);
+      btn.dataset.cdId = item.id;
+
+      const label = document.createElement("span");
+      label.textContent = `⏳ ${item.titulo}`;
+      btn.appendChild(label);
+
+      const del = document.createElement("span");
+      del.className = "cd-chip-del";
+      del.title = "Eliminar cuenta";
+      del.textContent = "×";
+      del.dataset.cdDelId = item.id;
+      btn.appendChild(del);
+
+      frag.appendChild(btn);
+    });
+
+    wrap.replaceChildren(frag);
+    updateClockOnly();
+  }
+
+  async function pushToSheets(listToSave) {
+    const clean = normalizeList(listToSave);
+    if (!clean.length) return;
+    isSaving = true;
+    lastMutationAt = Date.now();
+    writeCache(clean);
+    lastSignature = signatureOf(clean);
+
+    try {
+      await fetch(SCRIPT_URL, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "save_countdowns",
+          countdowns: clean
+        })
+      });
+    } catch (err) {
+      console.warn("[PerritoCD] Error al guardar en Sheets:", err);
+    } finally {
+      setTimeout(() => { isSaving = false; }, 1200);
+    }
+  }
+
+  async function pullFromSheets(force = false) {
+    if (isSaving) return;
+    if (!force && Date.now() - lastMutationAt < SYNC_COOLDOWN_MS) return;
 
     try {
       const res = await fetch(`${SCRIPT_URL}?action=get_countdowns&_=${Date.now()}`, {
@@ -9631,54 +9614,123 @@ function pulsarLucesNavidad(el) {
       });
       if (!res.ok) return;
       const data = await res.json();
-      const remotas = normalizarLista(data);
-      if (!remotas.length) return;
+      const remote = normalizeList(data);
+      if (!remote.length) return;
 
-      const firmaNueva = JSON.stringify(remotas.map((x) => [x.id, x.titulo, x.fecha_iso]));
-      const firmaActual = JSON.stringify(estadoCuentas.map((x) => [x.id, x.titulo, x.fecha_iso]));
-      if (forzar || firmaNueva !== firmaActual) {
-        renderizarChips(remotas);
+      const remoteSig = signatureOf(remote);
+      if (force || remoteSig !== lastSignature) {
+        items = remote;
+        if (activeIdx >= items.length) activeIdx = 0;
+        lastSignature = remoteSig;
+        writeCache(items);
+        renderChips();
       }
     } catch (_) {}
   }
 
-  // Delegación de respaldo por si algún clic cae directo en .cd-chip-del
+  function addOrUpdateCountdown(titulo, fechaInput) {
+    const iso = parseIso(fechaInput);
+    const cleanTitle = String(titulo || "").trim();
+    if (!cleanTitle || !iso) return;
+
+    const id = slug(cleanTitle, items.length);
+    const nextItem = {
+      id,
+      titulo: cleanTitle,
+      fecha_iso: iso,
+      activa: true,
+      actualizado_en: new Date().toISOString()
+    };
+
+    const existingIdx = items.findIndex(x => x.id === id);
+    if (existingIdx >= 0) {
+      items[existingIdx] = nextItem;
+      activeIdx = existingIdx;
+    } else {
+      items.push(nextItem);
+      activeIdx = items.length - 1;
+    }
+
+    renderChips();
+    pushToSheets(items);
+  }
+
+  function deleteCountdown(id) {
+    if (!id || items.length <= 1) return;
+    const filtered = items.filter(x => x.id !== id);
+    if (filtered.length === items.length) return;
+
+    items = filtered;
+    activeIdx = 0;
+    renderChips();
+    pushToSheets(items);
+  }
+
+  // Delegación única para cambiar pestaña, borrar (×) y abrir flujo de + Fecha
   document.addEventListener("click", (e) => {
-    const del = e.target && e.target.closest ? e.target.closest(".cd-chip-del") : null;
-    if (!del) return;
-    const chip = del.closest(".cd-chip-btn");
-    const id = chip && chip.dataset ? chip.dataset.id : "";
-    if (id) {
+    const card = getCard();
+    if (!card || !card.contains(e.target)) return;
+
+    const del = e.target.closest(".cd-chip-del");
+    if (del) {
       e.preventDefault();
       e.stopPropagation();
-      eliminarCuenta(id);
+      deleteCountdown(del.dataset.cdDelId);
+      return;
+    }
+
+    const chip = e.target.closest(".cd-chip-btn");
+    if (chip) {
+      e.preventDefault();
+      const idx = Number(chip.dataset.cdIndex);
+      if (!Number.isNaN(idx) && items[idx]) {
+        activeIdx = idx;
+        // Solo actualiza clase activa y reloj: NO resetea ni toca el Sheet
+        card.querySelectorAll(".cd-chip-btn").forEach((el, i) => {
+          el.classList.toggle("activa", i === activeIdx);
+        });
+        updateClockOnly();
+      }
+      return;
+    }
+
+    const btn = e.target.closest("button");
+    if (btn && (btn.textContent || "").includes("+ Fecha")) {
+      // Si tu código ya abre un modal propio, no lo bloqueamos; si no, damos respaldo limpio
+      const title = prompt("Nombre de la cuenta regresiva (ej. ENARM, Fin de Rotación):");
+      if (!title) return;
+      const dateStr = prompt("Fecha objetivo (YYYY-MM-DD o YYYY-MM-DDTHH:mm):", "2027-06-01");
+      if (!dateStr) return;
+      e.preventDefault();
+      e.stopPropagation();
+      addOrUpdateCountdown(title, dateStr);
     }
   }, true);
 
   window.PerritoCountdowns = {
-    refresh: () => cargarDesdeSheets(true),
-    deleteId: eliminarCuenta,
-    saveAll: async (items) => {
-      const limpia = normalizarLista(items);
-      if (!limpia.length) return false;
-      renderizarChips(limpia);
-      return enviarPost({ action: "save_countdowns", countdowns: limpia });
-    },
-    getAll: () => estadoCuentas.slice()
+    add: addOrUpdateCountdown,
+    remove: deleteCountdown,
+    refresh: () => pullFromSheets(true),
+    getAll: () => items.slice()
   };
 
-  const inicial = normalizarLista(leerJson(CACHE_KEY, []));
-  if (inicial.length) renderizarChips(inicial);
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => cargarDesdeSheets(true), { once: true });
-  } else {
-    cargarDesdeSheets(true);
+  // Arranque inmediato con caché local + sincronización remota
+  const cached = readCache();
+  if (cached.length) {
+    items = cached;
+    lastSignature = signatureOf(items);
   }
+  ensureFallback();
+  renderChips();
+  pullFromSheets(true);
 
-  setInterval(actualizarRelojActivo, 1000);
-  setInterval(() => { if (document.visibilityState === "visible") cargarDesdeSheets(false); }, POLL_MS);
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") cargarDesdeSheets(false); });
+  setInterval(updateClockOnly, 1000);
+  setInterval(() => {
+    if (document.visibilityState === "visible") pullFromSheets(false);
+  }, POLL_MS);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") pullFromSheets(false);
+  });
 })();
   
 </script>
