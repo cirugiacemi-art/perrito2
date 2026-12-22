@@ -9406,27 +9406,56 @@ function pulsarLucesNavidad(el) {
   }
 })(); 
 
-(function parcheSyncCuentasRegresivas() {
+(function parcheCuentasRegresivasCompleto() {
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxXTBgJJLBtRgfdsRoks9lPAsIJWPcIxWkEumNvIpTyqbjYe4s489Mh0fdq1HJezEpgFw/exec";
-  const CACHE_KEY = "perrito2_countdowns_cache_v1";
-  const POLL_MS = 45000;
+  const CACHE_KEY = "perrito2_countdowns_cache_v3";
+  const POLL_MS = 30000;
 
   window.PERRITO_SCRIPT_URL = SCRIPT_URL;
 
+  let estadoCuentas = [];
+  let indiceActiva = 0;
+  let aplicandoRemoto = false;
+  let timerInterval = null;
+
   function leerCache() {
-    try { return JSON.parse(localStorage.getItem(CACHE_KEY) || "[]"); } catch (_) { return []; }
+    try {
+      const raw = JSON.parse(localStorage.getItem(CACHE_KEY) || "[]");
+      return Array.isArray(raw) ? raw : [];
+    } catch (_) {
+      return [];
+    }
   }
 
   function guardarCache(items) {
     try { localStorage.setItem(CACHE_KEY, JSON.stringify(items)); } catch (_) {}
   }
 
+  function slugId(texto, idx = 0) {
+    const limpio = String(texto || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "_")
+      .replace(/^_|_$/g, "");
+    return limpio || `cuenta_${idx + 1}`;
+  }
+
+  function normalizarFechaIso(val) {
+    if (!val) return "";
+    const str = String(val).trim();
+    const d = new Date(str);
+    return Number.isNaN(d.getTime()) ? "" : d.toISOString();
+  }
+
   function normalizarItem(raw, idx = 0) {
     if (!raw || typeof raw !== "object") return null;
     const titulo = String(raw.titulo || raw.title || raw.nombre || raw.label || `Cuenta ${idx + 1}`).trim();
-    const fechaIso = String(raw.fecha_iso || raw.fechaIso || raw.fecha || raw.targetDate || raw.date || "").trim();
+    const fechaIso = normalizarFechaIso(
+      raw.fecha_iso || raw.fechaIso || raw.fecha || raw.targetDate || raw.date
+    );
     if (!fechaIso) return null;
-    const id = String(raw.id || raw.key || titulo.toLowerCase().replace(/[^a-z0-9]+/g, "_")).trim();
+    const id = String(raw.id || raw.key || slugId(titulo, idx)).trim();
     return {
       id,
       titulo,
@@ -9439,121 +9468,252 @@ function pulsarLucesNavidad(el) {
   function normalizarLista(data) {
     const arr = Array.isArray(data)
       ? data
-      : (data && Array.isArray(data.items) ? data.items : (data && Array.isArray(data.countdowns) ? data.countdowns : []));
-    return arr.map(normalizarItem).filter(Boolean);
-  }
-
-  function encontrarContenedorCuentas() {
-    const candidatos = Array.from(document.querySelectorAll("div, section"));
-    return candidatos.find((el) => {
-      const txt = el.textContent || "";
-      return txt.includes("Cuenta Regresiva") && (txt.includes("+ Fecha") || txt.includes("Días"));
-    }) || null;
-  }
-
-  function extraerCuentasDesdeDOM() {
-    const cont = encontrarContenedorCuentas();
-    if (!cont) return [];
-    const tabs = Array.from(cont.querySelectorAll("button, [role='tab'], .tab, .countdown-tab"));
-    const items = [];
-    tabs.forEach((btn, i) => {
-      const label = (btn.textContent || "").replace(/×/g, "").replace(/⏳/g, "").trim();
-      const fechaAttr = btn.dataset.fecha || btn.dataset.fechaIso || btn.dataset.target || "";
-      if (label && fechaAttr) {
-        items.push(normalizarItem({ id: btn.dataset.id || label, titulo: label, fecha_iso: fechaAttr }, i));
-      }
+      : (data && Array.isArray(data.items)
+          ? data.items
+          : (data && Array.isArray(data.countdowns) ? data.countdowns : []));
+    const mapa = new Map();
+    arr.forEach((raw, idx) => {
+      const item = normalizarItem(raw, idx);
+      if (item) mapa.set(item.id, item);
     });
-    return items.filter(Boolean);
+    return Array.from(mapa.values());
   }
 
-  function pintarEnUI(items) {
+  function encontrarTarjetaRegresiva() {
+    const card = document.querySelector(".regresiva-dorada-card");
+    if (card) return card;
+    const divs = Array.from(document.querySelectorAll(".card, section, div"));
+    return divs.find((el) => (el.textContent || "").includes("Cuenta Regresiva")) || null;
+  }
+
+  function formatearFechaLegible(iso) {
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return "";
+    return d.toLocaleDateString("es-MX", {
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    });
+  }
+
+  function actualizarRelojActivo() {
+    const card = encontrarTarjetaRegresiva();
+    if (!card || !estadoCuentas.length) return;
+
+    const actual = estadoCuentas[indiceActiva] || estadoCuentas[0];
+    const objetivo = new Date(actual.fecha_iso).getTime();
+    if (Number.isNaN(objetivo)) return;
+
+    const diff = Math.max(0, objetivo - Date.now());
+    const dias = Math.floor(diff / 86400000);
+    const hrs = Math.floor((diff % 86400000) / 3600000);
+    const mins = Math.floor((diff % 3600000) / 60000);
+    const segs = Math.floor((diff % 60000) / 1000);
+
+    const nums = Array.from(card.querySelectorAll(".regresiva-num-valor"));
+    if (nums.length >= 4) {
+      nums[0].textContent = String(dias).padStart(2, "0");
+      nums[1].textContent = String(hrs).padStart(2, "0");
+      nums[2].textContent = String(mins).padStart(2, "0");
+      nums[3].textContent = String(segs).padStart(2, "0");
+    }
+
+    const sub = card.querySelector(".regresiva-dorada-sub");
+    if (sub) {
+      sub.textContent = `Tiempo restante para el ${formatearFechaLegible(actual.fecha_iso)}:`;
+    }
+  }
+
+  function renderizarChipsYReloj(items) {
     if (!Array.isArray(items) || !items.length) return;
-    window.cuentasRegresivasGlobal = items;
+    estadoCuentas = items;
+    if (indiceActiva >= estadoCuentas.length) indiceActiva = 0;
+
+    guardarCache(estadoCuentas);
+    window.cuentasRegresivasGlobal = estadoCuentas;
+
+    const card = encontrarTarjetaRegresiva();
+    if (card) {
+      const primerChip = card.querySelector(".cd-chip-btn");
+      const wrapChips = primerChip ? primerChip.parentElement : null;
+
+      if (wrapChips) {
+        aplicandoRemoto = true;
+        wrapChips.innerHTML = "";
+        estadoCuentas.forEach((item, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "cd-chip-btn" + (idx === indiceActiva ? " activa" : "");
+          btn.dataset.id = item.id;
+          btn.dataset.fechaIso = item.fecha_iso;
+
+          const spanTxt = document.createElement("span");
+          spanTxt.textContent = `⏳ ${item.titulo}`;
+          btn.appendChild(spanTxt);
+
+          if (estadoCuentas.length > 1) {
+            const del = document.createElement("span");
+            del.className = "cd-chip-del";
+            del.title = "Eliminar cuenta";
+            del.textContent = "×";
+            del.addEventListener("click", (ev) => {
+              ev.stopPropagation();
+              eliminarCuenta(item.id);
+            });
+            btn.appendChild(del);
+          }
+
+          btn.addEventListener("click", () => {
+            indiceActiva = idx;
+            renderizarChipsYReloj(estadoCuentas);
+          });
+
+          wrapChips.appendChild(btn);
+        });
+        setTimeout(() => { aplicandoRemoto = false; }, 120);
+      }
+    }
 
     if (typeof window.renderizarCuentasRegresivas === "function") {
-      window.renderizarCuentasRegresivas(items);
+      try { window.renderizarCuentasRegresivas(estadoCuentas); } catch (_) {}
     }
 
-    const cont = encontrarContenedorCuentas();
-    if (cont) {
-      cont.dataset.countdownsCount = String(items.length);
-    }
-
-    document.dispatchEvent(new CustomEvent("perrito2:countdowns-updated", { detail: items }));
+    actualizarRelojActivo();
+    document.dispatchEvent(new CustomEvent("perrito2:countdowns-updated", { detail: estadoCuentas }));
   }
 
-  async function subirListaCompleta(items) {
-    const normalizadas = normalizarLista(items);
-    if (!normalizadas.length) return;
-    guardarCache(normalizadas);
+  async function guardarEnSheets(items) {
+    const lista = normalizarLista(items);
+    if (!lista.length) return false;
+    guardarCache(lista);
 
-    await fetch(SCRIPT_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({
-        action: "save_countdowns",
-        countdowns: normalizadas
-      })
-    });
-  }
-
-  async function sincronizarDesdeSheets() {
     try {
-      const res = await fetch(`${SCRIPT_URL}?action=get_countdowns&_=${Date.now()}`, { cache: "no-store" });
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "save_countdowns",
+          countdowns: lista
+        })
+      });
+      if (!res.ok) return false;
+      const data = await res.json().catch(() => null);
+      return !(data && data.ok === false);
+    } catch (err) {
+      console.warn("[Countdowns] Error al guardar en Sheets:", err);
+      return false;
+    }
+  }
+
+  async function eliminarCuenta(id) {
+    const filtradas = estadoCuentas.filter((x) => x.id !== id);
+    if (!filtradas.length) return;
+    indiceActiva = 0;
+    renderizarChipsYReloj(filtradas);
+    await guardarEnSheets(filtradas);
+  }
+
+  async function cargarDesdeSheets(forzarPintar = false) {
+    try {
+      const res = await fetch(`${SCRIPT_URL}?action=get_countdowns&_=${Date.now()}`, {
+        cache: "no-store",
+        redirect: "follow"
+      });
       if (!res.ok) throw new Error("HTTP " + res.status);
       const data = await res.json();
       const remotas = normalizarLista(data);
 
       if (remotas.length) {
-        guardarCache(remotas);
-        pintarEnUI(remotas);
-      } else {
-        const local = leerCache();
-        if (local.length) pintarEnUI(local);
+        const firmaNueva = JSON.stringify(remotas.map((x) => [x.id, x.titulo, x.fecha_iso]));
+        const firmaActual = JSON.stringify(estadoCuentas.map((x) => [x.id, x.titulo, x.fecha_iso]));
+        if (forzarPintar || firmaNueva !== firmaActual) {
+          renderizarChipsYReloj(remotas);
+        }
+        return remotas;
       }
     } catch (err) {
-      console.warn("[ParcheCountdowns] Error al leer Sheets, usando caché:", err);
-      pintarEnUI(leerCache());
+      console.warn("[Countdowns] GET falló, usando caché:", err);
     }
+
+    const cache = normalizarLista(leerCache());
+    if (cache.length && (!estadoCuentas.length || forzarPintar)) {
+      renderizarChipsYReloj(cache);
+    }
+    return cache;
   }
 
-  let timerSyncPost = null;
-  document.addEventListener("click", (e) => {
-    const target = e.target && e.target.closest ? e.target.closest("button, a") : null;
-    if (!target) return;
-    const texto = (target.textContent || "").trim();
-    const enZona = target.closest && target.closest("#juegosHubCard, .card, section, div");
-    if (!enZona || !(enZona.textContent || "").includes("Cuenta Regresiva")) return;
+  // Detecta si se agrega o modifica una cuenta desde un prompt/modal o input visible
+  function capturarCambiosTrasAccion() {
+    if (aplicandoRemoto) return;
+    setTimeout(async () => {
+      const card = encontrarTarjetaRegresiva();
+      if (!card) return;
 
-    if (texto.includes("+ Fecha") || texto === "×" || texto.includes("Guardar") || texto.includes("Agregar")) {
-      clearTimeout(timerSyncPost);
-      timerSyncPost = setTimeout(() => {
-        const actuales = window.cuentasRegresivasGlobal && window.cuentasRegresivasGlobal.length
-          ? window.cuentasRegresivasGlobal
-          : extraerCuentasDesdeDOM();
-        if (actuales.length) subirListaCompleta(actuales).catch(() => {});
-      }, 600);
+      const inputs = Array.from(card.querySelectorAll("input[type='date'], input[type='datetime-local'], input[type='text']"));
+      const fechaInput = inputs.find((i) => i.type === "date" || i.type === "datetime-local");
+      const textoInput = inputs.find((i) => i.type === "text" && (i.value || "").trim());
+
+      let base = estadoCuentas.length ? estadoCuentas.slice() : leerCache();
+      if (fechaInput && fechaInput.value) {
+        const iso = normalizarFechaIso(fechaInput.value);
+        const titulo = textoInput ? textoInput.value.trim() : (base[indiceActiva]?.titulo || "Nueva Cuenta");
+        if (iso) {
+          const item = normalizarItem({ id: slugId(titulo, base.length), titulo, fecha_iso: iso, activa: true });
+          const idxExistente = base.findIndex((x) => x.id === item.id);
+          if (idxExistente >= 0) base[idxExistente] = item;
+          else base.push(item);
+          indiceActiva = Math.max(0, base.findIndex((x) => x.id === item.id));
+          renderizarChipsYReloj(base);
+          await guardarEnSheets(base);
+        }
+      }
+    }, 350);
+  }
+
+  document.addEventListener("submit", (e) => {
+    const card = encontrarTarjetaRegresiva();
+    if (card && card.contains(e.target)) capturarCambiosTrasAccion();
+  }, true);
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target && e.target.closest ? e.target.closest("button") : null;
+    if (!btn) return;
+    const card = encontrarTarjetaRegresiva();
+    if (!card || !card.contains(btn)) return;
+    const txt = (btn.textContent || "").toLowerCase();
+    if (txt.includes("guardar") || txt.includes("agregar") || txt.includes("crear")) {
+      capturarCambiosTrasAccion();
     }
   }, true);
 
   window.PerritoCountdowns = {
-    refresh: sincronizarDesdeSheets,
-    saveAll: subirListaCompleta,
-    getAll: () => window.cuentasRegresivasGlobal || leerCache()
+    refresh: () => cargarDesdeSheets(true),
+    saveAll: async (items) => {
+      const lista = normalizarLista(items);
+      if (!lista.length) return false;
+      renderizarChipsYReloj(lista);
+      return guardarEnSheets(lista);
+    },
+    getAll: () => estadoCuentas.slice()
   };
 
+  // Arranque inicial con caché inmediata y sincronización real con Sheets
+  const inicialCache = normalizarLista(leerCache());
+  if (inicialCache.length) renderizarChipsYReloj(inicialCache);
+
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => setTimeout(sincronizarDesdeSheets, 300), { once: true });
+    document.addEventListener("DOMContentLoaded", () => cargarDesdeSheets(true), { once: true });
   } else {
-    setTimeout(sincronizarDesdeSheets, 300);
+    cargarDesdeSheets(true);
   }
 
+  timerInterval = setInterval(actualizarRelojActivo, 1000);
   setInterval(() => {
-    if (document.visibilityState === "visible") sincronizarDesdeSheets();
+    if (document.visibilityState === "visible") cargarDesdeSheets(false);
   }, POLL_MS);
-
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") sincronizarDesdeSheets();
+    if (document.visibilityState === "visible") cargarDesdeSheets(false);
   });
 })();
   
