@@ -9218,106 +9218,73 @@ function pulsarLucesNavidad(el) {
  // PARCHE JUEGOS//////////////////////
   /////////////////////////////////////////
   
-(function parcheJuegosHubFix() {
-  const JUEGOS = [
-    { key: "tiro", label: "🎯 Tiro al Blanco", contentId: "contenidoTiroBlanco", toggleFn: "toggleTiroBlanco", match: /tiro al blanco/i },
-    { key: "volado", label: "🎲 Un Volado", contentId: "contenidoMonedaRapida", toggleFn: "toggleMonedaRapida", match: /un volado/i },
-    { key: "tamagotchi", label: "🐶 Perrito Tamagotchi", contentId: "contenidoTamagotchiPerrito", toggleFn: "toggleTamagotchiPerrito", match: /perrito tamagotchi/i }
-  ];
+(function parcheJuegosBarraDesplegable() {
+  const STORAGE_KEY = "perrito2_juegos_hub_abierto";
 
-  function buscarCard(cfg) {
-    const cont = document.getElementById(cfg.contentId);
-    if (cont && cont.closest(".card")) return cont.closest(".card");
-    const title = Array.from(document.querySelectorAll(".card-title"))
-      .find((el) => cfg.match.test(el.textContent || ""));
-    return title ? title.closest(".card") : null;
-  }
+  function aplicarBarra() {
+    const hub = document.getElementById("juegosHubCard");
+    if (!hub) return;
 
-  function montar() {
-    const items = JUEGOS
-      .map((cfg) => ({ ...cfg, card: buscarCard(cfg) }))
-      .filter((x) => x.card);
-
-    if (!items.length) return;
-
-    let hub = document.getElementById("juegosHubCard");
-    if (!hub) {
-      hub = document.createElement("div");
-      hub.id = "juegosHubCard";
-      hub.className = "juegos-hub";
-      hub.innerHTML = `
-        <div class="juegos-hub-header">
-          <button type="button" id="juegosHubToggle" class="juegos-hub-title" style="background:none;border:none;padding:0;cursor:pointer;display:inline-flex;align-items:center;gap:6px;" aria-expanded="true">
-            <span id="juegosHubFlecha">▾</span> 🎮 Juegos
-          </button>
-          <select id="juegosHubSelect" class="juegos-hub-select" aria-label="Elegir juego"></select>
-        </div>
-        <div id="juegosHubBody" class="juegos-hub-body"></div>
-      `;
-      items[0].card.parentElement.insertBefore(hub, items[0].card);
-    }
-
+    const header = hub.querySelector(".juegos-hub-header");
     const body = hub.querySelector("#juegosHubBody");
-    const toggleBtn = hub.querySelector("#juegosHubToggle");
-    const flecha = hub.querySelector("#juegosHubFlecha");
+    const select = hub.querySelector("#juegosHubSelect");
+    if (!header || !body) return;
 
-    // Reemplaza el <select> por uno limpio para evitar listeners viejos duplicados
-    const viejoSelect = hub.querySelector("#juegosHubSelect");
-    const select = viejoSelect.cloneNode(false);
-    select.innerHTML = items
-      .map((it, idx) => `<option value="${it.key}"${idx === 0 ? " selected" : ""}>${it.label}</option>`)
-      .join("");
-    viejoSelect.replaceWith(select);
-
-    items.forEach((it) => {
-      if (it.card.parentElement !== body) body.appendChild(it.card);
-      // Oculta el título duplicado interno de cada card dentro del hub
-      const innerTitle = it.card.querySelector(".card-title");
-      if (innerTitle) innerTitle.style.display = "none";
-    });
-
-    function activarJuego(key) {
-      items.forEach((it) => {
-        const esActivo = it.key === key;
-        it.card.style.setProperty("display", esActivo ? "block" : "none", "important");
-        const cont = document.getElementById(it.contentId);
-        if (cont) {
-          cont.style.setProperty("display", esActivo ? "block" : "none", "important");
-        }
-      });
-      // Si el hub estaba colapsado, lo abre al elegir un juego
-      body.style.display = "block";
-      if (toggleBtn) toggleBtn.setAttribute("aria-expanded", "true");
-      if (flecha) flecha.textContent = "▾";
+    // Evita duplicar la flecha si ya se aplicó antes
+    let flecha = document.getElementById("juegosHubFlecha");
+    if (!flecha) {
+      flecha = document.createElement("small");
+      flecha.id = "juegosHubFlecha";
+      flecha.style.cssText = "font-size:0.85rem;margin-left:6px;transition:transform .2s ease;";
+      const titulo = header.querySelector(".juegos-hub-title");
+      if (titulo) titulo.appendChild(flecha);
     }
 
-    // Fase de captura para ganar a cualquier handler previo
-    select.addEventListener("change", (e) => {
-      e.stopImmediatePropagation();
-      activarJuego(select.value);
-    }, true);
+    // Estilo tipo barra desplegable similar a las tarjetas del dashboard
+    header.style.cursor = "pointer";
+    header.style.userSelect = "none";
+    header.style.paddingBottom = "8px";
+    header.style.borderBottom = "2px solid #EFF6FF";
 
-    if (toggleBtn && !toggleBtn.dataset.bound) {
-      toggleBtn.dataset.bound = "1";
-      toggleBtn.addEventListener("click", () => {
-        const abierto = body.style.display !== "none";
-        body.style.display = abierto ? "none" : "block";
-        toggleBtn.setAttribute("aria-expanded", abierto ? "false" : "true");
-        if (flecha) flecha.textContent = abierto ? "▸" : "▾";
+    function setAbierto(abierto, guardar = true) {
+      body.style.setProperty("display", abierto ? "block" : "none", "important");
+      header.setAttribute("aria-expanded", abierto ? "true" : "false");
+      flecha.textContent = abierto ? "▾" : "▸";
+      if (guardar) {
+        try { localStorage.setItem(STORAGE_KEY, abierto ? "1" : "0"); } catch (_) {}
+      }
+    }
+
+    if (!header.dataset.barraBound) {
+      header.dataset.barraBound = "1";
+      header.addEventListener("click", (e) => {
+        // Si el usuario está abriendo o cambiando el <select>, no colapses la barra
+        if (select && (e.target === select || select.contains(e.target))) return;
+        const estaAbierto = body.style.display !== "none";
+        setAbierto(!estaAbierto, true);
       });
     }
 
-    activarJuego(select.value || items[0].key);
+    if (select && !select.dataset.barraSelectBound) {
+      select.dataset.barraSelectBound = "1";
+      select.addEventListener("change", () => {
+        setAbierto(true, true);
+      }, true);
+    }
+
+    // Estado inicial: cerrado como barra (cambia a true si quieres que inicie abierto)
+    let guardado = null;
+    try { guardado = localStorage.getItem(STORAGE_KEY); } catch (_) {}
+    setAbierto(guardado === "1", false);
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => setTimeout(montar, 120), { once: true });
+    document.addEventListener("DOMContentLoaded", () => setTimeout(aplicarBarra, 160), { once: true });
   } else {
-    setTimeout(montar, 120);
+    setTimeout(aplicarBarra, 160);
   }
-  window.addEventListener("load", () => setTimeout(montar, 250), { once: true });
+  window.addEventListener("load", () => setTimeout(aplicarBarra, 350), { once: true });
 })();
-
   
 </script>
 </body>
