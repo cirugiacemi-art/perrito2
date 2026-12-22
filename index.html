@@ -9405,6 +9405,177 @@ function pulsarLucesNavidad(el) {
     setTimeout(montar, 250);
   }
 })(); 
+
+(function parcheSyncCuentasRegresivas() {
+  const CACHE_KEY = "perrito2_countdowns_cache_v1";
+  const POLL_MS = 45000;
+
+  // Si ya tienes la URL de tu Web App en una variable global, la toma; si no, pega la tuya aquí
+  function obtenerScriptUrl() {
+    if (window.PERRITO_SCRIPT_URL) return String(window.PERRITO_SCRIPT_URL).trim();
+    if (window.API_URL) return String(window.API_URL).trim();
+    if (window.SCRIPT_URL) return String(window.SCRIPT_URL).trim();
+    const scripts = Array.from(document.scripts || []);
+    for (const s of scripts) {
+      const txt = s.textContent || "";
+      const match = txt.match(/https:\/\/script\.google\.com\/macros\/s\/[a-zA-Z0-9_-]+\/exec/);
+      if (match) return match[0];
+    }
+    return "TU_URL_DE_WEB_APP_AQUI";
+  }
+
+  const SCRIPT_URL = obtenerScriptUrl();
+
+  function leerCache() {
+    try { return JSON.parse(localStorage.getItem(CACHE_KEY) || "[]"); } catch (_) { return []; }
+  }
+
+  function guardarCache(items) {
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(items)); } catch (_) {}
+  }
+
+  function normalizarItem(raw, idx = 0) {
+    if (!raw || typeof raw !== "object") return null;
+    const titulo = String(raw.titulo || raw.title || raw.nombre || raw.label || `Cuenta ${idx + 1}`).trim();
+    const fechaIso = String(raw.fecha_iso || raw.fechaIso || raw.fecha || raw.targetDate || raw.date || "").trim();
+    if (!fechaIso) return null;
+    const id = String(raw.id || raw.key || titulo.toLowerCase().replace(/[^a-z0-9]+/g, "_")).trim();
+    return {
+      id,
+      titulo,
+      fecha_iso: fechaIso,
+      activa: raw.activa !== false,
+      actualizado_en: raw.actualizado_en || new Date().toISOString()
+    };
+  }
+
+  function normalizarLista(data) {
+    const arr = Array.isArray(data)
+      ? data
+      : (data && Array.isArray(data.items) ? data.items : (data && Array.isArray(data.countdowns) ? data.countdowns : []));
+    return arr.map(normalizarItem).filter(Boolean);
+  }
+
+  function encontrarContenedorCuentas() {
+    const candidatos = Array.from(document.querySelectorAll("div, section"));
+    return candidatos.find((el) => {
+      const txt = el.textContent || "";
+      return txt.includes("Cuenta Regresiva") && (txt.includes("+ Fecha") || txt.includes("Días"));
+    }) || null;
+  }
+
+  function extraerCuentasDesdeDOM() {
+    const cont = encontrarContenedorCuentas();
+    if (!cont) return [];
+    const tabs = Array.from(cont.querySelectorAll("button, [role='tab'], .tab, .countdown-tab"));
+    const items = [];
+    tabs.forEach((btn, i) => {
+      const label = (btn.textContent || "").replace(/×/g, "").replace(/⏳/g, "").trim();
+      const fechaAttr = btn.dataset.fecha || btn.dataset.fechaIso || btn.dataset.target || "";
+      if (label && fechaAttr) {
+        items.push(normalizarItem({ id: btn.dataset.id || label, titulo: label, fecha_iso: fechaAttr }, i));
+      }
+    });
+    return items.filter(Boolean);
+  }
+
+  function pintarEnUI(items) {
+    if (!Array.isArray(items) || !items.length) return;
+    window.cuentasRegresivasGlobal = items;
+
+    if (typeof window.renderizarCuentasRegresivas === "function") {
+      window.renderizarCuentasRegresivas(items);
+    }
+
+    // Si existe una lista/contenedor de pestañas conocido, sincroniza atributos sin romper onclicks
+    const cont = encontrarContenedorCuentas();
+    if (cont) {
+      cont.dataset.countdownsCount = String(items.length);
+    }
+
+    document.dispatchEvent(new CustomEvent("perrito2:countdowns-updated", { detail: items }));
+  }
+
+  async function subirListaCompleta(items) {
+    const normalizadas = normalizarLista(items);
+    if (!normalizadas.length) return;
+    guardarCache(normalizadas);
+    if (!SCRIPT_URL || SCRIPT_URL.startsWith("TU_URL")) return;
+
+    await fetch(SCRIPT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "save_countdowns",
+        countdowns: normalizadas
+      })
+    });
+  }
+
+  async function sincronizarDesdeSheets() {
+    if (!SCRIPT_URL || SCRIPT_URL.startsWith("TU_URL")) {
+      pintarEnUI(leerCache());
+      return;
+    }
+    try {
+      const res = await fetch(`${SCRIPT_URL}?action=get_countdowns&_=${Date.now()}`, { cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      const remotas = normalizarLista(data);
+
+      if (remotas.length) {
+        guardarCache(remotas);
+        pintarEnUI(remotas);
+      } else {
+        const local = leerCache();
+        if (local.length) pintarEnUI(local);
+      }
+    } catch (err) {
+      console.warn("[ParcheCountdowns] Error al leer Sheets, usando caché:", err);
+      pintarEnUI(leerCache());
+    }
+  }
+
+  // Escucha clics en "+ Fecha" o "×" para empujar cambios recientes tras un breve margen
+  let timerSyncPost = null;
+  document.addEventListener("click", (e) => {
+    const target = e.target && e.target.closest ? e.target.closest("button, a") : null;
+    if (!target) return;
+    const texto = (target.textContent || "").trim();
+    const enZona = target.closest && target.closest("#juegosHubCard, .card, section, div");
+    if (!enZona || !(enZona.textContent || "").includes("Cuenta Regresiva")) return;
+
+    if (texto.includes("+ Fecha") || texto === "×" || texto.includes("Guardar") || texto.includes("Agregar")) {
+      clearTimeout(timerSyncPost);
+      timerSyncPost = setTimeout(() => {
+        const actuales = window.cuentasRegresivasGlobal && window.cuentasRegresivasGlobal.length
+          ? window.cuentasRegresivasGlobal
+          : extraerCuentasDesdeDOM();
+        if (actuales.length) subirListaCompleta(actuales).catch(() => {});
+      }, 600);
+    }
+  }, true);
+
+  window.PerritoCountdowns = {
+    refresh: sincronizarDesdeSheets,
+    saveAll: subirListaCompleta,
+    getAll: () => window.cuentasRegresivasGlobal || leerCache()
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => setTimeout(sincronizarDesdeSheets, 300), { once: true });
+  } else {
+    setTimeout(sincronizarDesdeSheets, 300);
+  }
+
+  setInterval(() => {
+    if (document.visibilityState === "visible") sincronizarDesdeSheets();
+  }, POLL_MS);
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") sincronizarDesdeSheets();
+  });
+})();
   
 </script>
 </body>
