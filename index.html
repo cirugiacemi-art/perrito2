@@ -964,6 +964,58 @@
   box-shadow: 0 5px 12px rgba(16, 185, 129, 0.35);
 }    
 
+/* === Contenedor Desplegable de Juegos === */
+.juegos-hub {
+  background: #FFFFFF;
+  border-radius: 16px;
+  padding: 14px;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+  margin-bottom: 16px;
+}
+
+.juegos-hub-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.juegos-hub-title {
+  font-weight: 800;
+  font-size: 1rem;
+  color: #1E293B;
+}
+
+.juegos-hub-select {
+  flex: 1;
+  max-width: 220px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1.5px solid #CBD5E1;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 700;
+  font-size: 0.82rem;
+  color: #1E293B;
+  background: #F8FAFC;
+  cursor: pointer;
+}
+
+.juegos-hub-body > * {
+  margin: 0 !important;
+  box-shadow: none !important;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+}
+
+/* Ajuste para que Tamagotchi y Tiro al Blanco luzcan limpios dentro del hub */
+.juegos-hub-body .tama-carcasa,
+.juegos-hub-body .tiro-carcasa,
+.juegos-hub-body .moneda-stage {
+  margin-top: 0;
+}
+
+/* === UN VOLADO === */
 .moneda-stage {
   background: #F8FAFC;
   border: 1px solid var(--border);
@@ -1004,6 +1056,7 @@
   font-weight: 600;
 }
 
+/* === PERRITO TAMAGOTCHI === */
 .tama-acordeon-header {
   display: flex;
   justify-content: space-between;
@@ -1252,152 +1305,7 @@
   background-color: #7C3AED !important;
 }
 
-/* Cuadro amarillo brillante para Cuenta Regresiva */
-.regresiva-dorada-card {
-  position: relative;
-  overflow: hidden;
-  background: linear-gradient(165deg, #FEF3C7 0%, #FDE68A 48%, #F59E0B 100%) !important;
-  border: 2px solid #B45309 !important;
-  box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.8),
-    0 6px 18px rgba(245, 158, 11, 0.28),
-    0 0 14px rgba(251, 191, 36, 0.25) !important;
-  animation: pulsoBrilloDorado 3.2s ease-in-out infinite;
-}
-
-.regresiva-dorada-card::after {
-  content: "";
-  position: absolute;
-  top: -40%;
-  left: -75%;
-  width: 55%;
-  height: 180%;
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.55) 50%,
-    rgba(255, 255, 255, 0) 100%
-  );
-  transform: rotate(22deg);
-  animation: barridoBrilloDorado 3.8s ease-in-out infinite;
-  pointer-events: none;
-}
-
-.regresiva-dorada-titulo {
-  position: relative;
-  z-index: 1;
-  color: #78350F !important;
-  border-bottom-color: rgba(180, 83, 9, 0.22) !important;
-}
-
-.regresiva-dorada-sub {
-  position: relative;
-  z-index: 1;
-  font-size: 0.75rem;
-  color: #92400E;
-  font-weight: 600;
-  margin-bottom: 12px;
-}
-
-.regresiva-caja-num {
-  position: relative;
-  z-index: 1;
-  background: rgba(255, 255, 255, 0.82);
-  border: 1px solid rgba(180, 83, 9, 0.28);
-  padding: 8px 4px;
-  border-radius: 10px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 6px rgba(120, 53, 15, 0.12);
-}
-
-.regresiva-num-valor {
-  display: block;
-  font-size: 1.2rem;
-  font-weight: 800;
-  color: #9A3412;
-}
-
-.regresiva-num-lbl {
-  font-size: 0.65rem;
-  font-weight: 700;
-  color: #78350F;
-}
-
-.regresiva-dorada-pie {
-  position: relative;
-  z-index: 1;
-  font-size: 0.72rem;
-  color: #78350F;
-  font-weight: 700;
-}
-
-@keyframes barridoBrilloDorado {
-  0% {
-    left: -75%;
-    opacity: 0;
-  }
-  20% {
-    opacity: 1;
-  }
-  55% {
-    left: 135%;
-    opacity: 1;
-  }
-  100% {
-    left: 135%;
-    opacity: 0;
-  }
-}
-
-@keyframes pulsoBrilloDorado {
-  0%, 100% {
-    box-shadow:
-      inset 0 2px 0 rgba(255, 255, 255, 0.8),
-      0 6px 16px rgba(245, 158, 11, 0.26),
-      0 0 10px rgba(251, 191, 36, 0.2);
-  }
-  50% {
-    box-shadow:
-      inset 0 2px 0 rgba(255, 255, 255, 0.95),
-      0 8px 22px rgba(245, 158, 11, 0.42),
-      0 0 20px rgba(253, 224, 71, 0.45);
-  }
-}
-
-.cd-chip-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 3px 8px;
-  border-radius: 999px;
-  font-size: 0.68rem;
-  font-weight: 700;
-  cursor: pointer;
-  border: 1px solid rgba(180, 83, 9, 0.35);
-  background: rgba(255, 255, 255, 0.72);
-  color: #78350F;
-  transition: transform 0.12s ease, background 0.15s ease;
-}
-
-.cd-chip-btn.activa {
-  background: #78350F;
-  color: #FEF3C7;
-  border-color: #78350F;
-}
-
-.cd-chip-del {
-  font-weight: 900;
-  font-size: 0.75rem;
-  line-height: 1;
-  padding: 0 2px;
-  opacity: 0.8;
-}
-
-.cd-chip-del:hover {
-  opacity: 1;
-  transform: scale(1.2);
-}
-    
-/* Mini-juego animado Tiro al Blanco (Guardia) */
+/* === Mini-juego animado Tiro al Blanco (Guardia) === */
 .tiro-carcasa {
   background: linear-gradient(165deg, #DBEAFE 0%, #BFDBFE 55%, #93C5FD 100%);
   border: 2px solid #1D4ED8;
@@ -1561,6 +1469,151 @@
   margin-top: 9px !important;
   background: linear-gradient(90deg, #7C3AED, #6D28D9) !important;
   box-shadow: 0 3px 8px rgba(109, 40, 217, 0.3);
+}
+    
+/* Cuadro amarillo brillante para Cuenta Regresiva */
+.regresiva-dorada-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(165deg, #FEF3C7 0%, #FDE68A 48%, #F59E0B 100%) !important;
+  border: 2px solid #B45309 !important;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.8),
+    0 6px 18px rgba(245, 158, 11, 0.28),
+    0 0 14px rgba(251, 191, 36, 0.25) !important;
+  animation: pulsoBrilloDorado 3.2s ease-in-out infinite;
+}
+
+.regresiva-dorada-card::after {
+  content: "";
+  position: absolute;
+  top: -40%;
+  left: -75%;
+  width: 55%;
+  height: 180%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.55) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: rotate(22deg);
+  animation: barridoBrilloDorado 3.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.regresiva-dorada-titulo {
+  position: relative;
+  z-index: 1;
+  color: #78350F !important;
+  border-bottom-color: rgba(180, 83, 9, 0.22) !important;
+}
+
+.regresiva-dorada-sub {
+  position: relative;
+  z-index: 1;
+  font-size: 0.75rem;
+  color: #92400E;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.regresiva-caja-num {
+  position: relative;
+  z-index: 1;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(180, 83, 9, 0.28);
+  padding: 8px 4px;
+  border-radius: 10px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 6px rgba(120, 53, 15, 0.12);
+}
+
+.regresiva-num-valor {
+  display: block;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #9A3412;
+}
+
+.regresiva-num-lbl {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #78350F;
+}
+
+.regresiva-dorada-pie {
+  position: relative;
+  z-index: 1;
+  font-size: 0.72rem;
+  color: #78350F;
+  font-weight: 700;
+}
+
+@keyframes barridoBrilloDorado {
+  0% {
+    left: -75%;
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  55% {
+    left: 135%;
+    opacity: 1;
+  }
+  100% {
+    left: 135%;
+    opacity: 0;
+  }
+}
+
+@keyframes pulsoBrilloDorado {
+  0%, 100% {
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.8),
+      0 6px 16px rgba(245, 158, 11, 0.26),
+      0 0 10px rgba(251, 191, 36, 0.2);
+  }
+  50% {
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.95),
+      0 8px 22px rgba(245, 158, 11, 0.42),
+      0 0 20px rgba(253, 224, 71, 0.45);
+  }
+}
+
+.cd-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid rgba(180, 83, 9, 0.35);
+  background: rgba(255, 255, 255, 0.72);
+  color: #78350F;
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+
+.cd-chip-btn.activa {
+  background: #78350F;
+  color: #FEF3C7;
+  border-color: #78350F;
+}
+
+.cd-chip-del {
+  font-weight: 900;
+  font-size: 0.75rem;
+  line-height: 1;
+  padding: 0 2px;
+  opacity: 0.8;
+}
+
+.cd-chip-del:hover {
+  opacity: 1;
+  transform: scale(1.2);
 }
 
 /* Tablero y Post-its mejorados visualmente */
@@ -4564,222 +4617,232 @@ div[class*="postit-green"] {
   <div class="notes-grid" id="notesBoard"></div>
  </div>
     
-<!-- TARJETA DESPLEGABLE: TIRO AL BLANCO (MINI-DESESTRÉS ANIMADO) -->
-    <div class="card tiro-consola-card" style="text-align: center;">
-      <div class="card-title" onclick="toggleTiroBlanco()" style="cursor: pointer; user-select: none; justify-content: center;">
-        <span>🎯 Tiro al Blanco<small id="flechaTiroBlanco" style="font-size: 0.85rem; margin-left: 6px;">▸</small></span>
-      </div>
-
-      <div id="contenidoTiroBlanco" style="display: none; margin-top: 8px;">
-        <div class="tiro-carcasa">
-          <div class="tiro-header-bar">
-            <span>ARCADE · GUARDIA</span>
-            <span id="tiroComboBadge" class="tiro-combo-pill">⚡ Combo x1</span>
-            <button type="button" class="tiro-modo-btn" onclick="alternarArenaNocheTiro()" title="Cambiar arena día / noche">🌙/☀️</button>
-          </div>
-
-          <p class="tiro-subtitulo">Atínale a los pendientes antes de que se escapen y arma tu racha.</p>
-
-          <!-- Marcador animado -->
-          <div class="tiro-marcador">
-            <div class="tiro-stat-box">
-              <span>Puntos</span>
-              <strong id="targetScore" style="color: #059669;">0</strong>
-            </div>
-            <div class="tiro-stat-box">
-              <span>Récord</span>
-              <strong id="targetHighScore" style="color: #0284C7;">0</strong>
-            </div>
-          </div>
-
-          <!-- Arena animada con cuadrícula, mira y textos flotantes -->
-          <div id="targetArea" class="tiro-arena" onmousemove="moverMiraTiro(event)" onmouseleave="ocultarMiraTiro()">
-            <div id="tiroMira" class="tiro-mira">🎯</div>
-            <div id="targetItem" class="tiro-blanco-chip" onclick="impactoTarget(event)">📋 Nota sin Firma</div>
-          </div>
-
-          <!-- Botón de inicio/reiniciar -->
-          <button type="button" class="tiro-btn-reiniciar" onclick="reiniciarJuegoTarget()">🎮 Reiniciar Juego</button>
-        </div>
-      </div>
-    </div>
-
-<!-- TARJETA DESPLEGABLE: MONEDA RÁPIDA DE GUARDIA -->
-    <div class="card">
-      <div class="card-title" onclick="toggleMonedaRapida()" style="cursor: pointer; user-select: none;">
-        <span>🎲 UN VOLADO <small id="flechaMonedaRapida" style="font-size: 0.85rem; margin-left: 6px;">▸</small></span>
-      </div>
-
-      <div id="contenidoMonedaRapida" style="display: none; margin-top: 8px;">
-        <label style="font-size: 0.78rem; font-weight: 700;">¿Qué se decide? (Opción / Reto)</label>
-        <input
-          type="text"
-          id="monedaOpcionInput"
-          placeholder="Ej. Quién va por café o quién toma el ingreso"
-          style="margin-bottom: 10px;"
-        >
-
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;">
-          <div>
-            <label style="font-size: 0.75rem; font-weight: 700; color: #1E3A8A;">Miembro / Lado 1</label>
-            <input
-              type="text"
-              id="monedaMiembro1"
-              placeholder="Ej. Comip A"
-              style="margin: 4px 0 6px 0;"
-            >
-            <select id="monedaLado1" style="margin: 0; padding: 6px 8px; font-size: 0.8rem;">
-              <option value="AGUILA" selected>🦅 Águila</option>
-              <option value="SOL">☀️ Sol</option>
-            </select>
-          </div>
-
-          <div>
-            <label style="font-size: 0.75rem; font-weight: 700; color: #9D174D;">Miembro / Lado 2</label>
-            <input
-              type="text"
-              id="monedaMiembro2"
-              placeholder="Ej. Comip B"
-              style="margin: 4px 0 6px 0;"
-            >
-            <select id="monedaLado2" style="margin: 0; padding: 6px 8px; font-size: 0.8rem;">
-              <option value="AGUILA">🦅 Águila</option>
-              <option value="SOL" selected>☀️ Sol</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="moneda-stage">
-          <div id="monedaDisco" class="moneda-disco">🎲</div>
-          <div id="monedaResultadoTexto" class="moneda-resultado">
-            Escribe la opción y los miembros, luego lanza la moneda.
-          </div>
-        </div>
-
-        <div class="btn-group-row" style="margin-top: 10px;">
-          <button type="button" onclick="lanzarMonedaRapida()" style="flex: 1; background-color: #D97706;">
-            🎲 Lanzar Moneda
-          </button>
-          <button type="button" onclick="limpiarMonedaRapida()" style="background-color: #64748B;">
-            Limpiar
-          </button>
-        </div>
-      </div>
-    </div>
-
-<!-- TARJETA DESPLEGABLE: PERRITO TAMAGOTCHI (MODO VIDEOJUEGO) -->
-    <div class="card">
-      <div
-        class="card-title tama-acordeon-header"
-        onclick="toggleTamagotchiPerrito()"
-        role="button"
-        tabindex="0"
-        aria-expanded="false"
-        aria-controls="contenidoTamagotchiPerrito"
-        onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleTamagotchiPerrito();}"
-      >
-        <span>🐶 Perrito Tamagotchi</span>
-        <span id="flechaTamagotchiPerrito" class="tama-flecha">▸</span>
-      </div>
-
-      <div id="contenidoTamagotchiPerrito" class="tama-cuerpo-desplegable" style="display: none;">
-        <div id="tamaCarcasa" class="tama-carcasa">
-          <!-- Cabecera estilo consola -->
-          <div class="tama-topbar">
-            <span id="tamaNivelBadge">LVL 1 · CACHORRO</span>
-            <span id="tamaMonedasBadge">🪙 15</span>
-            <button type="button" class="tama-mini-btn" onclick="alternarPantallaOscuraTama()" title="Alternar pantalla día/noche">🌙/☀️</button>
-          </div>
-
-          <!-- Barra de XP -->
-          <div class="tama-xp-wrap">
-            <div class="tama-xp-meta">
-              <span>XP</span>
-              <span id="tamaXpTexto">0 / 100</span>
-            </div>
-            <div class="tama-xp-bg">
-              <div id="tamaXpBar" class="tama-xp-fill" style="width: 0%;"></div>
-            </div>
-          </div>
-
-          <!-- Pantalla LCD del juego -->
-          <div id="tamaPantalla" class="tama-pantalla">
-            <div class="tama-hud-top">
-              <span id="tamaEstadoChip">FELIZ</span>
-              <span id="tamaRachaChip">🔥 Racha: 0</span>
-            </div>
-
-            <div id="tamaEfectoFlotante" class="tama-efecto"></div>
-            <div id="tamaSprite" class="tama-sprite" onclick="acariciarPerrito()" title="Toca para acariciar">🐶</div>
-            <div id="tamaFrase" class="tama-frase">"¡Guau! Tócame para apapacharme o dame algo rico."</div>
-          </div>
-
-          <!-- 4 Barras de cuidado -->
-          <div class="tama-stats">
-            <div class="tama-grid-stats">
-              <div>
-                <div class="tama-stat-row">
-                  <span>🍖 Hambre</span>
-                  <span id="tamaHambreVal">80%</span>
-                </div>
-                <div class="tama-barra-bg">
-                  <div id="tamaHambreBar" class="tama-barra-fill" style="width: 80%;"></div>
-                </div>
-              </div>
-
-              <div>
-                <div class="tama-stat-row">
-                  <span>⚡ Energía</span>
-                  <span id="tamaEnergiaVal">75%</span>
-                </div>
-                <div class="tama-barra-bg">
-                  <div id="tamaEnergiaBar" class="tama-barra-fill" style="width: 75%;"></div>
-                </div>
-              </div>
-
-              <div>
-                <div class="tama-stat-row">
-                  <span>💛 Ánimo</span>
-                  <span id="tamaAnimoVal">80%</span>
-                </div>
-                <div class="tama-barra-bg">
-                  <div id="tamaAnimoBar" class="tama-barra-fill" style="width: 80%;"></div>
-                </div>
-              </div>
-
-              <div>
-                <div class="tama-stat-row">
-                  <span>🛁 Limpieza</span>
-                  <span id="tamaLimpiezaVal">85%</span>
-                </div>
-                <div class="tama-barra-bg">
-                  <div id="tamaLimpiezaBar" class="tama-barra-fill" style="width: 85%;"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Menú 1: Alimentos & Premios -->
-          <div class="tama-seccion-lbl">🍽️ Alimentar y Premiar</div>
-          <div class="tama-controles-3">
-            <button type="button" class="tama-btn" onclick="alimentarPerrito('croqueta', '🦴', 0)">🦴 Croqueta<br><small>Gratis</small></button>
-            <button type="button" class="tama-btn" onclick="alimentarPerrito('cafe', '☕', 2)">☕ Café<br><small>🪙 2</small></button>
-            <button type="button" class="tama-btn" onclick="alimentarPerrito('premio', '🥩', 5)">🥩 Filete<br><small>🪙 5</small></button>
-          </div>
-
-          <!-- Menú 2: Cuidados y Juego -->
-          <div class="tama-seccion-lbl">🎮 Cuidados y Recompensas</div>
-          <div class="tama-controles-2">
-            <button type="button" class="tama-btn tama-btn-care" onclick="acariciarPerrito()">💛 Acariciar</button>
-            <button type="button" class="tama-btn tama-btn-care" onclick="banarPerrito()">🛁 Bañar</button>
-            <button type="button" class="tama-btn tama-btn-sleep" onclick="dormirPerrito()">💤 Siesta</button>
-            <button type="button" class="tama-btn tama-btn-play" onclick="jugarRetoPerrito()">🎲 Reto (+🪙)</button>
-          </div>
-        </div>
-      </div>
-    </div>
-    
+<!-- CUADRO DESPLEGABLE PRINCIPAL: JUEGOS DE GUARDIA -->
+<div class="juegos-hub" id="juegosHubCard">
+  <div class="juegos-hub-header">
+    <span class="juegos-hub-title">🎮 Juegos</span>
+    <select id="juegosHubSelect" class="juegos-hub-select" aria-label="Elegir juego" onchange="cambiarJuegoHub(this.value)">
+      <option value="">— Elige un juego —</option>
+      <option value="tiro" selected>🎯 Tiro al Blanco</option>
+      <option value="volado">🎲 Un Volado</option>
+      <option value="tamagotchi">🐶 Perrito Tamagotchi</option>
+    </select>
   </div>
+
+  <div id="juegosHubBody" class="juegos-hub-body">
+    <!-- 1. TIRO AL BLANCO -->
+    <div id="juegoPanel-tiro" class="juego-hub-panel">
+      <div class="card tiro-consola-card" style="text-align: center;">
+        <div class="card-title" style="justify-content: center;">
+          <span>🎯 Tiro al Blanco</span>
+        </div>
+
+        <div id="contenidoTiroBlanco" style="display: block; margin-top: 8px;">
+          <div class="tiro-carcasa">
+            <div class="tiro-header-bar">
+              <span>ARCADE · GUARDIA</span>
+              <span id="tiroComboBadge" class="tiro-combo-pill">⚡ Combo x1</span>
+              <button type="button" class="tiro-modo-btn" onclick="alternarArenaNocheTiro()" title="Cambiar arena día / noche">🌙/☀️</button>
+            </div>
+
+            <p class="tiro-subtitulo">Atínale a los pendientes antes de que se escapen y arma tu racha.</p>
+
+            <!-- Marcador animado -->
+            <div class="tiro-marcador">
+              <div class="tiro-stat-box">
+                <span>Puntos</span>
+                <strong id="targetScore" style="color: #059669;">0</strong>
+              </div>
+              <div class="tiro-stat-box">
+                <span>Récord</span>
+                <strong id="targetHighScore" style="color: #0284C7;">0</strong>
+              </div>
+            </div>
+
+            <!-- Arena animada con cuadrícula, mira y textos flotantes -->
+            <div id="targetArea" class="tiro-arena" onmousemove="moverMiraTiro(event)" onmouseleave="ocultarMiraTiro()">
+              <div id="tiroMira" class="tiro-mira">🎯</div>
+              <div id="targetItem" class="tiro-blanco-chip" onclick="impactoTarget(event)">📋 Nota sin Firma</div>
+            </div>
+
+            <!-- Botón de inicio/reiniciar -->
+            <button type="button" class="tiro-btn-reiniciar" onclick="reiniciarJuegoTarget()">🎮 Reiniciar Juego</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. UN VOLADO -->
+    <div id="juegoPanel-volado" class="juego-hub-panel" style="display: none;">
+      <div class="card">
+        <div class="card-title">
+          <span>🎲 UN VOLADO</span>
+        </div>
+
+        <div id="contenidoMonedaRapida" style="display: block; margin-top: 8px;">
+          <label style="font-size: 0.78rem; font-weight: 700;">¿Qué se decide? (Opción / Reto)</label>
+          <input
+            type="text"
+            id="monedaOpcionInput"
+            placeholder="Ej. Quién va por café o quién toma el ingreso"
+            style="margin-bottom: 10px;"
+          >
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;">
+            <div>
+              <label style="font-size: 0.75rem; font-weight: 700; color: #1E3A8A;">Miembro / Lado 1</label>
+              <input
+                type="text"
+                id="monedaMiembro1"
+                placeholder="Ej. Comip A"
+                style="margin: 4px 0 6px 0;"
+              >
+              <select id="monedaLado1" style="margin: 0; padding: 6px 8px; font-size: 0.8rem;">
+                <option value="AGUILA" selected>🦅 Águila</option>
+                <option value="SOL">☀️ Sol</option>
+              </select>
+            </div>
+
+            <div>
+              <label style="font-size: 0.75rem; font-weight: 700; color: #9D174D;">Miembro / Lado 2</label>
+              <input
+                type="text"
+                id="monedaMiembro2"
+                placeholder="Ej. Comip B"
+                style="margin: 4px 0 6px 0;"
+              >
+              <select id="monedaLado2" style="margin: 0; padding: 6px 8px; font-size: 0.8rem;">
+                <option value="AGUILA">🦅 Águila</option>
+                <option value="SOL" selected>☀️ Sol</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="moneda-stage">
+            <div id="monedaDisco" class="moneda-disco">🎲</div>
+            <div id="monedaResultadoTexto" class="moneda-resultado">
+              Escribe la opción y los miembros, luego lanza la moneda.
+            </div>
+          </div>
+
+          <div class="btn-group-row" style="margin-top: 10px;">
+            <button type="button" onclick="lanzarMonedaRapida()" style="flex: 1; background-color: #D97706;">
+              🎲 Lanzar Moneda
+            </button>
+            <button type="button" onclick="limpiarMonedaRapida()" style="background-color: #64748B;">
+              Limpiar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. PERRITO TAMAGOTCHI -->
+    <div id="juegoPanel-tamagotchi" class="juego-hub-panel" style="display: none;">
+      <div class="card">
+        <div class="card-title tama-acordeon-header">
+          <span>🐶 Perrito Tamagotchi</span>
+        </div>
+
+        <div id="contenidoTamagotchiPerrito" class="tama-cuerpo-desplegable" style="display: block;">
+          <div id="tamaCarcasa" class="tama-carcasa">
+            <!-- Cabecera estilo consola -->
+            <div class="tama-topbar">
+              <span id="tamaNivelBadge">LVL 1 · CACHORRO</span>
+              <span id="tamaMonedasBadge">🪙 15</span>
+              <button type="button" class="tama-mini-btn" onclick="alternarPantallaOscuraTama()" title="Alternar pantalla día/noche">🌙/☀️</button>
+            </div>
+
+            <!-- Barra de XP -->
+            <div class="tama-xp-wrap">
+              <div class="tama-xp-meta">
+                <span>XP</span>
+                <span id="tamaXpTexto">0 / 100</span>
+              </div>
+              <div class="tama-xp-bg">
+                <div id="tamaXpBar" class="tama-xp-fill" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <!-- Pantalla LCD del juego -->
+            <div id="tamaPantalla" class="tama-pantalla">
+              <div class="tama-hud-top">
+                <span id="tamaEstadoChip">FELIZ</span>
+                <span id="tamaRachaChip">🔥 Racha: 0</span>
+              </div>
+
+              <div id="tamaEfectoFlotante" class="tama-efecto"></div>
+              <div id="tamaSprite" class="tama-sprite" onclick="acariciarPerrito()" title="Toca para acariciar">🐶</div>
+              <div id="tamaFrase" class="tama-frase">"¡Guau! Tócame para apapacharme o dame algo rico."</div>
+            </div>
+
+            <!-- 4 Barras de cuidado -->
+            <div class="tama-stats">
+              <div class="tama-grid-stats">
+                <div>
+                  <div class="tama-stat-row">
+                    <span>🍖 Hambre</span>
+                    <span id="tamaHambreVal">80%</span>
+                  </div>
+                  <div class="tama-barra-bg">
+                    <div id="tamaHambreBar" class="tama-barra-fill" style="width: 80%;"></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="tama-stat-row">
+                    <span>⚡ Energía</span>
+                    <span id="tamaEnergiaVal">75%</span>
+                  </div>
+                  <div class="tama-barra-bg">
+                    <div id="tamaEnergiaBar" class="tama-barra-fill" style="width: 75%;"></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="tama-stat-row">
+                    <span>💛 Ánimo</span>
+                    <span id="tamaAnimoVal">80%</span>
+                  </div>
+                  <div class="tama-barra-bg">
+                    <div id="tamaAnimoBar" class="tama-barra-fill" style="width: 80%;"></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="tama-stat-row">
+                    <span>🛁 Limpieza</span>
+                    <span id="tamaLimpiezaVal">85%</span>
+                  </div>
+                  <div class="tama-barra-bg">
+                    <div id="tamaLimpiezaBar" class="tama-barra-fill" style="width: 85%;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Menú 1: Alimentos & Premios -->
+            <div class="tama-seccion-lbl">🍽️ Alimentar y Premiar</div>
+            <div class="tama-controles-3">
+              <button type="button" class="tama-btn" onclick="alimentarPerrito('croqueta', '🦴', 0)">🦴 Croqueta<br><small>Gratis</small></button>
+              <button type="button" class="tama-btn" onclick="alimentarPerrito('cafe', '☕', 2)">☕ Café<br><small>🪙 2</small></button>
+              <button type="button" class="tama-btn" onclick="alimentarPerrito('premio', '🥩', 5)">🥩 Filete<br><small>🪙 5</small></button>
+            </div>
+
+            <!-- Menú 2: Cuidados y Juego -->
+            <div class="tama-seccion-lbl">🎮 Cuidados y Recompensas</div>
+            <div class="tama-controles-2">
+              <button type="button" class="tama-btn tama-btn-care" onclick="acariciarPerrito()">💛 Acariciar</button>
+              <button type="button" class="tama-btn tama-btn-care" onclick="banarPerrito()">🛁 Bañar</button>
+              <button type="button" class="tama-btn tama-btn-sleep" onclick="dormirPerrito()">💤 Siesta</button>
+              <button type="button" class="tama-btn tama-btn-play" onclick="jugarRetoPerrito()">🎲 Reto (+🪙)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- Pestaña lateral vertical para abrir/ocultar Sub-Tracker -->
 <button
@@ -9150,8 +9213,76 @@ function pulsarLucesNavidad(el) {
 
   sincronizarAcordeon();
 })();
+
+(function parcheJuegosHub() {
+  const JUEGOS = [
+    { key: "tiro", label: "🎯 Tiro al Blanco", id: "contenidoTiroBlanco", match: /tiro al blanco/i },
+    { key: "volado", label: "🎲 Un Volado", id: "contenidoMonedaRapida", match: /un volado/i },
+    { key: "tamagotchi", label: "🐶 Perrito Tamagotchi", id: "contenidoTamagotchiPerrito", match: /perrito tamagotchi/i }
+  ];
+
+  function resolverTarjeta(cfg) {
+    const contenido = document.getElementById(cfg.id);
+    if (contenido) {
+      const card = contenido.closest(".card");
+      if (card) return card;
+    }
+    const headers = Array.from(document.querySelectorAll(".card-title"));
+    const matchTitle = headers.find((el) => cfg.match.test(el.textContent || ""));
+    return matchTitle ? matchTitle.closest(".card") : null;
+  }
+
+  function aplicarHub() {
+    if (document.getElementById("juegosHubCard")) return;
+
+    const tarjetas = JUEGOS
+      .map((cfg) => ({ ...cfg, card: resolverTarjeta(cfg) }))
+      .filter((item) => item.card);
+
+    if (!tarjetas.length) return;
+
+    const hub = document.createElement("div");
+    hub.id = "juegosHubCard";
+    hub.className = "juegos-hub";
+    hub.innerHTML = `
+      <div class="juegos-hub-header">
+        <span class="juegos-hub-title">🎮 Juegos</span>
+        <select id="juegosHubSelect" class="juegos-hub-select" aria-label="Elegir juego">
+          ${tarjetas.map((t, i) => `<option value="${t.key}"${i === 0 ? " selected" : ""}>${t.label}</option>`).join("")}
+        </select>
+      </div>
+      <div id="juegosHubBody" class="juegos-hub-body"></div>
+    `;
+
+    const ancla = tarjetas[0].card;
+    ancla.parentElement.insertBefore(hub, ancla);
+
+    const body = hub.querySelector("#juegosHubBody");
+    const select = hub.querySelector("#juegosHubSelect");
+
+    tarjetas.forEach((item) => {
+      body.appendChild(item.card);
+      const contenido = item.card.querySelector(`#${item.id}`);
+      if (contenido) contenido.style.display = "block";
+    });
+
+    function mostrarSolo(key) {
+      tarjetas.forEach((item) => {
+        item.card.style.display = item.key === key ? "" : "none";
+      });
+    }
+
+    select.addEventListener("change", () => mostrarSolo(select.value));
+    mostrarSolo(select.value);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => setTimeout(aplicarHub, 50), { once: true });
+  } else {
+    setTimeout(aplicarHub, 50);
+  }
+})();
   
 </script>
-  
 </body>
 </html>
