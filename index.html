@@ -9218,72 +9218,94 @@ function pulsarLucesNavidad(el) {
  // PARCHE JUEGOS//////////////////////
   /////////////////////////////////////////
   
-(function parcheJuegosBarraDesplegable() {
-  const STORAGE_KEY = "perrito2_juegos_hub_abierto";
+(function parcheJuegosHubCambiarFix() {
+  const JUEGOS = [
+    { key: "tiro", label: "🎯 Tiro al Blanco", contentId: "contenidoTiroBlanco", match: /tiro al blanco/i },
+    { key: "volado", label: "🎲 Un Volado", contentId: "contenidoMonedaRapida", match: /un volado/i },
+    { key: "tamagotchi", label: "🐶 Perrito Tamagotchi", contentId: "contenidoTamagotchiPerrito", match: /perrito tamagotchi/i }
+  ];
 
-  function aplicarBarra() {
+  function buscarCard(cfg) {
+    const cont = document.getElementById(cfg.contentId);
+    if (cont && cont.closest(".card")) return cont.closest(".card");
+    const title = Array.from(document.querySelectorAll(".card-title"))
+      .find((el) => cfg.match.test(el.textContent || ""));
+    return title ? title.closest(".card") : null;
+  }
+
+  function sincronizarHub() {
     const hub = document.getElementById("juegosHubCard");
-    if (!hub) return;
+    const body = document.getElementById("juegosHubBody");
+    const selectActual = document.getElementById("juegosHubSelect");
+    if (!hub || !body || !selectActual) return;
 
-    const header = hub.querySelector(".juegos-hub-header");
-    const body = hub.querySelector("#juegosHubBody");
-    const select = hub.querySelector("#juegosHubSelect");
-    if (!header || !body) return;
+    const items = JUEGOS
+      .map((cfg) => ({ ...cfg, card: buscarCard(cfg) }))
+      .filter((x) => x.card);
 
-    // Evita duplicar la flecha si ya se aplicó antes
-    let flecha = document.getElementById("juegosHubFlecha");
-    if (!flecha) {
-      flecha = document.createElement("small");
-      flecha.id = "juegosHubFlecha";
-      flecha.style.cssText = "font-size:0.85rem;margin-left:6px;transition:transform .2s ease;";
-      const titulo = header.querySelector(".juegos-hub-title");
-      if (titulo) titulo.appendChild(flecha);
-    }
+    if (!items.length) return;
 
-    // Estilo tipo barra desplegable similar a las tarjetas del dashboard
-    header.style.cursor = "pointer";
-    header.style.userSelect = "none";
-    header.style.paddingBottom = "8px";
-    header.style.borderBottom = "2px solid #EFF6FF";
+    // Asegura que todas las tarjetas estén dentro del cuerpo del hub y sin título duplicado
+    items.forEach((it) => {
+      if (it.card.parentElement !== body) body.appendChild(it.card);
+      const innerTitle = it.card.querySelector(".card-title");
+      if (innerTitle) innerTitle.style.setProperty("display", "none", "important");
+      it.card.dataset.hubKey = it.key;
+    });
 
-    function setAbierto(abierto, guardar = true) {
-      body.style.setProperty("display", abierto ? "block" : "none", "important");
-      header.setAttribute("aria-expanded", abierto ? "true" : "false");
-      flecha.textContent = abierto ? "▾" : "▸";
-      if (guardar) {
-        try { localStorage.setItem(STORAGE_KEY, abierto ? "1" : "0"); } catch (_) {}
-      }
-    }
+    // Clona el <select> para eliminar listeners viejos o bloqueados
+    const select = selectActual.cloneNode(false);
+    const valorPrevio = selectActual.value;
+    select.innerHTML = items
+      .map((it) => `<option value="${it.key}">${it.label}</option>`)
+      .join("");
+    select.value = items.some((it) => it.key === valorPrevio) ? valorPrevio : items[0].key;
+    selectActual.replaceWith(select);
 
-    if (!header.dataset.barraBound) {
-      header.dataset.barraBound = "1";
-      header.addEventListener("click", (e) => {
-        // Si el usuario está abriendo o cambiando el <select>, no colapses la barra
-        if (select && (e.target === select || select.contains(e.target))) return;
-        const estaAbierto = body.style.display !== "none";
-        setAbierto(!estaAbierto, true);
+    function mostrarJuego(key) {
+      const targetKey = items.some((it) => it.key === key) ? key : items[0].key;
+      select.value = targetKey;
+
+      items.forEach((it) => {
+        const activo = it.key === targetKey;
+        it.card.style.setProperty("display", activo ? "block" : "none", "important");
+
+        const cont = document.getElementById(it.contentId);
+        if (cont) {
+          cont.style.setProperty("display", activo ? "block" : "none", "important");
+        }
+        if (it.card.tagName === "DETAILS" && activo) {
+          it.card.open = true;
+        }
       });
+
+      // Abre el acordeón del hub al elegir un juego
+      body.style.setProperty("display", "block", "important");
+      const header = hub.querySelector(".juegos-hub-header");
+      if (header) header.setAttribute("aria-expanded", "true");
+      const flecha = document.getElementById("juegosHubFlecha");
+      if (flecha) flecha.textContent = "▾";
+
+      try { localStorage.setItem("perrito2_juegos_hub_abierto", "1"); } catch (_) {}
     }
 
-    if (select && !select.dataset.barraSelectBound) {
-      select.dataset.barraSelectBound = "1";
-      select.addEventListener("change", () => {
-        setAbierto(true, true);
-      }, true);
-    }
+    // Evita que el clic en el select burbujee y cierre el acordeón
+    select.addEventListener("click", (e) => e.stopPropagation(), true);
+    select.addEventListener("mousedown", (e) => e.stopPropagation(), true);
+    select.addEventListener("change", (e) => {
+      e.stopImmediatePropagation();
+      mostrarJuego(select.value);
+    }, true);
 
-    // Estado inicial: cerrado como barra (cambia a true si quieres que inicie abierto)
-    let guardado = null;
-    try { guardado = localStorage.getItem(STORAGE_KEY); } catch (_) {}
-    setAbierto(guardado === "1", false);
+    mostrarJuego(select.value);
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => setTimeout(aplicarBarra, 160), { once: true });
+    document.addEventListener("DOMContentLoaded", () => setTimeout(sincronizarHub, 220), { once: true });
   } else {
-    setTimeout(aplicarBarra, 160);
+    setTimeout(sincronizarHub, 220);
   }
-  window.addEventListener("load", () => setTimeout(aplicarBarra, 350), { once: true });
+  window.addEventListener("load", () => setTimeout(sincronizarHub, 450), { once: true });
 })();
   
 </script>
