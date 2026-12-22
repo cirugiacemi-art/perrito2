@@ -9406,29 +9406,33 @@ function pulsarLucesNavidad(el) {
   }
 })(); 
 
-(function parcheCuentasRegresivasCompleto() {
+/////////////////////////////////////
+//CUENTA REGRESIVA PARCHE//////////
+  //////////////////////////////////
+  (function parcheCuentasRegresivasFix() {
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxXTBgJJLBtRgfdsRoks9lPAsIJWPcIxWkEumNvIpTyqbjYe4s489Mh0fdq1HJezEpgFw/exec";
-  const CACHE_KEY = "perrito2_countdowns_cache_v3";
-  const POLL_MS = 30000;
+  const CACHE_KEY = "perrito2_countdowns_cache_v4";
+  const TOMBSTONE_KEY = "perrito2_countdowns_deleted_v4";
+  const POLL_MS = 35000;
 
   window.PERRITO_SCRIPT_URL = SCRIPT_URL;
 
   let estadoCuentas = [];
   let indiceActiva = 0;
-  let aplicandoRemoto = false;
-  let timerInterval = null;
+  let guardandoRemoto = false;
+  let ultimoGuardadoMs = 0;
 
-  function leerCache() {
+  function leerJson(key, fallback) {
     try {
-      const raw = JSON.parse(localStorage.getItem(CACHE_KEY) || "[]");
-      return Array.isArray(raw) ? raw : [];
+      const v = JSON.parse(localStorage.getItem(key) || "null");
+      return v ?? fallback;
     } catch (_) {
-      return [];
+      return fallback;
     }
   }
 
-  function guardarCache(items) {
-    try { localStorage.setItem(CACHE_KEY, JSON.stringify(items)); } catch (_) {}
+  function guardarJson(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
   }
 
   function slugId(texto, idx = 0) {
@@ -9443,17 +9447,14 @@ function pulsarLucesNavidad(el) {
 
   function normalizarFechaIso(val) {
     if (!val) return "";
-    const str = String(val).trim();
-    const d = new Date(str);
+    const d = new Date(String(val).trim());
     return Number.isNaN(d.getTime()) ? "" : d.toISOString();
   }
 
   function normalizarItem(raw, idx = 0) {
     if (!raw || typeof raw !== "object") return null;
     const titulo = String(raw.titulo || raw.title || raw.nombre || raw.label || `Cuenta ${idx + 1}`).trim();
-    const fechaIso = normalizarFechaIso(
-      raw.fecha_iso || raw.fechaIso || raw.fecha || raw.targetDate || raw.date
-    );
+    const fechaIso = normalizarFechaIso(raw.fecha_iso || raw.fechaIso || raw.fecha || raw.targetDate || raw.date);
     if (!fechaIso) return null;
     const id = String(raw.id || raw.key || slugId(titulo, idx)).trim();
     return {
@@ -9468,38 +9469,38 @@ function pulsarLucesNavidad(el) {
   function normalizarLista(data) {
     const arr = Array.isArray(data)
       ? data
-      : (data && Array.isArray(data.items)
-          ? data.items
-          : (data && Array.isArray(data.countdowns) ? data.countdowns : []));
+      : (data && Array.isArray(data.items) ? data.items : (data && Array.isArray(data.countdowns) ? data.countdowns : []));
+    const tombstones = leerJson(TOMBSTONE_KEY, {});
     const mapa = new Map();
+
     arr.forEach((raw, idx) => {
       const item = normalizarItem(raw, idx);
-      if (item) mapa.set(item.id, item);
+      if (!item) return;
+      const borradaTs = tombstones[item.id] || 0;
+      const itemTs = Date.parse(item.actualizado_en || 0) || 0;
+      // Evita que un GET atrasado resucite una fecha recién borrada
+      if (borradaTs && itemTs <= borradaTs) return;
+      mapa.set(item.id, item);
     });
+
     return Array.from(mapa.values());
   }
 
   function encontrarTarjetaRegresiva() {
-    const card = document.querySelector(".regresiva-dorada-card");
-    if (card) return card;
-    const divs = Array.from(document.querySelectorAll(".card, section, div"));
-    return divs.find((el) => (el.textContent || "").includes("Cuenta Regresiva")) || null;
+    return document.querySelector(".regresiva-dorada-card")
+      || Array.from(document.querySelectorAll(".card, section, div")).find((el) => (el.textContent || "").includes("Cuenta Regresiva"))
+      || null;
   }
 
   function formatearFechaLegible(iso) {
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return "";
-    return d.toLocaleDateString("es-MX", {
-      day: "numeric",
-      month: "long",
-      year: "numeric"
-    });
+    return d.toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric" });
   }
 
   function actualizarRelojActivo() {
     const card = encontrarTarjetaRegresiva();
     if (!card || !estadoCuentas.length) return;
-
     const actual = estadoCuentas[indiceActiva] || estadoCuentas[0];
     const objetivo = new Date(actual.fecha_iso).getTime();
     if (Number.isNaN(objetivo)) return;
@@ -9510,7 +9511,7 @@ function pulsarLucesNavidad(el) {
     const mins = Math.floor((diff % 3600000) / 60000);
     const segs = Math.floor((diff % 60000) / 1000);
 
-    const nums = Array.from(card.querySelectorAll(".regresiva-num-valor"));
+    const nums = card.querySelectorAll(".regresiva-num-valor");
     if (nums.length >= 4) {
       nums[0].textContent = String(dias).padStart(2, "0");
       nums[1].textContent = String(hrs).padStart(2, "0");
@@ -9519,17 +9520,14 @@ function pulsarLucesNavidad(el) {
     }
 
     const sub = card.querySelector(".regresiva-dorada-sub");
-    if (sub) {
-      sub.textContent = `Tiempo restante para el ${formatearFechaLegible(actual.fecha_iso)}:`;
-    }
+    if (sub) sub.textContent = `Tiempo restante para el ${formatearFechaLegible(actual.fecha_iso)}:`;
   }
 
-  function renderizarChipsYReloj(items) {
-    if (!Array.isArray(items) || !items.length) return;
-    estadoCuentas = items;
+  function renderizarChips(items) {
+    estadoCuentas = items.slice();
     if (indiceActiva >= estadoCuentas.length) indiceActiva = 0;
 
-    guardarCache(estadoCuentas);
+    guardarJson(CACHE_KEY, estadoCuentas);
     window.cuentasRegresivasGlobal = estadoCuentas;
 
     const card = encontrarTarjetaRegresiva();
@@ -9537,170 +9535,140 @@ function pulsarLucesNavidad(el) {
       const primerChip = card.querySelector(".cd-chip-btn");
       const wrapChips = primerChip ? primerChip.parentElement : null;
 
-      if (wrapChips) {
-        aplicandoRemoto = true;
-        wrapChips.innerHTML = "";
+      if (wrapChips && estadoCuentas.length) {
+        const frag = document.createDocumentFragment();
         estadoCuentas.forEach((item, idx) => {
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "cd-chip-btn" + (idx === indiceActiva ? " activa" : "");
           btn.dataset.id = item.id;
-          btn.dataset.fechaIso = item.fecha_iso;
 
-          const spanTxt = document.createElement("span");
-          spanTxt.textContent = `⏳ ${item.titulo}`;
-          btn.appendChild(spanTxt);
+          const txt = document.createElement("span");
+          txt.textContent = `⏳ ${item.titulo}`;
+          btn.appendChild(txt);
 
-          if (estadoCuentas.length > 1) {
-            const del = document.createElement("span");
-            del.className = "cd-chip-del";
-            del.title = "Eliminar cuenta";
-            del.textContent = "×";
-            del.addEventListener("click", (ev) => {
-              ev.stopPropagation();
-              eliminarCuenta(item.id);
-            });
-            btn.appendChild(del);
-          }
+          // Siempre muestra la tachita para poder eliminar cualquier fecha
+          const del = document.createElement("span");
+          del.className = "cd-chip-del";
+          del.setAttribute("role", "button");
+          del.setAttribute("tabindex", "0");
+          del.title = "Eliminar fecha";
+          del.textContent = "×";
+          del.addEventListener("click", (ev) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            eliminarCuenta(item.id);
+          });
+          btn.appendChild(del);
 
           btn.addEventListener("click", () => {
             indiceActiva = idx;
-            renderizarChipsYReloj(estadoCuentas);
+            renderizarChips(estadoCuentas);
           });
 
-          wrapChips.appendChild(btn);
+          frag.appendChild(btn);
         });
-        setTimeout(() => { aplicandoRemoto = false; }, 120);
+        wrapChips.replaceChildren(frag);
       }
-    }
-
-    if (typeof window.renderizarCuentasRegresivas === "function") {
-      try { window.renderizarCuentasRegresivas(estadoCuentas); } catch (_) {}
     }
 
     actualizarRelojActivo();
     document.dispatchEvent(new CustomEvent("perrito2:countdowns-updated", { detail: estadoCuentas }));
   }
 
-  async function guardarEnSheets(items) {
-    const lista = normalizarLista(items);
-    if (!lista.length) return false;
-    guardarCache(lista);
-
+  async function enviarPost(payload) {
+    guardandoRemoto = true;
+    ultimoGuardadoMs = Date.now();
     try {
       const res = await fetch(SCRIPT_URL, {
         method: "POST",
         redirect: "follow",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({
-          action: "save_countdowns",
-          countdowns: lista
-        })
+        body: JSON.stringify(payload)
       });
-      if (!res.ok) return false;
-      const data = await res.json().catch(() => null);
-      return !(data && data.ok === false);
+      return res.ok;
     } catch (err) {
-      console.warn("[Countdowns] Error al guardar en Sheets:", err);
+      console.warn("[Countdowns] POST error:", err);
       return false;
+    } finally {
+      setTimeout(() => { guardandoRemoto = false; }, 1200);
     }
   }
 
   async function eliminarCuenta(id) {
-    const filtradas = estadoCuentas.filter((x) => x.id !== id);
-    if (!filtradas.length) return;
+    if (!id) return;
+    const tombstones = leerJson(TOMBSTONE_KEY, {});
+    tombstones[id] = Date.now();
+    guardarJson(TOMBSTONE_KEY, tombstones);
+
+    const restantes = estadoCuentas.filter((x) => x.id !== id);
+    if (!restantes.length) {
+      restantes.push({
+        id: "2027",
+        titulo: "Cuenta Regresiva 2027",
+        fecha_iso: "2027-01-01T00:00:00-06:00",
+        activa: true,
+        actualizado_en: new Date().toISOString()
+      });
+    }
+
     indiceActiva = 0;
-    renderizarChipsYReloj(filtradas);
-    await guardarEnSheets(filtradas);
+    renderizarChips(restantes);
+
+    // Intenta borrado directo en Apps Script y respalda con la lista completa
+    await enviarPost({ action: "delete_countdown", id });
+    await enviarPost({ action: "save_countdowns", countdowns: restantes });
   }
 
-  async function cargarDesdeSheets(forzarPintar = false) {
+  async function cargarDesdeSheets(forzar = false) {
+    if (guardandoRemoto) return;
+    if (!forzar && Date.now() - ultimoGuardadoMs < 5000) return;
+
     try {
       const res = await fetch(`${SCRIPT_URL}?action=get_countdowns&_=${Date.now()}`, {
         cache: "no-store",
         redirect: "follow"
       });
-      if (!res.ok) throw new Error("HTTP " + res.status);
+      if (!res.ok) return;
       const data = await res.json();
       const remotas = normalizarLista(data);
+      if (!remotas.length) return;
 
-      if (remotas.length) {
-        const firmaNueva = JSON.stringify(remotas.map((x) => [x.id, x.titulo, x.fecha_iso]));
-        const firmaActual = JSON.stringify(estadoCuentas.map((x) => [x.id, x.titulo, x.fecha_iso]));
-        if (forzarPintar || firmaNueva !== firmaActual) {
-          renderizarChipsYReloj(remotas);
-        }
-        return remotas;
+      const firmaNueva = JSON.stringify(remotas.map((x) => [x.id, x.titulo, x.fecha_iso]));
+      const firmaActual = JSON.stringify(estadoCuentas.map((x) => [x.id, x.titulo, x.fecha_iso]));
+      if (forzar || firmaNueva !== firmaActual) {
+        renderizarChips(remotas);
       }
-    } catch (err) {
-      console.warn("[Countdowns] GET falló, usando caché:", err);
-    }
-
-    const cache = normalizarLista(leerCache());
-    if (cache.length && (!estadoCuentas.length || forzarPintar)) {
-      renderizarChipsYReloj(cache);
-    }
-    return cache;
+    } catch (_) {}
   }
 
-  // Detecta si se agrega o modifica una cuenta desde un prompt/modal o input visible
-  function capturarCambiosTrasAccion() {
-    if (aplicandoRemoto) return;
-    setTimeout(async () => {
-      const card = encontrarTarjetaRegresiva();
-      if (!card) return;
-
-      const inputs = Array.from(card.querySelectorAll("input[type='date'], input[type='datetime-local'], input[type='text']"));
-      const fechaInput = inputs.find((i) => i.type === "date" || i.type === "datetime-local");
-      const textoInput = inputs.find((i) => i.type === "text" && (i.value || "").trim());
-
-      let base = estadoCuentas.length ? estadoCuentas.slice() : leerCache();
-      if (fechaInput && fechaInput.value) {
-        const iso = normalizarFechaIso(fechaInput.value);
-        const titulo = textoInput ? textoInput.value.trim() : (base[indiceActiva]?.titulo || "Nueva Cuenta");
-        if (iso) {
-          const item = normalizarItem({ id: slugId(titulo, base.length), titulo, fecha_iso: iso, activa: true });
-          const idxExistente = base.findIndex((x) => x.id === item.id);
-          if (idxExistente >= 0) base[idxExistente] = item;
-          else base.push(item);
-          indiceActiva = Math.max(0, base.findIndex((x) => x.id === item.id));
-          renderizarChipsYReloj(base);
-          await guardarEnSheets(base);
-        }
-      }
-    }, 350);
-  }
-
-  document.addEventListener("submit", (e) => {
-    const card = encontrarTarjetaRegresiva();
-    if (card && card.contains(e.target)) capturarCambiosTrasAccion();
-  }, true);
-
+  // Delegación de respaldo por si algún clic cae directo en .cd-chip-del
   document.addEventListener("click", (e) => {
-    const btn = e.target && e.target.closest ? e.target.closest("button") : null;
-    if (!btn) return;
-    const card = encontrarTarjetaRegresiva();
-    if (!card || !card.contains(btn)) return;
-    const txt = (btn.textContent || "").toLowerCase();
-    if (txt.includes("guardar") || txt.includes("agregar") || txt.includes("crear")) {
-      capturarCambiosTrasAccion();
+    const del = e.target && e.target.closest ? e.target.closest(".cd-chip-del") : null;
+    if (!del) return;
+    const chip = del.closest(".cd-chip-btn");
+    const id = chip && chip.dataset ? chip.dataset.id : "";
+    if (id) {
+      e.preventDefault();
+      e.stopPropagation();
+      eliminarCuenta(id);
     }
   }, true);
 
   window.PerritoCountdowns = {
     refresh: () => cargarDesdeSheets(true),
+    deleteId: eliminarCuenta,
     saveAll: async (items) => {
-      const lista = normalizarLista(items);
-      if (!lista.length) return false;
-      renderizarChipsYReloj(lista);
-      return guardarEnSheets(lista);
+      const limpia = normalizarLista(items);
+      if (!limpia.length) return false;
+      renderizarChips(limpia);
+      return enviarPost({ action: "save_countdowns", countdowns: limpia });
     },
     getAll: () => estadoCuentas.slice()
   };
 
-  // Arranque inicial con caché inmediata y sincronización real con Sheets
-  const inicialCache = normalizarLista(leerCache());
-  if (inicialCache.length) renderizarChipsYReloj(inicialCache);
+  const inicial = normalizarLista(leerJson(CACHE_KEY, []));
+  if (inicial.length) renderizarChips(inicial);
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", () => cargarDesdeSheets(true), { once: true });
@@ -9708,13 +9676,9 @@ function pulsarLucesNavidad(el) {
     cargarDesdeSheets(true);
   }
 
-  timerInterval = setInterval(actualizarRelojActivo, 1000);
-  setInterval(() => {
-    if (document.visibilityState === "visible") cargarDesdeSheets(false);
-  }, POLL_MS);
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") cargarDesdeSheets(false);
-  });
+  setInterval(actualizarRelojActivo, 1000);
+  setInterval(() => { if (document.visibilityState === "visible") cargarDesdeSheets(false); }, POLL_MS);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") cargarDesdeSheets(false); });
 })();
   
 </script>
