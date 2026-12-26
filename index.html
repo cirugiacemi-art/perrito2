@@ -4022,222 +4022,267 @@ div[class*="postit-green"] {
 }
 
 /* ===== HUB JUEGOS: ESTILO ARCADE ANIMADO ===== */
+/* ===== CONSOLA ARCADE HUB (ESTILO TIRO AL BLANCO) ===== */
 .hub-juego-carcasa {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(155deg, #FFFBEB 0%, #EFF6FF 48%, #FCE7F3 100%);
-  border: 2px solid #3B82F6;
   border-radius: 16px;
-  padding: 11px;
-  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  animation: hubEntradaSuave 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  padding: 10px;
+  background: linear-gradient(165deg, #DBEAFE 0%, #BFDBFE 55%, #93C5FD 100%);
+  border: 2px solid #1D4ED8;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.78), 0 6px 16px rgba(15, 23, 42, 0.16);
+  animation: consolaEntrada 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.hub-juego-carcasa::before {
-  content: "";
-  position: absolute;
-  inset: -60% -20% auto -20%;
-  height: 110%;
-  background: radial-gradient(circle, rgba(253, 224, 71, 0.28) 0%, transparent 65%);
-  pointer-events: none;
-  animation: hubBrilloAmbiente 5s ease-in-out infinite alternate;
+/* Variantes de carcasa por juego */
+#juegoPanel-ahorcado .hub-juego-carcasa {
+  background: linear-gradient(165deg, #EDE9FE 0%, #DDD6FE 55%, #C4B5FD 100%);
+  border-color: #6D28D9;
 }
 
+#juegoPanel-escapada .hub-juego-carcasa {
+  background: linear-gradient(165deg, #FEF3C7 0%, #FDE68A 55%, #FCD34D 100%);
+  border-color: #B45309;
+}
+
+#juegoPanel-carriles .hub-juego-carcasa {
+  background: linear-gradient(165deg, #CCFBF1 0%, #99F6E4 55%, #5EEAD4 100%);
+  border-color: #0F766E;
+}
+
+/* Barra superior tipo consola */
 .hub-juego-top {
-  position: relative;
-  z-index: 1;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 6px;
-  margin-bottom: 9px;
-  font-size: 0.7rem;
-  font-weight: 800;
+  margin-bottom: 8px;
+  font-size: 0.64rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: #0F172A;
 }
 
 .hub-juego-pill {
-  background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
-  color: #FDE047;
-  padding: 3px 9px;
+  background: rgba(255, 255, 255, 0.88);
+  color: #0F172A;
+  padding: 2px 8px;
   border-radius: 999px;
-  border: 1px solid rgba(253, 224, 71, 0.35);
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.22);
-  letter-spacing: 0.03em;
+  border: 1px solid rgba(15, 23, 42, 0.18);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
 }
 
+/* Pantalla / marcador tipo .tiro-marcador */
 .hub-juego-sub,
 .hub-juego-msg {
-  position: relative;
-  z-index: 1;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 800;
   color: #0F172A;
-  min-height: 20px;
+  min-height: 22px;
   margin: 7px 0;
-  padding: 4px 8px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.72);
+  padding: 5px 8px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.84);
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
+/* Botones consola con bisel inferior */
 .hub-juego-btn,
 .hub-juego-btn-sec {
-  position: relative;
-  z-index: 1;
   margin: 0 !important;
   border-radius: 10px !important;
-  font-weight: 800 !important;
-  transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease !important;
+  font-weight: 900 !important;
+  font-size: 0.78rem !important;
+  color: #FFFFFF !important;
+  transition: transform 0.12s ease, filter 0.12s ease !important;
 }
 
 .hub-juego-btn {
   width: 100%;
-  background: linear-gradient(135deg, #0284C7 0%, #2563EB 100%) !important;
-  color: #FFFFFF !important;
-  box-shadow: 0 4px 0 #1D4ED8, 0 8px 14px rgba(37, 99, 235, 0.25) !important;
+  background: linear-gradient(90deg, #7C3AED, #6D28D9) !important;
+  box-shadow: 0 3px 0 #4C1D95, 0 6px 12px rgba(109, 40, 217, 0.28) !important;
 }
 
 .hub-juego-btn-sec {
-  background: linear-gradient(135deg, #475569 0%, #334155 100%) !important;
-  color: #FFFFFF !important;
-  box-shadow: 0 4px 0 #1E293B !important;
+  background: linear-gradient(180deg, #334155, #1E293B) !important;
+  box-shadow: 0 3px 0 #0F172A !important;
 }
 
 .hub-juego-btn:hover,
 .hub-juego-btn-sec:hover {
+  filter: brightness(1.08) !important;
   transform: translateY(-1px) !important;
-  filter: brightness(1.06) !important;
 }
 
 .hub-juego-btn:active,
 .hub-juego-btn-sec:active {
   transform: translateY(2px) !important;
-  box-shadow: 0 1px 0 #1E293B !important;
 }
 
-/* ===== AHORCADO ===== */
+/* ===== AHORCADO (PANTALLA RETÍCULA) ===== */
 .ahorcado-palabra {
-  position: relative;
-  z-index: 1;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 1.18rem;
+  font-size: 1.15rem;
   font-weight: 900;
   letter-spacing: 0.18em;
-  background: #FFFFFF;
-  color: #0F172A;
-  border: 2px dashed #38BDF8;
+  color: #F8FAFC;
+  background-color: #1E1B4B;
+  background-image: linear-gradient(rgba(167, 139, 250, 0.16) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(167, 139, 250, 0.16) 1px, transparent 1px);
+  background-size: 18px 18px;
+  border: 2px solid #7C3AED;
   border-radius: 12px;
-  padding: 9px 7px;
-  box-shadow: inset 0 2px 6px rgba(2, 132, 199, 0.1);
+  padding: 10px 6px;
+  box-shadow: inset 0 0 16px rgba(15, 23, 42, 0.55);
 }
 
 .ahorcado-teclado {
-  position: relative;
-  z-index: 1;
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   gap: 4px;
-  margin: 9px 0;
+  margin: 8px 0;
 }
 
 .ahorcado-tecla {
   margin: 0 !important;
-  padding: 6px 0 !important;
-  font-size: 0.7rem !important;
+  padding: 5px 0 !important;
+  font-size: 0.68rem !important;
   font-weight: 900 !important;
-  border-radius: 8px !important;
-  background: #FFFFFF !important;
+  border-radius: 7px !important;
+  background: rgba(255, 255, 255, 0.92) !important;
   color: #0F172A !important;
-  border: 1.5px solid #CBD5E1 !important;
-  box-shadow: 0 2px 0 #CBD5E1 !important;
-  transition: transform 0.1s ease, background 0.15s ease !important;
+  border: 1.5px solid rgba(76, 29, 149, 0.35) !important;
+  box-shadow: 0 2px 0 rgba(76, 29, 149, 0.35) !important;
 }
 
 .ahorcado-tecla:hover:not(:disabled) {
-  transform: translateY(-1px) scale(1.04) !important;
-  border-color: #0284C7 !important;
-}
-
-.ahorcado-tecla:active:not(:disabled) {
-  transform: translateY(1px) !important;
+  transform: translateY(-1px) scale(1.05) !important;
 }
 
 .ahorcado-tecla.ok {
-  background: linear-gradient(135deg, #10B981 0%, #059669 100%) !important;
+  background: linear-gradient(135deg, #10B981, #059669) !important;
   color: #FFFFFF !important;
   border-color: #047857 !important;
-  box-shadow: 0 2px 0 #047857 !important;
-  animation: popAcierto 0.22s ease;
 }
 
 .ahorcado-tecla.bad {
-  background: linear-gradient(135deg, #F43F5E 0%, #E11D48 100%) !important;
+  background: linear-gradient(135deg, #EF4444, #DC2626) !important;
   color: #FFFFFF !important;
-  border-color: #BE123C !important;
+  border-color: #991B1B !important;
   opacity: 0.72;
-  animation: sacudirError 0.24s ease;
 }
 
-/* ===== CRONÓMETRO DE ESCAPADA ===== */
+/* ===== CRONÓMETRO DE ESCAPADA (LCD CONSOLA) ===== */
 .escapada-display {
-  position: relative;
-  z-index: 1;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 2.05rem;
+  font-size: 2rem;
   font-weight: 900;
-  color: #0F172A;
-  background: linear-gradient(180deg, #FFFFFF 0%, #F0F9FF 100%);
-  border: 2px solid #0EA5E9;
-  border-radius: 14px;
+  color: #FEF08A;
+  background-color: #451A03;
+  background-image: linear-gradient(rgba(251, 191, 36, 0.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(251, 191, 36, 0.14) 1px, transparent 1px);
+  background-size: 18px 18px;
+  border: 2px solid #D97706;
+  border-radius: 12px;
   padding: 12px 8px;
-  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.16), inset 0 2px 8px rgba(15, 23, 42, 0.08);
-  text-shadow: 0 2px 10px rgba(2, 132, 199, 0.22);
+  box-shadow: inset 0 0 18px rgba(15, 23, 42, 0.55);
+  text-shadow: 0 0 10px rgba(250, 204, 21, 0.45);
 }
 
-/* ===== CARRIL DE 3 CARRILES ===== */
+/* ===== CARRIL DE 3 CARRILES (ARENA ARCADE) ===== */
 .carriles-canvas {
-  position: relative;
-  z-index: 1;
   width: 100%;
   max-width: 280px;
-  height: 190px;
+  height: 182px;
   border-radius: 12px;
-  border: 2px solid #F59E0B;
-  background: linear-gradient(180deg, #0F172A 0%, #1E293B 65%, #334155 100%);
-  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.32), inset 0 0 18px rgba(245, 158, 11, 0.14);
+  border: 2px solid #0D9488;
+  background-color: #0F172A;
+  background-image: linear-gradient(rgba(94, 234, 212, 0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(94, 234, 212, 0.12) 1px, transparent 1px);
+  background-size: 20px 20px;
+  box-shadow: inset 0 0 18px rgba(2, 6, 23, 0.65);
   display: block;
   margin: 0 auto;
 }
 
 .carriles-controles {
-  position: relative;
-  z-index: 1;
   display: grid;
   grid-template-columns: 1fr 1.25fr 1fr;
   gap: 6px;
   margin-top: 8px;
 }
 
-/* ===== KEYFRAMES ===== */
-@keyframes hubEntradaSuave {
-  from { opacity: 0; transform: translateY(6px) scale(0.985); }
+@keyframes consolaEntrada {
+  from { opacity: 0; transform: translateY(5px) scale(0.985); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-@keyframes hubBrilloAmbiente {
-  0% { transform: translateX(-6%) rotate(-2deg); }
-  100% { transform: translateX(6%) rotate(2deg); }
+#juegoPanel-enarm .hub-juego-carcasa {
+  background: linear-gradient(165deg, #FFE4E6 0%, #FECDD3 55%, #FDA4AF 100%);
+  border-color: #BE123C;
 }
 
-@keyframes popAcierto {
-  0% { transform: scale(0.9); }
-  60% { transform: scale(1.14); }
-  100% { transform: scale(1); }
+.enarm-marcador {
+  display: flex;
+  justify-content: space-around;
+  font-size: 0.7rem;
+  font-weight: 900;
+  color: #0F172A;
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 8px;
+  padding: 4px 6px;
+  margin-bottom: 7px;
+  border: 1px solid rgba(15, 23, 42, 0.14);
 }
 
-@keyframes sacudirError {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-3px); }
-  75% { transform: translateX(3px); }
+.enarm-pantalla {
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #F8FAFC;
+  background-color: #1F1235;
+  background-image: linear-gradient(rgba(251, 113, 133, 0.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(251, 113, 133, 0.14) 1px, transparent 1px);
+  background-size: 18px 18px;
+  border: 2px solid #E11D48;
+  border-radius: 12px;
+  padding: 9px 8px;
+  margin-bottom: 8px;
+  text-align: left;
+  min-height: 62px;
+}
+
+.enarm-opciones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  margin-bottom: 6px;
+}
+
+.enarm-opt {
+  margin: 0 !important;
+  padding: 6px 6px !important;
+  font-size: 0.68rem !important;
+  font-weight: 800 !important;
+  border-radius: 8px !important;
+  background: rgba(255, 255, 255, 0.94) !important;
+  color: #0F172A !important;
+  border: 1.5px solid rgba(190, 18, 60, 0.35) !important;
+  box-shadow: 0 2px 0 rgba(190, 18, 60, 0.28) !important;
+}
+
+.enarm-opt.ok {
+  background: linear-gradient(135deg, #10B981, #059669) !important;
+  color: #FFFFFF !important;
+}
+
+.enarm-opt.bad {
+  background: linear-gradient(135deg, #EF4444, #B91C1C) !important;
+  color: #FFFFFF !important;
+  opacity: 0.65;
 }
     
   </style>
@@ -4874,6 +4919,7 @@ div[class*="postit-green"] {
       <option value="ahorcado">💀 Ahorcado</option>
       <option value="escapada">⏱️ Cronómetro de Escapada</option>
       <option value="carriles">🏎️ Carril de 3 Carriles</option>
+      <option value="enarm">⚡ ENARM Arcade</option>
     </select>
   </div>
 
@@ -5091,7 +5137,7 @@ div[class*="postit-green"] {
           <span>💀 Ahorcado</span>
         </div>
 
-        <div class="hub-juego-carcasa" style="margin-top: 8px;">
+        <div id="contenidoAhorcadoHub" class="hub-juego-carcasa" style="margin-top: 8px;">
           <div class="hub-juego-top">
             <span id="ahorcadoCat" class="hub-juego-pill">🎬 CINE</span>
             <span id="ahorcadoVidas">❤️❤️❤️❤️❤️❤️</span>
@@ -5113,7 +5159,7 @@ div[class*="postit-green"] {
           <span>⏱️ Cronómetro de Escapada</span>
         </div>
 
-        <div class="hub-juego-carcasa" style="margin-top: 8px;">
+        <div id="contenidoEscapadaHub" class="hub-juego-carcasa" style="margin-top: 8px;">
           <div class="hub-juego-top">
             <span class="hub-juego-pill">OBJETIVO: <span id="escapadaMeta">5.00s</span></span>
             <span class="hub-juego-pill">MEJOR: <span id="escapadaMejor">—</span></span>
@@ -5136,7 +5182,7 @@ div[class*="postit-green"] {
           <span>🏎️ Carril de 3 Carriles</span>
         </div>
 
-        <div class="hub-juego-carcasa" style="margin-top: 8px;">
+        <div id="contenidoCarrilesHub" class="hub-juego-carcasa" style="margin-top: 8px;">
           <div class="hub-juego-top">
             <span class="hub-juego-pill">DIST: <span id="carrilesDist">0 m</span></span>
             <span class="hub-juego-pill">RÉCORD: <span id="carrilesRecord">0 m</span></span>
@@ -5152,6 +5198,38 @@ div[class*="postit-green"] {
       </div>
     </div>
     <!-- FIN: Panel Juego 6 - Carril de 3 Carriles -->
+
+    <!-- INICIO: Panel Juego 7 - ENARM Arcade -->
+    <div id="juegoPanel-enarm" class="juego-hub-panel" style="display: none;">
+      <div class="card" style="text-align: center;">
+        <div class="card-title" style="justify-content: center;">
+          <span>⚡ ENARM Arcade</span>
+        </div>
+
+        <div id="contenidoEnarmHub" class="hub-juego-carcasa" style="margin-top: 8px;">
+          <div class="hub-juego-top">
+            <span id="enarmCombo" class="hub-juego-pill">🔥 Combo x1</span>
+            <span id="enarmTimer" class="hub-juego-pill">⏳ 12s</span>
+            <span id="enarmVidas">❤️❤️❤️</span>
+          </div>
+
+          <div class="enarm-marcador">
+            <span>PTS: <strong id="enarmPts">0</strong></span>
+            <span>RÉCORD: <strong id="enarmRecord">0</strong></span>
+          </div>
+
+          <div id="enarmCaso" class="enarm-pantalla">Toca "Iniciar ronda" para disparar al diagnóstico.</div>
+          <div id="enarmOpciones" class="enarm-opciones"></div>
+          <div id="enarmMsg" class="hub-juego-msg">Comodín 50/50 disponible por ronda.</div>
+
+          <div class="btn-group-row" style="margin-top: 6px;">
+            <button type="button" id="enarmBtn5050" class="hub-juego-btn-sec" onclick="usarComodinEnarm()">💡 50/50</button>
+            <button type="button" class="hub-juego-btn" style="flex: 1;" onclick="iniciarRondaEnarm()">⚡ Iniciar ronda</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- FIN: Panel Juego 7 - ENARM Arcade -->
   </div>
   <!-- FIN: juegosHubBody -->
 </div>
@@ -9542,6 +9620,8 @@ function pulsarLucesNavidad(el) {
   sincronizarAcordeon();
 })();
 
+// FIN ///////////
+
 /////////////////////////////////////////////
 // PARCHE JUEGOS //////////////////////
 /////////////////////////////////////////
@@ -9554,7 +9634,8 @@ function pulsarLucesNavidad(el) {
     { key: "tamagotchi", label: "🐶 Perrito Tamagotchi", contentId: "contenidoTamagotchiPerrito", match: /perrito tamagotchi/i },
     { key: "ahorcado", label: "💀 Ahorcado", contentId: "contenidoAhorcadoHub", match: /ahorcado/i },
     { key: "escapada", label: "⏱️ Cronómetro de Escapada", contentId: "contenidoEscapadaHub", match: /cron[oó]metro de escapada/i },
-    { key: "carriles", label: "🏎️ Carril de 3 Carriles", contentId: "contenidoCarrilesHub", match: /carril de 3 carriles/i }
+    { key: "carriles", label: "🏎️ Carril de 3 Carriles", contentId: "contenidoCarrilesHub", match: /carril de 3 carriles/i },
+    { key: "enarm", label: "⚡ ENARM Arcade", contentId: "contenidoEnarmHub", match: /enarm arcade/i }
   ];
 
   // --- AHORCADO ---
@@ -9759,6 +9840,132 @@ function pulsarLucesNavidad(el) {
     }, 30);
   };
 
+  // --- ENARM ARCADE ---
+  const CASOS_ENARM_ARCADE = [
+    { q: "32 sem, TA 165/110, cefalea y proteinuria. Manejo agudo:", opts: ["Hidralazina/Labetalol", "Captopril", "Furosemida", "Observación"], ans: 0, tip: "Emergencia hipertensiva en embarazo." },
+    { q: "RN 3 sem, vómito en proyectil no biliar y oliva palpable:", opts: ["Estenosis pilórica", "Atresia duodenal", "Invaginación", "ERGE"], ans: 0, tip: "Alcalosis metabólica hipoclorémica." },
+    { q: "Dolor FID + fiebre + rebote. Escala inicial útil:", opts: ["Alvarado", "Ranson", "Child-Pugh", "Wells"], ans: 0, tip: "Apendicitis aguda." },
+    { q: "Disnea súbita tras cirugía + taquicardia + SpO2 baja:", opts: ["TEP", "Neumotórax simple", "Asma", "Crup"], ans: 0, tip: "Angio-TC si está estable." },
+    { q: "Glucosa 420, cetonas (+), pH 7.18, K+ 4.5:", opts: ["Sol. salina + Insulina", "Bicarbonato directo", "Solo KCl", "Glucosa 5%"], ans: 0, tip: "Cetoacidosis diabética." },
+    { q: "Shock anafiláctico tras antibiótico IM. Primera medida:", opts: ["Adrenalina IM", "Loratadina VO", "Hidrocortisona VO", "Nebulización"], ans: 0, tip: "Muslo anterolateral." }
+  ];
+
+  let enarmTimer = null;
+  let enarmSeg = 12;
+  let enarmPts = 0;
+  let enarmCombo = 1;
+  let enarmVidas = 3;
+  let enarmIdx = -1;
+  let enarm5050Usado = false;
+  let enarmRecord = Number(localStorage.getItem("perrito_enarm_record") || 0);
+
+  function detenerEnarm() {
+    clearInterval(enarmTimer);
+    enarmTimer = null;
+  }
+
+  function pintarHudEnarm() {
+    const rec = document.getElementById("enarmRecord");
+    const pts = document.getElementById("enarmPts");
+    const cmb = document.getElementById("enarmCombo");
+    const tmr = document.getElementById("enarmTimer");
+    const vid = document.getElementById("enarmVidas");
+    if (rec) rec.textContent = enarmRecord;
+    if (pts) pts.textContent = enarmPts;
+    if (cmb) cmb.textContent = `🔥 Combo x${enarmCombo}`;
+    if (tmr) tmr.textContent = `⏳ ${enarmSeg}s`;
+    if (vid) vid.textContent = "❤️".repeat(Math.max(0, enarmVidas)) + "🖤".repeat(Math.max(0, 3 - enarmVidas));
+  }
+
+  function cargarCasoEnarm() {
+    detenerEnarm();
+    enarmSeg = 12;
+    enarm5050Usado = false;
+    enarmIdx = Math.floor(Math.random() * CASOS_ENARM_ARCADE.length);
+    const caso = CASOS_ENARM_ARCADE[enarmIdx];
+    const casoEl = document.getElementById("enarmCaso");
+    const cont = document.getElementById("enarmOpciones");
+    if (!casoEl || !cont) return;
+
+    casoEl.textContent = caso.q;
+    cont.innerHTML = "";
+    caso.opts.forEach((txt, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "enarm-opt";
+      b.dataset.idx = String(i);
+      b.textContent = `${["A", "B", "C", "D"][i]}. ${txt}`;
+      b.onclick = () => responderEnarm(i);
+      cont.appendChild(b);
+    });
+    pintarHudEnarm();
+    enarmTimer = setInterval(() => {
+      enarmSeg--;
+      pintarHudEnarm();
+      if (enarmSeg <= 0) responderEnarm(-1);
+    }, 1000);
+  }
+
+  function responderEnarm(idx) {
+    detenerEnarm();
+    const caso = CASOS_ENARM_ARCADE[enarmIdx];
+    const btns = Array.from(document.querySelectorAll("#enarmOpciones .enarm-opt"));
+    btns.forEach((b) => {
+      b.disabled = true;
+      const i = Number(b.dataset.idx);
+      if (i === caso.ans) b.classList.add("ok");
+      else if (i === idx) b.classList.add("bad");
+    });
+
+    const msgEl = document.getElementById("enarmMsg");
+    if (idx === caso.ans) {
+      enarmPts += 10 * enarmCombo + enarmSeg;
+      enarmCombo = Math.min(5, enarmCombo + 1);
+      if (enarmPts > enarmRecord) {
+        enarmRecord = enarmPts;
+        localStorage.setItem("perrito_enarm_record", String(enarmRecord));
+      }
+      if (msgEl) msgEl.textContent = `✅ ${caso.tip}`;
+    } else {
+      enarmVidas--;
+      enarmCombo = 1;
+      if (msgEl) msgEl.textContent = idx === -1 ? `⏰ Tiempo: ${caso.tip}` : `❌ ${caso.tip}`;
+    }
+    pintarHudEnarm();
+
+    if (enarmVidas <= 0) {
+      if (msgEl) msgEl.textContent = `💀 Fin de guardia (${enarmPts} pts). Toca Iniciar ronda.`;
+    } else {
+      setTimeout(() => {
+        if (document.getElementById("juegosHubCard")?.dataset.juegoActivo === "enarm" && enarmVidas > 0) {
+          cargarCasoEnarm();
+        }
+      }, 1400);
+    }
+  }
+
+  window.usarComodinEnarm = function usarComodinEnarm() {
+    if (enarm5050Usado || enarmIdx < 0 || !enarmTimer) return;
+    enarm5050Usado = true;
+    const ans = CASOS_ENARM_ARCADE[enarmIdx].ans;
+    const wrong = [0, 1, 2, 3].filter((i) => i !== ans).sort(() => Math.random() - 0.5).slice(0, 2);
+    document.querySelectorAll("#enarmOpciones .enarm-opt").forEach((b) => {
+      if (wrong.includes(Number(b.dataset.idx))) {
+        b.disabled = true;
+        b.style.opacity = "0.25";
+      }
+    });
+    const msgEl = document.getElementById("enarmMsg");
+    if (msgEl) msgEl.textContent = "💡 50/50 aplicado.";
+  };
+
+  window.iniciarRondaEnarm = function iniciarRondaEnarm() {
+    enarmPts = 0;
+    enarmCombo = 1;
+    enarmVidas = 3;
+    cargarCasoEnarm();
+  };
+
   function buscarCard(cfg) {
     const cont = document.getElementById(cfg.contentId);
     if (cont && cont.closest(".card")) return cont.closest(".card");
@@ -9836,6 +10043,7 @@ function pulsarLucesNavidad(el) {
       select.value = targetKey;
 
       if (targetKey !== "carriles") detenerCarriles();
+      if (targetKey !== "enarm") detenerEnarm();
 
       items.forEach((it) => {
         const activo = it.key === targetKey;
@@ -9848,6 +10056,7 @@ function pulsarLucesNavidad(el) {
       if (targetKey === "ahorcado" && !ahState.item) window.iniciarAhorcado();
       if (targetKey === "escapada") renderEscapadaMeta();
       if (targetKey === "carriles") prepararCarriles();
+      if (targetKey === "enarm") pintarHudEnarm();
     }
 
     if (!header.dataset.coexistBound) {
@@ -9903,8 +10112,7 @@ function pulsarLucesNavidad(el) {
   } else {
     setTimeout(montar, 250);
   }
-})();
-  
+})();  
 
 /////////////////////////////////////
 //CUENTA REGRESIVA PARCHE//////////
