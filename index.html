@@ -4280,9 +4280,14 @@ div[class*="postit-green"] {
   <div id="consultoriosTabla" class="consultorios-wrapper"></div>
 </div>   
 
-
 <!-- INICIO: Escalas Médicas Desplegables -->
-<div id="escalasHubBody" class="escalas-hub-body">
+<div class="card escalas-hub-card abierta" id="escalasHubCard">
+  <div class="card-title escalas-hub-header" onclick="toggleEscalasHub()" style="cursor:pointer;user-select:none;">
+    <span>📐 Escalas Médicas <small class="escalas-badge-count"></small>🚨</span>
+    <span id="escalasHubFlecha" class="escalas-flecha">▾</span>
+  </div>
+
+  <div id="escalasHubBody" class="escalas-hub-body" style="display:block;">
     <input
       type="text"
       id="escalasBuscarInput"
@@ -4313,7 +4318,9 @@ div[class*="postit-green"] {
       </table>
     </div>
   </div>
+</div>
 <!-- FIN: Escalas Médicas Desplegables -->
+
           
   </div> <!-- Cierra la Columna 1 -->
   
