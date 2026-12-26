@@ -2820,49 +2820,83 @@ div[class*="postit-green"] {
    ========================================== */
 .escalas-tabla-wrap {
   max-height: 300px;
-  overflow-y: auto;
+  overflow: auto;
   border-radius: 10px;
   border: 1.5px solid #CBD5E1;
   background: #FFFFFF;
+  -webkit-overflow-scrolling: touch;
 }
+
 .escalas-tabla {
   width: 100%;
-  border-collapse: collapse;
+  min-width: 260px;
+  border-collapse: separate;
+  border-spacing: 0;
   font-size: 0.7rem;
+  table-layout: auto;
 }
+
 .escalas-tabla thead th {
   position: sticky;
   top: 0;
-  z-index: 2;
-  background: #0F172A;
-  color: #FDE047;
+  z-index: 3;
+  background: #0F172A !important;
+  color: #FDE047 !important;
   padding: 6px 6px;
   text-align: left;
   font-weight: 800;
+  border-bottom: 1.5px solid #1E293B;
+  white-space: nowrap;
 }
+
 .escalas-tabla tbody tr.escala-fila {
   cursor: pointer;
-  border-bottom: 1px solid #E2E8F0;
+  transition: filter 0.14s ease;
 }
-.escalas-tabla tbody tr.escala-fila[data-area="URG"] { background: #FEF2F2; }
-.escalas-tabla tbody tr.escala-fila[data-area="MI"]  { background: #F0F9FF; }
-.escalas-tabla tbody tr.escala-fila[data-area="CIR"] { background: #F5F3FF; }
-.escalas-tabla tbody tr.escala-fila[data-area="GYO"] { background: #FDF2F8; }
-.escalas-tabla tbody tr.escala-fila[data-area="PED"] { background: #F0FDF4; }
-.escalas-tabla td {
+
+.escalas-tabla tbody tr.escala-fila:hover {
+  filter: brightness(0.96);
+}
+
+.escalas-tabla tbody tr.escala-fila[data-area="URG"] > td { background: #FEF2F2 !important; }
+.escalas-tabla tbody tr.escala-fila[data-area="MI"]  > td { background: #F0F9FF !important; }
+.escalas-tabla tbody tr.escala-fila[data-area="CIR"] > td { background: #F5F3FF !important; }
+.escalas-tabla tbody tr.escala-fila[data-area="GYO"] > td { background: #FDF2F8 !important; }
+.escalas-tabla tbody tr.escala-fila[data-area="PED"] > td { background: #F0FDF4 !important; }
+
+.escalas-tabla tbody tr.escala-fila > td {
   padding: 5px 6px;
-  color: #0F172A;
+  color: #0F172A !important;
   vertical-align: top;
+  border-bottom: 1px solid #E2E8F0;
+  overflow-wrap: anywhere;
 }
-.escalas-tabla td strong { font-weight: 800; }
-.escala-detalle-row { display: none; background: #FFFFFF; }
-.escala-detalle-row.open { display: table-row; }
+
+.escalas-tabla td strong {
+  font-weight: 800;
+}
+
+.escala-detalle-row {
+  display: none;
+  background: #FFFFFF;
+}
+
+.escala-detalle-row.open {
+  display: table-row;
+}
+
+.escala-detalle-row > td {
+  padding: 0;
+  background: #FFFFFF !important;
+}
+
 .escala-detalle-box {
   padding: 6px 8px;
   font-size: 0.69rem;
   line-height: 1.35;
   color: #1E293B;
   border-bottom: 1.5px solid #CBD5E1;
+  overflow-wrap: anywhere;
 }
 
     
@@ -4281,13 +4315,13 @@ div[class*="postit-green"] {
 </div>   
 
 <!-- INICIO: Escalas Médicas Desplegables -->
-<div class="card escalas-hub-card abierta" id="escalasHubCard">
+<div class="card escalas-hub-card" id="escalasHubCard">
   <div class="card-title escalas-hub-header" onclick="toggleEscalasHub()" style="cursor:pointer;user-select:none;">
-    <span>📐 Escalas Médicas <small class="escalas-badge-count"></small>🚨</span>
-    <span id="escalasHubFlecha" class="escalas-flecha">▾</span>
+    <span class="escalas-titulo-izq">📐 Escalas Médicas <small class="escalas-badge-count">108</small></span>
+    <span id="escalasHubFlecha" class="escalas-flecha">▸</span>
   </div>
 
-  <div id="escalasHubBody" class="escalas-hub-body" style="display:block;">
+  <div id="escalasHubBody" class="escalas-hub-body" style="display:none;">
     <input
       type="text"
       id="escalasBuscarInput"
@@ -4319,6 +4353,105 @@ div[class*="postit-green"] {
     </div>
   </div>
 </div>
+
+<script>
+(function initEscalasDesplegables() {
+  if (typeof window.toggleEscalasHub === "function" && Array.isArray(window.ESCALAS_MEDICAS_HUB)) {
+    return;
+  }
+
+  window.escalasAreaActiva = window.escalasAreaActiva || "ALL";
+  window.ESCALAS_MEDICAS_HUB = window.ESCALAS_MEDICAS_HUB || [
+    { area: "URG", nombre: "Glasgow (GCS)", rango: "3–15", detalle: "Ocular (1–4) + Verbal (1–5) + Motora (1–6). <= 8: vía aérea.", mnemo: "4-5-6" },
+    { area: "URG", nombre: "qSOFA", rango: "0–3", detalle: "FR >= 22, PAS <= 100, alteración mental. >= 2 riesgo sepsis.", mnemo: "22-100-M" },
+    { area: "URG", nombre: "SOFA", rango: "0–24", detalle: "Disfunción orgánica en UCI. Delta >= 2 = sepsis.", mnemo: "UCI-Δ2" },
+    { area: "URG", nombre: "NIHSS", rango: "0–42", detalle: "Déficit en EVC isquémico agudo.", mnemo: "EVC-TC" },
+    { area: "URG", nombre: "HEART", rango: "0–10", detalle: "Dolor torácico. 0–3 bajo riesgo.", mnemo: "H-E-A-R-T" },
+    { area: "MI", nombre: "CURB-65", rango: "0–5", detalle: "Confusión, Urea, FR, PA, >= 65. >= 2 hospital.", mnemo: "C-U-R-B-65" },
+    { area: "MI", nombre: "CHA₂DS₂-VASc", rango: "0–9", detalle: "ACV en FA. >= 2 H / >= 3 M anticoagular.", mnemo: "FA-ACV" },
+    { area: "MI", nombre: "Wells TEP", rango: "0–12.5", detalle: "Probabilidad de TEP. <= 4 dímero D.", mnemo: "TEP-4" },
+    { area: "MI", nombre: "NYHA", rango: "I–IV", detalle: "Clase funcional de IC.", mnemo: "I-II-III-IV" },
+    { area: "MI", nombre: "Killip", rango: "I–IV", detalle: "IC en IAM (IV = shock cardiogénico).", mnemo: "1-2-3-4" },
+    { area: "CIR", nombre: "Alvarado", rango: "0–10", detalle: "Apendicitis aguda.", mnemo: "MANTRELS" },
+    { area: "CIR", nombre: "Child-Pugh", rango: "5–15", detalle: "Hepatopatía crónica (A, B, C).", mnemo: "B-A-I-A-E" },
+    { area: "CIR", nombre: "MELD", rango: "6–40", detalle: "Mortalidad hepática a 3 meses.", mnemo: "Hígado" },
+    { area: "CIR", nombre: "ASA", rango: "1–6", detalle: "Riesgo anestésico perioperatorio.", mnemo: "1-a-6" },
+    { area: "CIR", nombre: "Mallampati", rango: "I–IV", detalle: "Vía aérea al abrir boca.", mnemo: "III-IV dif" },
+    { area: "GYO", nombre: "Bishop", rango: "0–13", detalle: "Madurez cervical para inducción.", mnemo: "C-B-C-P-D" },
+    { area: "GYO", nombre: "PUQE", rango: "3–15", detalle: "Náusea y vómito en embarazo.", mnemo: "EM-NV" },
+    { area: "GYO", nombre: "Edinburgh", rango: "0–30", detalle: "Tamizaje de depresión posparto.", mnemo: "EPDS" },
+    { area: "PED", nombre: "Apgar", rango: "0–10", detalle: "Vitalidad neonatal al 1° y 5° min.", mnemo: "A-P-G-A-R" },
+    { area: "PED", nombre: "Silverman", rango: "0–10", detalle: "Dificultad respiratoria RN (0 = mejor).", mnemo: "0-ok" },
+    { area: "PED", nombre: "FLACC", rango: "0–10", detalle: "Dolor en lactantes/no verbales.", mnemo: "F-L-A-C-C" }
+  ];
+
+  window.toggleEscalasHub = function toggleEscalasHub() {
+    const card = document.getElementById("escalasHubCard");
+    const body = document.getElementById("escalasHubBody");
+    const flecha = document.getElementById("escalasHubFlecha");
+    if (!card || !body) return;
+    const abrir = body.style.display === "none";
+    body.style.display = abrir ? "block" : "none";
+    card.classList.toggle("abierta", abrir);
+    if (flecha) flecha.textContent = abrir ? "▾" : "▸";
+    if (abrir) window.renderEscalasHub();
+  };
+
+  window.setAreaEscalas = function setAreaEscalas(area) {
+    window.escalasAreaActiva = area;
+    document.querySelectorAll("#escalasFiltros .escalas-chip").forEach((b) => {
+      b.classList.toggle("activo", b.dataset.area === area);
+    });
+    window.renderEscalasHub();
+  };
+
+  window.toggleFilaEscala = function toggleFilaEscala(idx) {
+    const row = document.getElementById("escalaDet-" + idx);
+    if (row) row.classList.toggle("open");
+  };
+
+  window.copiarEscalaHub = function copiarEscalaHub(idx, btn) {
+    const e = window.ESCALAS_MEDICAS_HUB[idx];
+    if (!e) return;
+    const txt = `${e.nombre} (${e.rango}): ${e.detalle} | ${e.mnemo}`;
+    navigator.clipboard?.writeText(txt).then(() => {
+      const prev = btn.textContent;
+      btn.textContent = "✅";
+      setTimeout(() => { btn.textContent = prev; }, 1100);
+    }).catch(() => {});
+  };
+
+  window.renderEscalasHub = function renderEscalasHub() {
+    const tbody = document.getElementById("escalasLista");
+    if (!tbody) return;
+    const q = (document.getElementById("escalasBuscarInput")?.value || "").trim().toLowerCase();
+
+    const filas = window.ESCALAS_MEDICAS_HUB
+      .map((e, idx) => ({ e, idx }))
+      .filter(({ e }) => {
+        const okArea = window.escalasAreaActiva === "ALL" || e.area === window.escalasAreaActiva;
+        const hay = `${e.nombre} ${e.rango} ${e.detalle} ${e.mnemo} ${e.area}`.toLowerCase();
+        return okArea && (!q || hay.includes(q));
+      });
+
+    tbody.innerHTML = filas.map(({ e, idx }) => `
+      <tr class="escala-fila" data-area="${e.area}" onclick="toggleFilaEscala(${idx})">
+        <td><strong>${e.nombre}</strong></td>
+        <td>${e.rango}</td>
+        <td>${e.mnemo}</td>
+      </tr>
+      <tr id="escalaDet-${idx}" class="escala-detalle-row">
+        <td colspan="3">
+          <div class="escala-detalle-box">
+            ${e.detalle}
+            <button type="button" class="escala-copy-btn" onclick="event.stopPropagation(); copiarEscalaHub(${idx}, this)">📋</button>
+          </div>
+        </td>
+      </tr>
+    `).join("") || `<tr><td colspan="3" style="text-align:center;color:#64748B;padding:8px;">Sin coincidencias.</td></tr>`;
+  };
+})();
+</script>
 <!-- FIN: Escalas Médicas Desplegables -->
 
           
@@ -8481,16 +8614,100 @@ function escanearSubdirector() {
 ///////////// ESCALAS ////////////////
 //////////////////////////////////////
 
+window.escalasAreaActiva = window.escalasAreaActiva || "ALL";
+
+function escapeHtmlEscalas(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function toggleEscalasHub() {
+  const card = document.getElementById("escalasHubCard");
+  const body = document.getElementById("escalasHubBody");
+  const flecha = document.getElementById("escalasHubFlecha");
+  if (!card || !body) return;
+
+  const estaOculto = body.style.display === "none" || getComputedStyle(body).display === "none";
+  body.style.display = estaOculto ? "block" : "none";
+  card.classList.toggle("abierta", estaOculto);
+  if (flecha) flecha.textContent = estaOculto ? "▾" : "▸";
+  if (estaOculto) renderEscalasHub();
+}
+
+function setAreaEscalas(area) {
+  window.escalasAreaActiva = area || "ALL";
+  document.querySelectorAll("#escalasFiltros .escalas-chip").forEach((btn) => {
+    btn.classList.toggle("activo", btn.dataset.area === window.escalasAreaActiva);
+  });
+  renderEscalasHub();
+}
+
+function filtrarEscalasHub() {
+  renderEscalasHub();
+}
+
+function copiarEscalaHub(idx, btn) {
+  const lista = window.ESCALAS_MEDICAS_HUB;
+  const e = Array.isArray(lista) ? lista[idx] : null;
+  if (!e) return;
+
+  const texto = `${e.nombre} (${e.rango}): ${e.detalle} | Mnemo: ${e.mnemo}`;
+  const confirmar = () => {
+    if (!btn) return;
+    const prev = btn.textContent;
+    btn.textContent = "✅ Copiado";
+    clearTimeout(btn._copyTimer);
+    btn._copyTimer = setTimeout(() => {
+      btn.textContent = prev;
+    }, 1200);
+  };
+
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+    navigator.clipboard.writeText(texto).then(confirmar).catch(() => copiaFallback(texto, confirmar));
+  } else {
+    copiaFallback(texto, confirmar);
+  }
+}
+
+function copiaFallback(texto, cb) {
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = texto;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+    if (cb) cb();
+  } catch (_) {}
+}
+
 function renderEscalasHub() {
   const tbody = document.getElementById("escalasLista");
-  if (!tbody || !Array.isArray(window.ESCALAS_MEDICAS_HUB)) return;
+  const lista = window.ESCALAS_MEDICAS_HUB;
+  if (!tbody) return;
 
-  const q = (document.getElementById("escalasBuscarInput")?.value || "").trim().toLowerCase();
-  const filtradas = ESCALAS_MEDICAS_HUB
+  if (!Array.isArray(lista)) {
+    tbody.innerHTML = `<tr><td colspan="3" style="text-align:center;color:#64748B;padding:10px;">Cargando escalas...</td></tr>`;
+    return;
+  }
+
+  const input = document.getElementById("escalasBuscarInput");
+  const q = (input && typeof input.value === "string" ? input.value : "").trim().toLowerCase();
+  const areaActiva = window.escalasAreaActiva || "ALL";
+
+  const filtradas = lista
     .map((e, idx) => ({ e, idx }))
     .filter(({ e }) => {
-      const okArea = escalasAreaActiva === "ALL" || e.area === escalasAreaActiva;
-      const texto = `${e.nombre} ${e.rango} ${e.detalle} ${e.mnemo} ${e.area}`.toLowerCase();
+      if (!e) return false;
+      const okArea = areaActiva === "ALL" || e.area === areaActiva;
+      const texto = `${e.nombre || ""} ${e.rango || ""} ${e.detalle || ""} ${e.mnemo || ""} ${e.area || ""}`.toLowerCase();
       return okArea && (!q || texto.includes(q));
     });
 
@@ -8499,21 +8716,29 @@ function renderEscalasHub() {
     return;
   }
 
-  tbody.innerHTML = filtradas.map(({ e, idx }) => `
-    <tr class="escala-fila" data-area="${e.area}" onclick="toggleFilaEscala(${idx})">
-      <td><strong>${e.nombre}</strong></td>
-      <td>${e.rango}</td>
-      <td>${e.mnemo}</td>
-    </tr>
-    <tr id="escalaDet-${idx}" class="escala-detalle-row">
-      <td colspan="3">
-        <div class="escala-detalle-box">
-          ${e.detalle}
-          <button type="button" class="escala-copy-btn" onclick="event.stopPropagation(); copiarEscalaHub(${idx}, this)">📋 Copiar</button>
-        </div>
-      </td>
-    </tr>
-  `).join("");
+  tbody.innerHTML = filtradas.map(({ e, idx }) => {
+    const area = escapeHtmlEscalas(e.area || "MI");
+    const nombre = escapeHtmlEscalas(e.nombre || "");
+    const rango = escapeHtmlEscalas(e.rango || "");
+    const mnemo = escapeHtmlEscalas(e.mnemo || "");
+    const detalle = escapeHtmlEscalas(e.detalle || "");
+
+    return `
+      <tr class="escala-fila" data-area="${area}" onclick="toggleFilaEscala(${idx})">
+        <td><strong>${nombre}</strong></td>
+        <td>${rango}</td>
+        <td>${mnemo}</td>
+      </tr>
+      <tr id="escalaDet-${idx}" class="escala-detalle-row">
+        <td colspan="3">
+          <div class="escala-detalle-box">
+            ${detalle}
+            <button type="button" class="escala-copy-btn" onclick="event.stopPropagation(); copiarEscalaHub(${idx}, this)">📋 Copiar</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join("");
 }
 
 function toggleFilaEscala(idx) {
@@ -8521,13 +8746,24 @@ function toggleFilaEscala(idx) {
   if (row) row.classList.toggle("open");
 }
 
-document.addEventListener("DOMContentLoaded", () => {
+function initEscalasHubSeguro() {
   const body = document.getElementById("escalasHubBody");
   const card = document.getElementById("escalasHubCard");
-  if (body && body.style.display === "none") body.style.display = "block";
-  if (card) card.classList.add("abierta");
-  renderEscalasHub();
-});
+  const flecha = document.getElementById("escalasHubFlecha");
+  if (!body || !card) return;
+
+  // Respeta el estado desplegable inicial (si está oculto, lo mantiene cerrado hasta el clic)
+  const estaAbierto = body.style.display !== "none" && getComputedStyle(body).display !== "none";
+  card.classList.toggle("abierta", estaAbierto);
+  if (flecha) flecha.textContent = estaAbierto ? "▾" : "▸";
+  if (estaAbierto) renderEscalasHub();
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initEscalasHubSeguro, { once: true });
+} else {
+  initEscalasHubSeguro();
+}
   
 ///////////////////////////////////////////////////////////////
 ///////////// FIN ESCALAS Y SCRIPT PRINCIPAL //////////////////
