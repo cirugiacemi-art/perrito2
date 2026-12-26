@@ -9840,14 +9840,58 @@ function pulsarLucesNavidad(el) {
     }, 30);
   };
 
-  // --- ENARM ARCADE ---
+// --- ENARM ARCADE (50 CASOS) ---
   const CASOS_ENARM_ARCADE = [
     { q: "32 sem, TA 165/110, cefalea y proteinuria. Manejo agudo:", opts: ["Hidralazina/Labetalol", "Captopril", "Furosemida", "Observación"], ans: 0, tip: "Emergencia hipertensiva en embarazo." },
     { q: "RN 3 sem, vómito en proyectil no biliar y oliva palpable:", opts: ["Estenosis pilórica", "Atresia duodenal", "Invaginación", "ERGE"], ans: 0, tip: "Alcalosis metabólica hipoclorémica." },
     { q: "Dolor FID + fiebre + rebote. Escala inicial útil:", opts: ["Alvarado", "Ranson", "Child-Pugh", "Wells"], ans: 0, tip: "Apendicitis aguda." },
     { q: "Disnea súbita tras cirugía + taquicardia + SpO2 baja:", opts: ["TEP", "Neumotórax simple", "Asma", "Crup"], ans: 0, tip: "Angio-TC si está estable." },
     { q: "Glucosa 420, cetonas (+), pH 7.18, K+ 4.5:", opts: ["Sol. salina + Insulina", "Bicarbonato directo", "Solo KCl", "Glucosa 5%"], ans: 0, tip: "Cetoacidosis diabética." },
-    { q: "Shock anafiláctico tras antibiótico IM. Primera medida:", opts: ["Adrenalina IM", "Loratadina VO", "Hidrocortisona VO", "Nebulización"], ans: 0, tip: "Muslo anterolateral." }
+    { q: "Shock anafiláctico tras antibiótico IM. Primera medida:", opts: ["Adrenalina IM", "Loratadina VO", "Hidrocortisona VO", "Nebulización"], ans: 0, tip: "Muslo anterolateral." },
+    { q: "Embarazo 38 sem, sangrado rojo brillante indoloro:", opts: ["Placenta previa", "Desprendimiento", "Rotura uterina", "Vasa previa"], ans: 0, tip: "No hacer tacto vaginal." },
+    { q: "Sangrado oscuro + dolor constante + hipertonía uterina:", opts: ["DPPNI", "Placenta previa", "Amenaza aborto", "Cervicitis"], ans: 0, tip: "Urgencia obstétrica." },
+    { q: "Lactante 6m, llanto intermitente + heces en grosella:", opts: ["Invaginación", "Estenosis pilórica", "Apendicitis", "Fisura anal"], ans: 0, tip: "Signo de la dona en USG." },
+    { q: "Fiebre + tos perruna + estridor inspiratorio:", opts: ["Laringotraqueítis", "Epiglotitis", "Bronquiolitis", "Asma"], ans: 0, tip: "Dexametasona VO/IM." },
+    { q: "Fiebre alta + babeo + posición trípode:", opts: ["Epiglotitis", "Crup viral", "Faringitis", "Coqueluche"], ans: 0, tip: "Asegurar vía aérea primero." },
+    { q: "Faringoamigdalitis estreptocócica. Antibiótico de elección:", opts: ["Penicilina V/Benzatínica", "Azitromicina", "TMP-SMX", "Ciprofloxacino"], ans: 0, tip: "Previene fiebre reumática." },
+    { q: "Neumonía adquirida en comunidad ambulatoria sin comorbilidad:", opts: ["Amoxicilina", "Vancomicina", "Meropenem", "Linezolid"], ans: 0, tip: "Primera línea en esquemas base." },
+    { q: "Tuberculosis pulmonar. Esquema inicial intensivo:", opts: ["HRZE (2 meses)", "Solo isoniazida", "Rifampicina 10 días", "Levofloxacino"], ans: 0, tip: "Fase intensiva de 4 fármacos." },
+    { q: "DM2 con ERC y albuminuria. Nefroprotector inicial:", opts: ["IECA o ARA-II", "AINE", "Furosemida", "Espironolactona"], ans: 0, tip: "Reduce presión intraglomerular." },
+    { q: "Crisis asmática grave sin respuesta a SABA inicial:", opts: ["Corticoide sistémico", "Antibiótico", "Antihistamínico", "Mucolítico"], ans: 0, tip: "Acelera resolución inflamatoria." },
+    { q: "EPOC exacerbado con retención de CO2 y somnolencia:", opts: ["VMNI (BiPAP)", "Oxígeno alto flujo 15L", "Salbutamol IV", "Teofilina"], ans: 0, tip: "Evita hipercapnia mayor." },
+    { q: "IAM con elevación del ST (<12 h). Terapia ideal:", opts: ["ICP primaria", "Aspirina sola", "Digoxina", "Captopril"], ans: 0, tip: "Reperfusión mecánica oportuna." },
+    { q: "Fibrilación auricular con inestabilidad hemodinámica:", opts: ["Cardioversión eléctrica", "Digoxina VO", "Observación", "Aspirina"], ans: 0, tip: "Descarga sincronizada." },
+    { q: "Insuficiencia cardiaca FEVI reducida. Pilar básico:", opts: ["ARNI/IECA + BB + ARM + iSGLT2", "Verapamilo", "Amlodipino", "Hidralazina sola"], ans: 0, tip: "Cuádruple terapia." },
+    { q: "Pancreatitis aguda leve. Manejo inicial clave:", opts: ["Hidratación + analgesia", "Antibiótico profiláctico", "Cirugía inmediata", "NP total día 1"], ans: 0, tip: "Soporte y nutrición temprana." },
+    { q: "Colecistitis aguda confirmada. Tratamiento definitivo:", opts: ["Colecistectomía lap.", "Solo ursodesoxicólico", "CPRE diagnóstica", "Ayuno 2 semanas"], ans: 0, tip: "De preferencia temprana." },
+    { q: "Colangitis aguda (Charcot/Reynolds). Conducta:", opts: ["ATB + descompresión biliar", "Observación", "Paracetamol solo", "Enema"], ans: 0, tip: "CPRE o drenaje urgente." },
+    { q: "Hemorragia digestiva alta variceal. Fármaco inicial:", opts: ["Octreótido/Terlipresina", "Omeprazol solo", "Ketorolaco", "Metoclopramida"], ans: 0, tip: "Más ATB profiláctico y ligadura." },
+    { q: "Úlcera péptica perforada. Hallazgo radiológico típico:", opts: ["Neumoperitoneo", "Nivel hidroaéreo en colon", "Calcificación renal", "Ileo biliar"], ans: 0, tip: "Radiografía de tórax de pie." },
+    { q: "Trauma cerrado de abdomen inestable. Paso clave:", opts: ["Laparotomía exploradora", "TAC contrastada", "Observación 24 h", "Colonoscopia"], ans: 0, tip: "Control de daños si aplica." },
+    { q: "Neumotórax a tensión. Manejo inmediato:", opts: ["Descompresión con aguja", "Esperar RX tórax", "Nebulización", "CPAP"], ans: 0, tip: "Luego sonda endopleural." },
+    { q: "Fractura expuesta. Primera medida hospitalaria:", opts: ["ATB IV + lavado/desbridar", "Yeso cerrado", "Fisioterapia", "Tracción cutánea"], ans: 0, tip: "Profilaxis antitetánica también." },
+    { q: "EVC isquémico agudo (ventana <4.5 h). Estudio previo:", opts: ["TC craneal simple", "RM funcional", "Punción lumbar", "EEG"], ans: 0, tip: "Descarta sangrado." },
+    { q: "Crisis convulsiva activa >5 min. Primera línea:", opts: ["Benzodiacepina IV/IM", "Fenitoína VO", "Carbamazepina", "Manitol"], ans: 0, tip: "Lorazepam o diazepam." },
+    { q: "Meningitis bacteriana sospechada. Inicio empírico:", opts: ["Ceftriaxona + Vancomicina", "Aciclovir solo", "Fluconazol", "Amoxicilina VO"], ans: 0, tip: "Con dexametasona si aplica." },
+    { q: "Hipoglucemia sintomática consciente. Manejo:", opts: ["Glucosa VO 15-20 g", "Insulina NPH", "Bicarbonato", "Furosemida"], ans: 0, tip: "Regla 15/15." },
+    { q: "Hiperkalemia severa con cambios en ECG:", opts: ["Gluconato de calcio IV", "Espironolactona", "KCl oral", "Solución glucosada sola"], ans: 0, tip: "Estabiliza membrana miocárdica." },
+    { q: "Hiponatremia sintomática grave. Tratamiento:", opts: ["SS hipertónica 3%", "Restricción hídrica sola", "Tiazidas", "Manitol"], ans: 0, tip: "Corrección controlada." },
+    { q: "Cistitis aguda no complicada en mujer. Opción:", opts: ["Nitrofurantoína/Fosfomicina", "Vancomicina", "Gentamicina IM", "Linezolid"], ans: 0, tip: "Esquema corto." },
+    { q: "Pielonefritis aguda con vómito. Conducta:", opts: ["Hospitalizar + ATB IV", "Solo analgésicos", "Arándano", "Sonda Foley rutinaria"], ans: 0, tip: "Urocultivo y hemocultivos." },
+    { q: "Cólico renal agudo. Analgesia inicial:", opts: ["AINE IV/IM", "Antibiótico", "Insulina", "Atropina"], ans: 0, tip: "Control del dolor primero." },
+    { q: "Infección de vías urinarias en embarazo. Evitar:", opts: ["Quinolonas y tetraciclinas", "Cefalexina", "Amoxicilina", "Fosfomicina"], ans: 0, tip: "Riesgo fetal/teratogénico." },
+    { q: "Eclampsia (convulsiones en embarazo). Fármaco:", opts: ["Sulfato de magnesio", "Fenobarbital", "Levetiracetam", "Nifedipino"], ans: 0, tip: "Prevención y control de crisis." },
+    { q: "Hemorragia posparto por atonía. Primer fármaco:", opts: ["Oxitocina", "Warfarina", "Heparina", "Atropina"], ans: 0, tip: "Masaje uterino + uterotónicos." },
+    { q: "Aborto séptico. Conducta prioritaria:", opts: ["ATB IV + evacuación uterina", "Solo reposo", "Estrógenos", "Espera 7 días"], ans: 0, tip: "Estabilización hemodinámica." },
+    { q: "Mastitis lactacional. Manejo base:", opts: ["Drenaje/lactancia + ATB", "Suspender lactancia", "Compresas frías 48 h", "Cabestrillo"], ans: 0, tip: "Dicloxacilina o cefalexina." },
+    { q: "RN con ictericia a las 12 h de vida. Sospecha:", opts: ["Hemólisis / incompatibilidad", "Ictericia fisiológica", "Leche materna tardía", "Estreñimiento"], ans: 0, tip: "Siempre patológica <24 h." },
+    { q: "Deshidratación grave en lactante. Paso 1:", opts: ["Bolo cristaloide IV", "SRO por cucharita", "Loperamida", "Ayuno absoluto"], ans: 0, tip: "Plan C de rehidratación." },
+    { q: "Otitis media aguda en niño. Elección:", opts: ["Amoxicilina (alta dosis)", "Ciprofloxacino VO", "Clindamicina tópica", "Ibuprofeno solo"], ans: 0, tip: "Cubre neumococo resistente." },
+    { q: "Escabiasis familiar. Tratamiento clave:", opts: ["Permetrina 5% a contactos", "Aciclovir", "Mupirocina", "Ketoconazol"], ans: 0, tip: "Lavado de ropa y sábanas." },
+    { q: "Celulitis purulenta / absceso cutáneo. Base:", opts: ["Incisión y drenaje", "Solo compresas", "Antifúngico", "Corticoide tópico"], ans: 0, tip: "Más cobertura según gravedad." },
+    { q: "Anafilaxia/urticaria por AINE. Siguiente paso:", opts: ["Evitar el grupo farmacológico", "Repetir dosis baja", "Solo vitamina C", "Nada"], ans: 0, tip: "Documentar alergia." },
+    { q: "Trombosis venosa profunda confirmada. Inicio:", opts: ["Anticoagulación", "Antibiótico", "Masaje en pantorrilla", "Diurético"], ans: 0, tip: "HBPM/ACOD o HNF." },
+    { q: "Paro cardiorrespiratorio. Prioridad absoluta:", opts: ["RCP alta calidad + DEA", "Canalizar vía primero", "Pedir RX", "Gasometría"], ans: 0, tip: "Compresiones sin pausas." }
   ];
 
   let enarmTimer = null;
