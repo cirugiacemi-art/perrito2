@@ -4124,53 +4124,7 @@ details.subesp-acordeon[open] .subesp-grid {
   white-space: nowrap;
 }
 
-/* === AJUSTE BOTONES + DESGLOSE SUAVE (CUENTAS Y JUEGOS) · CSS === */
-:root {
-  --ease-suave: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-rebote: cubic-bezier(0.34, 1.52, 0.64, 1);
-}
 
-/* Movimiento marcado al pasar por botones (excluyendo zonas protegidas) */
-.card button:not(.conversor-btn),
-.btn-filtro-esp,
-.mip-chat-chip {
-  transition:
-    transform 0.2s var(--ease-rebote),
-    box-shadow 0.2s var(--ease-suave),
-    filter 0.16s ease;
-}
-.card button:not(.conversor-btn):hover,
-.btn-filtro-esp:hover,
-.mip-chat-chip:hover {
-  transform: translateY(-3px) scale(1.05) rotate(-0.8deg);
-  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.2);
-  filter: brightness(1.06);
-}
-.user-card button:hover {
-  transform: translateX(3px) translateY(-2px) scale(1.05);
-}
-.card button:not(.conversor-btn):active,
-.btn-filtro-esp:active,
-.mip-chat-chip:active {
-  transform: translateY(0) scale(0.96);
-}
-
-/* Desglose suavizado para Agregar/Editar Cuenta y Juegos */
-.desglose-suave-activo {
-  animation: desgloseSuave 0.34s var(--ease-suave) both;
-  transform-origin: top center;
-}
-@keyframes desgloseSuave {
-  0% {
-    opacity: 0;
-    transform: translateY(-10px) scale(0.985);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}    
-    
   </style>
   
 </head>
@@ -10439,71 +10393,6 @@ function escanearSubdirector() {
   programarContador();
 })();
 
-/* === DESGLOSE SUAVE PARA AGREGAR/EDITAR CUENTA Y JUEGOS · JS === */
-(function suavizarDesglosesPerrito2() {
-  function esZonaProtegida(el) {
-    return Boolean(
-      el.closest?.(
-        "header, [id*='dtmf' i], [class*='dtmf' i], " +
-        "[id*='sub-tracker' i], [class*='sub-tracker' i], [id*='subtracker' i], [class*='subtracker' i], " +
-        "[class*='mip-chat' i], [id*='chat' i][class*='mip' i], " +
-        "[id*='cuenta' i][id*='regresiva' i], [class*='cuenta-regresiva' i], " +
-        "[id*='reconocimiento' i], [class*='reconocimiento' i]"
-      )
-    );
-  }
-
-  function esBloqueCuentaOJuego(el) {
-    if (!el || esZonaProtegida(el)) return false;
-    const firma = `${el.id || ""} ${el.className || ""} ${el.textContent?.slice(0, 80) || ""}`.toLowerCase();
-    return /agregar|editar|cuenta|juego|juegos-hub|hub/.test(firma);
-  }
-
-  function animarDesglose(el) {
-    if (!esBloqueCuentaOJuego(el)) return;
-    el.classList.remove("desglose-suave-activo");
-    void el.offsetWidth;
-    el.classList.add("desglose-suave-activo");
-  }
-
-  document.addEventListener("click", (e) => {
-    const trigger = e.target.closest("button, [role='button'], summary, a");
-    if (!trigger || esZonaProtegida(trigger)) return;
-    const txt = (trigger.textContent || "").toLowerCase();
-    if (!/agregar|editar|cuenta|juego/.test(txt)) return;
-
-    setTimeout(() => {
-      document
-        .querySelectorAll(".juegos-hub, [id*='juego' i], [class*='juego' i], [id*='cuenta' i][id*='form' i], [class*='form-cuenta' i], details[open]")
-        .forEach((el) => {
-          const st = getComputedStyle(el);
-          if (st.display !== "none" && st.visibility !== "hidden" && el.offsetHeight > 0) {
-            animarDesglose(el);
-          }
-        });
-    }, 30);
-  });
-
-  const obs = new MutationObserver((mutations) => {
-    for (const m of mutations) {
-      const el = m.target;
-      if (!(el instanceof HTMLElement) || esZonaProtegida(el)) continue;
-
-      if (m.type === "attributes" && (m.attributeName === "style" || m.attributeName === "class" || m.attributeName === "open")) {
-        const st = getComputedStyle(el);
-        if (st.display !== "none" && el.offsetHeight > 0 && esBloqueCuentaOJuego(el)) {
-          animarDesglose(el);
-        }
-      }
-    }
-  });
-
-  obs.observe(document.body, {
-    subtree: true,
-    attributes: true,
-    attributeFilter: ["style", "class", "open"]
-  });
-})();  
 
 </script>
 </body>
