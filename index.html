@@ -3975,7 +3975,7 @@ div[class*="postit-green"] {
     /* === PARCHE COMPLETO PERRITO 2 · CSS === */
     /* === PARCHE COMPLETO PERRITO 2 · CSS === */
 /* === PARCHE LIMPIO PERRITO 2 · CSS === */
-/* === PARCHE PERRITO 2 · CSS (LATERALES INTACTOS + DESTELLO EN LABS/MAYÚSCULAS) === */
+/* === PARCHE FINAL PERRITO 2 · CSS (CHAT/FOTOS Y SUB-TRACKER INTACTOS) === */
 :root {
   --ease-organico: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-rebote: cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -3983,22 +3983,17 @@ div[class*="postit-green"] {
   --halo-dia-suave: rgba(22, 163, 74, 0.28);
 }
 
-/* Proteger barras/pestañas laterales para que NO se vayan abajo */
-aside,
-[class*="sidebar" i],
-[class*="drawer" i],
-[class*="pestana" i],
-[class*="tab-lateral" i],
-[class*="chat-mips" i],
+/* Proteger por completo DtMF (Chat y Fotos) y SUB-TRACKER */
+[id*="dtmf" i],
 [class*="dtmf" i],
+[id*="sub-tracker" i],
 [class*="sub-tracker" i],
-[id*="chat" i][style*="fixed"],
-[id*="dtmf" i][style*="fixed"] {
-  transform: none !important;
+[id*="subtracker" i],
+[class*="subtracker" i] {
   animation: none !important;
 }
 
-/* Header: conserva paleta diaria + brillo sutil al pasar el cursor */
+/* Header: conserva color diario + brillo sutil al pasar el cursor */
 header {
   position: relative;
   overflow: hidden;
@@ -4069,8 +4064,8 @@ body > div > img[alt="PERRITO 2"]:hover {
     0 12px 26px rgba(15, 23, 42, 0.14) !important;
 }
 
-/* Despliegue dinámico y liviano en acordeones */
-details[open] > *:not(summary),
+/* Despliegue dinámico y liviano en acordeones (solo dentro de .card) */
+.card details[open] > *:not(summary),
 details.subesp-acordeon[open] .subesp-grid {
   animation: acordeonLiviano 0.24s var(--ease-organico) both;
 }
@@ -4087,92 +4082,53 @@ details.subesp-acordeon[open] .subesp-grid {
   }
 }
 
-/* Movimiento marcado en botones (EXCLUYENDO Labs, MAYUSCULAS y barras laterales) */
-button:not(.conversor-btn):not([id*="lab" i]):not([class*="lab" i]):not([onclick*="lab" i]):not([onclick*="mayus" i]):not([onclick*="minus" i]):not([onclick*="capital" i]):not([onclick*="justif" i]):not(aside *):not([class*="lateral" i] *),
+/* Movimiento marcado en botones principales y filtros */
+.card button:not(.conversor-btn),
 .btn-filtro-esp,
 .mip-chat-chip {
   position: relative;
   overflow: hidden;
-  will-change: transform, box-shadow;
   transition:
     transform 0.22s var(--ease-rebote),
     box-shadow 0.22s var(--ease-organico),
     filter 0.18s ease !important;
 }
-
-button:not(.conversor-btn):not([id*="lab" i]):not([class*="lab" i]):not([onclick*="lab" i]):not([onclick*="mayus" i]):not([onclick*="minus" i]):not([onclick*="capital" i]):not([onclick*="justif" i]):not(aside *):not([class*="lateral" i] *):hover,
+.card button:not(.conversor-btn):hover,
 .btn-filtro-esp:hover,
 .mip-chat-chip:hover {
   transform: translateY(-4px) scale(1.06) rotate(-1deg) !important;
   box-shadow: 0 10px 22px rgba(15, 23, 42, 0.24), 0 0 0 2px rgba(255, 255, 255, 0.45) !important;
   filter: brightness(1.08);
 }
-
 .user-card button:hover {
   transform: translateX(4px) translateY(-2px) scale(1.06) !important;
 }
 
-button:not(.conversor-btn):not([id*="lab" i]):not([class*="lab" i]):not(aside *)::after,
-.btn-filtro-esp::after,
-.mip-chat-chip::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: -120%;
-  width: 60%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.36), transparent);
-  transform: skewX(-22deg);
-  transition: left 0.42s var(--ease-organico);
-  pointer-events: none;
-}
-
-button:not(.conversor-btn):not([id*="lab" i]):not([class*="lab" i]):not(aside *):hover::after,
-.btn-filtro-esp:hover::after,
-.mip-chat-chip:hover::after {
-  left: 145%;
-}
-
-button:not(.conversor-btn):not([id*="lab" i]):not([class*="lab" i]):not(aside *):active,
-.btn-filtro-esp:active,
-.mip-chat-chip:active {
-  transform: translateY(0) scale(0.94) !important;
-}
-
-/* Destello pequeño en botones de Labs y Mayúsculas/Minúsculas al pasar el cursor */
+/* Destello pequeño en Labs y Mayúsculas/Minúsculas */
 .conversor-btn,
-button[id*="lab" i],
-button[class*="lab" i],
-button[onclick*="lab" i],
-button[onclick*="mayus" i],
-button[onclick*="minus" i],
-button[onclick*="capital" i],
-button[onclick*="justif" i] {
+[class*="lab" i] button,
+[id*="lab" i] button {
   position: relative;
   overflow: hidden;
 }
 .conversor-btn::after,
-button[id*="lab" i]::after,
-button[class*="lab" i]::after,
-button[onclick*="mayus" i]::after,
-button[onclick*="minus" i]::after {
+[class*="lab" i] button::after,
+[id*="lab" i] button::after {
   content: "";
   position: absolute;
   top: 0;
-  left: -110%;
-  width: 48%;
+  left: -115%;
+  width: 52%;
   height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
   transform: skewX(-20deg);
-  transition: left 0.38s var(--ease-organico);
+  transition: left 0.36s var(--ease-organico);
   pointer-events: none;
 }
 .conversor-btn:hover::after,
-button[id*="lab" i]:hover::after,
-button[class*="lab" i]:hover::after,
-button[onclick*="mayus" i]:hover::after,
-button[onclick*="minus" i]:hover::after {
-  left: 140%;
+[class*="lab" i] button:hover::after,
+[id*="lab" i] button:hover::after {
+  left: 145%;
 }
 
 /* Tooltip con destello pequeño para Labs y Mayúsculas/Minúsculas */
@@ -4182,12 +4138,12 @@ button[onclick*="minus" i]:hover::after {
   pointer-events: none;
   padding: 5px 10px;
   border-radius: 9px;
-  background: rgba(15, 23, 42, 0.94);
+  background: rgba(15, 23, 42, 0.95);
   color: #FFFFFF;
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.28);
   font-size: 0.72rem;
   font-weight: 700;
-  box-shadow: 0 6px 18px rgba(2, 6, 23, 0.28), 0 0 10px rgba(255, 255, 255, 0.16);
+  box-shadow: 0 6px 18px rgba(2, 6, 23, 0.3), 0 0 12px rgba(255, 255, 255, 0.2);
   opacity: 0;
   transform: translate(-50%, calc(-100% - 6px)) scale(0.95);
   transition: opacity 0.14s var(--ease-organico), transform 0.14s var(--ease-organico);
@@ -4226,7 +4182,7 @@ button[onclick*="minus" i]:hover::after {
   white-space: nowrap;
 }
 
-/* Mantener ocultos tooltips heredados del resto de botones */
+/* Ocultar tooltips heredados */
 .ui-tip-botones,
 .ui-tip-flotante,
 .logo-tip-flotante {
@@ -10358,11 +10314,11 @@ function escanearSubdirector() {
   ///////////////////// PARCHE DISEÑO   /////////////////////////////
   /////////////////////////////////////////////////////////////////////////////////////////////
   
-/* === PARCHE PERRITO 2 · JS (LATERALES INTACTOS + TOOLTIP DESTELLO EN LABS/MAYÚSCULAS) === */
-(function parchePerrito2() {
+/* === PARCHE FINAL PERRITO 2 · JS (CHAT/FOTOS Y SUB-TRACKER INTACTOS) === */
+(function parcheFinalPerrito2() {
   const header = document.querySelector("header");
 
-  // 1. Sincronizar halo del cuadro activo con la paleta del día + brillo en header
+  // 1. Halo del cuadro activo con la paleta del día + brillo en header
   function syncHaloDia() {
     const root = document.documentElement;
     const hBg = header ? getComputedStyle(header).backgroundColor : "";
@@ -10400,17 +10356,14 @@ function escanearSubdirector() {
   let objetivoLab = null;
 
   function esBotonLabOMayus(el) {
-    return Boolean(
-      el.matches?.(
-        ".conversor-btn, button[id*='lab' i], button[class*='lab' i], button[onclick*='lab' i], " +
-        "button[onclick*='mayus' i], button[onclick*='minus' i], button[onclick*='capital' i], button[onclick*='justif' i]"
-      )
-    );
-  }
-
-  function textoLab(el) {
-    const t = (el.dataset.tooltip || el.getAttribute("aria-label") || el.textContent || "").replace(/\s+/g, " ").trim();
-    return t;
+    if (!el || el.closest("[id*='dtmf' i], [class*='dtmf' i], [id*='sub-tracker' i], [class*='sub-tracker' i]")) {
+      return false;
+    }
+    if (el.matches?.(".conversor-btn")) return true;
+    const zona = el.closest("[id*='lab' i], [class*='lab' i], [id*='mayus' i], [class*='mayus' i]");
+    if (zona) return true;
+    const onclick = (el.getAttribute("onclick") || "").toLowerCase();
+    return /lab|mayus|minus|capital|justif|formato/.test(onclick);
   }
 
   function posicionarTipLab(el) {
@@ -10427,7 +10380,9 @@ function escanearSubdirector() {
   document.addEventListener("pointerover", (e) => {
     const btn = e.target.closest("button");
     if (!btn || !esBotonLabOMayus(btn)) return;
-    const msg = textoLab(btn);
+    const msg = (btn.dataset.tooltip || btn.getAttribute("aria-label") || btn.textContent || "")
+      .replace(/\s+/g, " ")
+      .trim();
     if (!msg) return;
     objetivoLab = btn;
     tipLab.textContent = msg;
@@ -10533,30 +10488,11 @@ function escanearSubdirector() {
     if (e.target.closest("button")) programarContador();
   });
 
-  // 5. Observador SIN animar elementos fixed/laterales
+  // 5. Observador SIN animar DtMF (Chat y Fotos) ni SUB-TRACKER
   const obs = new MutationObserver((mutations) => {
     syncHaloDia();
     let tocar = false;
     for (const m of mutations) {
-      if (m.type === "attributes" && m.attributeName === "style") {
-        const el = m.target;
-        const pos = el.style?.position || getComputedStyle(el).position;
-        if (
-          el.style.display &&
-          el.style.display !== "none" &&
-          pos !== "fixed" &&
-          pos !== "sticky" &&
-          !el.matches?.("header, aside, #filtroCountPill, .lab-tip-destello, [class*='lateral' i], [class*='chat' i], [class*='dtmf' i]")
-        ) {
-          el.animate(
-            [
-              { opacity: 0, transform: "translateY(-5px)" },
-              { opacity: 1, transform: "translateY(0)" }
-            ],
-            { duration: 190, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
-          );
-        }
-      }
       if (m.target?.id !== "filtroCountPill") tocar = true;
     }
     if (tocar) programarContador();
