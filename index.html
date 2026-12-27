@@ -4073,12 +4073,18 @@ details.subesp-acordeon[open] .subesp-grid {
   transform: scale(1.1) rotate(-3deg);
 }
 
-/* Destello en botones (excluyendo zonas protegidas) */
+/* Destello en botones sin moverlos ni desplazarlos */
 .card button,
 .btn-filtro-esp,
 .conversor-btn {
   position: relative;
   overflow: hidden;
+  transform: none;
+}
+.card button:hover,
+.btn-filtro-esp:hover,
+.conversor-btn:hover {
+  transform: none !important;
 }
 .card button::after,
 .btn-filtro-esp::after,
@@ -4089,7 +4095,7 @@ details.subesp-acordeon[open] .subesp-grid {
   left: -120%;
   width: 55%;
   height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
   transform: skewX(-20deg);
   transition: left 0.38s var(--ease-organico);
   pointer-events: none;
@@ -4100,7 +4106,7 @@ details.subesp-acordeon[open] .subesp-grid {
   left: 145%;
 }
 
-/* Burbuja de destello (solo cuando se active explícitamente, sin descriptores) */
+/* Sin globos ni tooltips extra */
 .lab-tip-destello,
 .ui-tip-botones,
 .ui-tip-flotante,
@@ -10271,7 +10277,7 @@ function escanearSubdirector() {
   }
   syncHaloDia();
 
-  // 2. Quitar atributos title para no mostrar descriptores extra
+  // 2. Quitar atributos title para evitar globos/tooltips nativos extra
   document.querySelectorAll("button [title], button[title], .btn-filtro-esp[title], .conversor-btn[title]").forEach((el) => {
     el.removeAttribute("title");
   });
