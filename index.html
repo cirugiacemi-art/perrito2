@@ -3974,7 +3974,7 @@ div[class*="postit-green"] {
 /* === PARCHE COMPLETO PERRITO 2 · CSS === */
     /* === PARCHE COMPLETO PERRITO 2 · CSS === */
     /* === PARCHE COMPLETO PERRITO 2 · CSS === */
-/* === PARCHE FINAL PERRITO 2 · CSS (CHAT/FOTOS Y SUB-TRACKER INTACTOS) === */
+/* === PARCHE DEFINITIVO PERRITO 2 · CSS === */
 :root {
   --ease-organico: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-rebote: cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -3982,47 +3982,21 @@ div[class*="postit-green"] {
   --halo-dia-suave: rgba(22, 163, 74, 0.28);
 }
 
-/* Proteger por completo DtMF (Chat y Fotos) y SUB-TRACKER */
+/* Proteger zonas excluidas */
+header,
 [id*="dtmf" i],
 [class*="dtmf" i],
 [id*="sub-tracker" i],
 [class*="sub-tracker" i],
 [id*="subtracker" i],
-[class*="subtracker" i] {
-  animation: none !important;
-}
-
-/* Header: conserva color diario + brillo sutil al pasar el cursor */
-header {
-  position: relative;
-  overflow: hidden;
-  padding: 14px 20px !important;
-  margin-bottom: 20px !important;
-  border-radius: 20px !important;
-  background-image: radial-gradient(
-    540px circle at var(--mx, 50%) var(--my, 0%),
-    rgba(255, 255, 255, 0.22),
-    transparent 62%
-  ) !important;
-}
-
-/* Logo: inclinación suave sin tooltip */
-header img[src*="PERRITO2"],
-header .logo-perrito,
-body > div > img[alt="PERRITO 2"] {
-  max-height: 136px !important;
-  width: auto !important;
-  transition: transform 0.24s var(--ease-rebote);
-}
-header img[src*="PERRITO2"]:hover,
-header .logo-perrito:hover,
-body > div > img[alt="PERRITO 2"]:hover {
-  transform: scale(1.08) rotate(-2.5deg);
-}
-
-.word-rain-wrapper {
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+[class*="subtracker" i],
+[class*="mip-chat" i],
+[id*="chat" i][class*="mip" i],
+[id*="cuenta" i][id*="regresiva" i],
+[class*="cuenta-regresiva" i],
+[id*="reconocimiento" i],
+[class*="reconocimiento" i] {
+  animation-name: initial;
 }
 
 /* Reubicación de botones de Guardar / acciones a la derecha del título */
@@ -4063,20 +4037,58 @@ body > div > img[alt="PERRITO 2"]:hover {
     0 12px 26px rgba(15, 23, 42, 0.14) !important;
 }
 
-/* Despliegue dinámico y liviano en acordeones (solo dentro de .card) */
+/* Desvanecimiento delicado y dinámico en acordeones / cuadros desplegables */
 .card details[open] > *:not(summary),
-details.subesp-acordeon[open] .subesp-grid {
-  animation: acordeonLiviano 0.24s var(--ease-organico) both;
+details.subesp-acordeon[open] .subesp-grid,
+.subesp-panel.abierto,
+.subesp-panel.is-open {
+  animation: desvanecerDelicado 0.34s var(--ease-organico) both;
 }
-@keyframes acordeonLiviano {
-  from {
+@keyframes desvanecerDelicado {
+  0% {
     opacity: 0;
-    clip-path: inset(0 0 100% 0 round 10px);
-    transform: translateY(-4px);
+    transform: translateY(-7px) scale(0.985);
   }
-  to {
+  100% {
     opacity: 1;
-    clip-path: inset(0 0 0 0 round 10px);
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Medalla de la columna 3: movimiento similar al del logo principal */
+.col-3 .medalla,
+.col-3 .badge-medalla,
+[class*="col-3"] .medalla,
+.column-3 .medalla,
+.card:last-of-type .card-title img {
+  transition: transform 0.24s var(--ease-rebote), filter 0.22s var(--ease-organico);
+  transform-origin: center;
+}
+.col-3 .medalla:hover,
+.col-3 .badge-medalla:hover,
+[class*="col-3"] .medalla:hover,
+.column-3 .medalla:hover,
+.card:last-of-type .card-title img:hover {
+  transform: scale(1.1) rotate(-3deg);
+  filter: drop-shadow(0 6px 14px rgba(15, 23, 42, 0.22));
+}
+
+/* Barra de frases debajo del título: sin corte a la mitad + transición dinámica */
+.word-rain-wrapper {
+  overflow: hidden !important;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 6%, #000 94%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 6%, #000 94%, transparent 100%);
+}
+.frase-linea-dinamica {
+  animation: fraseSiguienteDinamica 0.38s var(--ease-organico) both;
+}
+@keyframes fraseSiguienteDinamica {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
     transform: translateY(0);
   }
 }
@@ -4103,16 +4115,10 @@ details.subesp-acordeon[open] .subesp-grid {
   transform: translateX(4px) translateY(-2px) scale(1.06) !important;
 }
 
-/* Destello pequeño en Labs y Mayúsculas/Minúsculas */
-.conversor-btn,
-[class*="lab" i] button,
-[id*="lab" i] button {
-  position: relative;
-  overflow: hidden;
-}
-.conversor-btn::after,
-[class*="lab" i] button::after,
-[id*="lab" i] button::after {
+/* Destello en TODOS los botones */
+button::after,
+.btn-filtro-esp::after,
+.conversor-btn::after {
   content: "";
   position: absolute;
   top: 0;
@@ -4124,13 +4130,13 @@ details.subesp-acordeon[open] .subesp-grid {
   transition: left 0.36s var(--ease-organico);
   pointer-events: none;
 }
-.conversor-btn:hover::after,
-[class*="lab" i] button:hover::after,
-[id*="lab" i] button:hover::after {
+button:hover::after,
+.btn-filtro-esp:hover::after,
+.conversor-btn:hover::after {
   left: 145%;
 }
 
-/* Tooltip con destello pequeño para Labs y Mayúsculas/Minúsculas */
+/* Tooltip con destello en todos los botones (sin texto descriptivo extra) */
 .lab-tip-destello {
   position: fixed;
   z-index: 2147483647;
@@ -4142,7 +4148,7 @@ details.subesp-acordeon[open] .subesp-grid {
   border: 1px solid rgba(255, 255, 255, 0.28);
   font-size: 0.72rem;
   font-weight: 700;
-  box-shadow: 0 6px 18px rgba(2, 6, 23, 0.3), 0 0 12px rgba(255, 255, 255, 0.2);
+  box-shadow: 0 6px 18px rgba(2, 6, 23, 0.3), 0 0 12px rgba(255, 255, 255, 0.22);
   opacity: 0;
   transform: translate(-50%, calc(-100% - 6px)) scale(0.95);
   transition: opacity 0.14s var(--ease-organico), transform 0.14s var(--ease-organico);
@@ -10312,11 +10318,11 @@ function escanearSubdirector() {
   /////////////////////////////////////////////////////////////////////////////////////////////
   ///////////////////// PARCHE DISEÑO   /////////////////////////////
   /////////////////////////////////////////////////////////////////////////////////////////////
-/* === PARCHE FINAL PERRITO 2 · JS (CHAT/FOTOS Y SUB-TRACKER INTACTOS) === */
-(function parcheFinalPerrito2() {
+/* === PARCHE DEFINITIVO PERRITO 2 · JS === */
+(function parcheDefinitivoPerrito2() {
   const header = document.querySelector("header");
 
-  // 1. Halo del cuadro activo con la paleta del día + brillo en header
+  // 1. Halo del cuadro activo con la paleta del día (sin alterar header)
   function syncHaloDia() {
     const root = document.documentElement;
     const hBg = header ? getComputedStyle(header).backgroundColor : "";
@@ -10335,68 +10341,56 @@ function escanearSubdirector() {
       root.style.setProperty("--halo-dia-suave", "rgba(22, 163, 74, 0.28)");
     }
   }
+  syncHaloDia();
 
-  if (header) {
-    syncHaloDia();
-    header.addEventListener("pointermove", (e) => {
-      const r = header.getBoundingClientRect();
-      header.style.setProperty("--mx", `${e.clientX - r.left}px`);
-      header.style.setProperty("--my", `${e.clientY - r.top}px`);
-    });
+  // 2. Tooltip con destello en todos los botones (sin descriptores ni zonas excluidas)
+  const tipBtn = document.createElement("div");
+  tipBtn.className = "lab-tip-destello";
+  tipBtn.setAttribute("role", "tooltip");
+  document.body.appendChild(tipBtn);
+
+  let objetivoBtn = null;
+
+  function esZonaExcluida(el) {
+    return Boolean(
+      el.closest(
+        "header, [id*='dtmf' i], [class*='dtmf' i], " +
+        "[id*='sub-tracker' i], [class*='sub-tracker' i], [id*='subtracker' i], [class*='subtracker' i], " +
+        "[class*='mip-chat' i], [id*='chat' i][class*='mip' i], " +
+        "[id*='cuenta' i][id*='regresiva' i], [class*='cuenta-regresiva' i], " +
+        "[id*='reconocimiento' i], [class*='reconocimiento' i]"
+      )
+    );
   }
 
-  // 2. Tooltip con destello SOLO para Labs y Mayúsculas/Minúsculas
-  const tipLab = document.createElement("div");
-  tipLab.className = "lab-tip-destello";
-  tipLab.setAttribute("role", "tooltip");
-  document.body.appendChild(tipLab);
-
-  let objetivoLab = null;
-
-  function esBotonLabOMayus(el) {
-    if (!el || el.closest("[id*='dtmf' i], [class*='dtmf' i], [id*='sub-tracker' i], [class*='sub-tracker' i]")) {
-      return false;
-    }
-    if (el.matches?.(".conversor-btn")) return true;
-    const zona = el.closest("[id*='lab' i], [class*='lab' i], [id*='mayus' i], [class*='mayus' i]");
-    if (zona) return true;
-    const onclick = (el.getAttribute("onclick") || "").toLowerCase();
-    return /lab|mayus|minus|capital|justif|formato/.test(onclick);
-  }
-
-  function posicionarTipLab(el) {
+  function posicionarTipBtn(el) {
     const r = el.getBoundingClientRect();
-    tipLab.style.left = `${Math.min(window.innerWidth - 110, Math.max(110, r.left + r.width / 2))}px`;
-    tipLab.style.top = `${Math.max(36, r.top)}px`;
+    tipBtn.style.left = `${Math.min(window.innerWidth - 110, Math.max(110, r.left + r.width / 2))}px`;
+    tipBtn.style.top = `${Math.max(36, r.top)}px`;
   }
 
-  document.querySelectorAll("[title]").forEach((el) => {
-    if (esBotonLabOMayus(el)) el.dataset.tooltip = el.title;
-    el.removeAttribute("title");
-  });
+  document.querySelectorAll("[title]").forEach((el) => el.removeAttribute("title"));
 
   document.addEventListener("pointerover", (e) => {
-    const btn = e.target.closest("button");
-    if (!btn || !esBotonLabOMayus(btn)) return;
-    const msg = (btn.dataset.tooltip || btn.getAttribute("aria-label") || btn.textContent || "")
-      .replace(/\s+/g, " ")
-      .trim();
+    const btn = e.target.closest("button, [role='button'], .btn-filtro-esp, .conversor-btn");
+    if (!btn || esZonaExcluida(btn)) return;
+    const msg = (btn.getAttribute("aria-label") || btn.textContent || "").replace(/\s+/g, " ").trim();
     if (!msg) return;
-    objetivoLab = btn;
-    tipLab.textContent = msg;
-    posicionarTipLab(btn);
-    tipLab.classList.add("visible");
+    objetivoBtn = btn;
+    tipBtn.textContent = msg;
+    posicionarTipBtn(btn);
+    tipBtn.classList.add("visible");
   });
 
   document.addEventListener("pointerout", (e) => {
-    if (objetivoLab && !objetivoLab.contains(e.relatedTarget)) {
-      objetivoLab = null;
-      tipLab.classList.remove("visible");
+    if (objetivoBtn && !objetivoBtn.contains(e.relatedTarget)) {
+      objetivoBtn = null;
+      tipBtn.classList.remove("visible");
     }
   });
 
   document.addEventListener("scroll", () => {
-    if (objetivoLab && tipLab.classList.contains("visible")) posicionarTipLab(objetivoLab);
+    if (objetivoBtn && tipBtn.classList.contains("visible")) posicionarTipBtn(objetivoBtn);
   }, { passive: true });
 
   // 3. Agrupar botones sueltos de .card-title a la derecha
@@ -10413,7 +10407,20 @@ function escanearSubdirector() {
     }
   });
 
-  // 4. Contador persistente + especialidad activa
+  // 4. Transición dinámica en la barra de frases sin tocar su posición
+  const rainWrap = document.querySelector(".word-rain-wrapper");
+  if (rainWrap) {
+    const rainObs = new MutationObserver(() => {
+      rainWrap.querySelectorAll("span, p").forEach((item) => {
+        if (!item.classList.contains("frase-linea-dinamica")) {
+          item.classList.add("frase-linea-dinamica");
+        }
+      });
+    });
+    rainObs.observe(rainWrap, { childList: true, subtree: true });
+  }
+
+  // 5. Contador persistente + especialidad activa
   let rafId = null;
   let timerSync = null;
   let especialidadManual = "";
@@ -10486,7 +10493,6 @@ function escanearSubdirector() {
     if (e.target.closest("button")) programarContador();
   });
 
-  // 5. Observador SIN animar DtMF (Chat y Fotos) ni SUB-TRACKER
   const obs = new MutationObserver((mutations) => {
     syncHaloDia();
     let tocar = false;
