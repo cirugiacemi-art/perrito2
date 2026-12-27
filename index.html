@@ -3982,24 +3982,46 @@ div[class*="postit-green"] {
   --halo-dia-suave: rgba(22, 163, 74, 0.28);
 }
 
-/* Proteger zonas excluidas */
+/* Zonas intactas: no tocar animaciones ni layout */
 header,
-[id*="dtmf" i],
-[class*="dtmf" i],
-[id*="sub-tracker" i],
-[class*="sub-tracker" i],
-[id*="subtracker" i],
-[class*="subtracker" i],
-[class*="mip-chat" i],
-[id*="chat" i][class*="mip" i],
-[id*="cuenta" i][id*="regresiva" i],
-[class*="cuenta-regresiva" i],
-[id*="reconocimiento" i],
-[class*="reconocimiento" i] {
-  animation-name: initial;
+[id*="dtmf" i], [class*="dtmf" i],
+[id*="sub-tracker" i], [class*="sub-tracker" i],
+[id*="subtracker" i], [class*="subtracker" i],
+[class*="mip-chat" i], [id*="chat" i][class*="mip" i],
+[id*="cuenta" i][id*="regresiva" i], [class*="cuenta-regresiva" i],
+[id*="reconocimiento" i], [class*="reconocimiento" i] {
+  animation-name: none;
 }
 
-/* Reubicación de botones de Guardar / acciones a la derecha del título */
+/* Logo: tamaño e inclinación del original (sin texto descriptivo) */
+header img[src*="PERRITO2"],
+header .logo-perrito,
+body > div > img[alt="PERRITO 2"] {
+  max-height: 136px !important;
+  width: auto !important;
+  transition: transform 0.24s var(--ease-rebote);
+}
+header img[src*="PERRITO2"]:hover,
+header .logo-perrito:hover,
+body > div > img[alt="PERRITO 2"]:hover {
+  transform: scale(1.08) rotate(-2.5deg);
+}
+
+/* Barra de frases debajo del título: sin corte duro + transición suave */
+.word-rain-wrapper {
+  overflow: hidden !important;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+}
+.frase-linea-dinamica {
+  animation: fraseSiguienteSuave 0.45s var(--ease-organico) both;
+}
+@keyframes fraseSiguienteSuave {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Botones de Guardar / acciones a la derecha del título */
 .card-title {
   display: flex !important;
   align-items: center !important;
@@ -4007,10 +4029,7 @@ header,
   gap: 12px !important;
   flex-wrap: nowrap !important;
 }
-.card-title > *:first-child {
-  min-width: 0;
-  flex: 1 1 auto;
-}
+.card-title > *:first-child { min-width: 0; flex: 1 1 auto; }
 .card-title .card-acciones-der,
 .card-title .btn-group-row,
 .card-title > button,
@@ -4022,156 +4041,74 @@ header,
   gap: 6px !important;
 }
 
-/* Halo combinable con la paleta activa del día al seleccionar/enfocar un cuadro */
-.card,
-.juegos-hub {
-  border-radius: 18px !important;
-  transition: box-shadow 0.22s var(--ease-organico), border-color 0.22s var(--ease-organico);
-}
+/* Halo del cuadro activo con paleta del día */
 .card:focus-within,
 .juegos-hub:focus-within {
   border-color: var(--halo-dia) !important;
-  box-shadow:
-    0 0 0 2px var(--halo-dia),
-    0 0 0 7px var(--halo-dia-suave),
-    0 12px 26px rgba(15, 23, 42, 0.14) !important;
+  box-shadow: 0 0 0 2px var(--halo-dia), 0 0 0 7px var(--halo-dia-suave) !important;
 }
 
-/* Desvanecimiento delicado y dinámico en acordeones / cuadros desplegables */
-.card details[open] > *:not(summary),
-details.subesp-acordeon[open] .subesp-grid,
-.subesp-panel.abierto,
-.subesp-panel.is-open {
-  animation: desvanecerDelicado 0.34s var(--ease-organico) both;
+/* Acordeones: desvanecimiento delicado (sin clip-path seco) */
+details[open] > *:not(summary),
+details.subesp-acordeon[open] .subesp-grid {
+  animation: acordeonFadeSuave 0.36s var(--ease-organico) both;
 }
-@keyframes desvanecerDelicado {
-  0% {
-    opacity: 0;
-    transform: translateY(-7px) scale(0.985);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+@keyframes acordeonFadeSuave {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
-/* Medalla de la columna 3: movimiento similar al del logo principal */
-.col-3 .medalla,
-.col-3 .badge-medalla,
-[class*="col-3"] .medalla,
-.column-3 .medalla,
-.card:last-of-type .card-title img {
-  transition: transform 0.24s var(--ease-rebote), filter 0.22s var(--ease-organico);
+/* Medalla de la columna 3: movimiento tipo logo */
+.card:last-of-type .card-title img,
+.card:last-of-type h2 img,
+.col-3 img,
+[class*="medalla"] {
+  transition: transform 0.24s var(--ease-rebote);
   transform-origin: center;
 }
-.col-3 .medalla:hover,
-.col-3 .badge-medalla:hover,
-[class*="col-3"] .medalla:hover,
-.column-3 .medalla:hover,
-.card:last-of-type .card-title img:hover {
+.card:last-of-type .card-title img:hover,
+.card:last-of-type h2 img:hover,
+.col-3 img:hover,
+[class*="medalla"]:hover {
   transform: scale(1.1) rotate(-3deg);
-  filter: drop-shadow(0 6px 14px rgba(15, 23, 42, 0.22));
 }
 
-/* Barra de frases debajo del título: sin corte a la mitad + transición dinámica */
-.word-rain-wrapper {
-  overflow: hidden !important;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 6%, #000 94%, transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0%, #000 6%, #000 94%, transparent 100%);
-}
-.frase-linea-dinamica {
-  animation: fraseSiguienteDinamica 0.38s var(--ease-organico) both;
-}
-@keyframes fraseSiguienteDinamica {
-  0% {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* Movimiento marcado en botones principales y filtros */
-.card button:not(.conversor-btn),
+/* Destello en botones (excluyendo zonas protegidas) */
+.card button,
 .btn-filtro-esp,
-.mip-chat-chip {
+.conversor-btn {
   position: relative;
   overflow: hidden;
-  transition:
-    transform 0.22s var(--ease-rebote),
-    box-shadow 0.22s var(--ease-organico),
-    filter 0.18s ease !important;
 }
-.card button:not(.conversor-btn):hover,
-.btn-filtro-esp:hover,
-.mip-chat-chip:hover {
-  transform: translateY(-4px) scale(1.06) rotate(-1deg) !important;
-  box-shadow: 0 10px 22px rgba(15, 23, 42, 0.24), 0 0 0 2px rgba(255, 255, 255, 0.45) !important;
-  filter: brightness(1.08);
-}
-.user-card button:hover {
-  transform: translateX(4px) translateY(-2px) scale(1.06) !important;
-}
-
-/* Destello en TODOS los botones */
-button::after,
+.card button::after,
 .btn-filtro-esp::after,
 .conversor-btn::after {
   content: "";
   position: absolute;
   top: 0;
-  left: -115%;
-  width: 52%;
+  left: -120%;
+  width: 55%;
   height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
   transform: skewX(-20deg);
-  transition: left 0.36s var(--ease-organico);
+  transition: left 0.38s var(--ease-organico);
   pointer-events: none;
 }
-button:hover::after,
+.card button:hover::after,
 .btn-filtro-esp:hover::after,
 .conversor-btn:hover::after {
   left: 145%;
 }
 
-/* Tooltip con destello en todos los botones (sin texto descriptivo extra) */
-.lab-tip-destello {
-  position: fixed;
-  z-index: 2147483647;
-  pointer-events: none;
-  padding: 5px 10px;
-  border-radius: 9px;
-  background: rgba(15, 23, 42, 0.95);
-  color: #FFFFFF;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  font-size: 0.72rem;
-  font-weight: 700;
-  box-shadow: 0 6px 18px rgba(2, 6, 23, 0.3), 0 0 12px rgba(255, 255, 255, 0.22);
-  opacity: 0;
-  transform: translate(-50%, calc(-100% - 6px)) scale(0.95);
-  transition: opacity 0.14s var(--ease-organico), transform 0.14s var(--ease-organico);
-}
-.lab-tip-destello.visible {
-  opacity: 1;
-  transform: translate(-50%, calc(-100% - 10px)) scale(1);
+/* Burbuja de destello (solo cuando se active explícitamente, sin descriptores) */
+.lab-tip-destello,
+.ui-tip-botones,
+.ui-tip-flotante,
+.logo-tip-flotante {
+  display: none !important;
 }
 
-/* Scrollbars finos */
-.user-list,
-.consultorios-wrapper,
-.subesp-grid {
-  scrollbar-width: thin;
-}
-::-webkit-scrollbar { width: 7px; height: 7px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb {
-  background: rgba(100, 116, 139, 0.45);
-  border-radius: 999px;
-}
-
-/* Contador persistente junto a filtros de especialidad */
+/* Contador persistente */
 .filtro-count-pill {
   display: inline-flex !important;
   align-items: center;
@@ -4185,13 +4122,6 @@ button:hover::after,
   border: 1px solid #93C5FD;
   margin-left: 6px;
   white-space: nowrap;
-}
-
-/* Ocultar tooltips heredados */
-.ui-tip-botones,
-.ui-tip-flotante,
-.logo-tip-flotante {
-  display: none !important;
 }
     
   </style>
@@ -10322,13 +10252,12 @@ function escanearSubdirector() {
 (function parcheDefinitivoPerrito2() {
   const header = document.querySelector("header");
 
-  // 1. Halo del cuadro activo con la paleta del día (sin alterar header)
+  // 1. Halo del cuadro activo con paleta diaria (sin tocar header)
   function syncHaloDia() {
     const root = document.documentElement;
     const hBg = header ? getComputedStyle(header).backgroundColor : "";
     const bBg = getComputedStyle(document.body).backgroundColor;
     const primaryVar = getComputedStyle(root).getPropertyValue("--primary").trim();
-
     const baseColor =
       (hBg && hBg !== "rgba(0, 0, 0, 0)" && hBg !== "transparent" ? hBg : "") ||
       primaryVar ||
@@ -10336,62 +10265,15 @@ function escanearSubdirector() {
 
     root.style.setProperty("--halo-dia", baseColor);
     if (CSS.supports("color", "color-mix(in srgb, red 30%, white)")) {
-      root.style.setProperty("--halo-dia-suave", `color-mix(in srgb, ${baseColor} 30%, #FFFFFF)`);
-    } else {
-      root.style.setProperty("--halo-dia-suave", "rgba(22, 163, 74, 0.28)");
+      root.style.setProperty("--halo-dia-suave", `color-mix(in srgb, ${baseColor} 28%, #FFFFFF)`);
     }
   }
   syncHaloDia();
 
-  // 2. Tooltip con destello en todos los botones (sin descriptores ni zonas excluidas)
-  const tipBtn = document.createElement("div");
-  tipBtn.className = "lab-tip-destello";
-  tipBtn.setAttribute("role", "tooltip");
-  document.body.appendChild(tipBtn);
-
-  let objetivoBtn = null;
-
-  function esZonaExcluida(el) {
-    return Boolean(
-      el.closest(
-        "header, [id*='dtmf' i], [class*='dtmf' i], " +
-        "[id*='sub-tracker' i], [class*='sub-tracker' i], [id*='subtracker' i], [class*='subtracker' i], " +
-        "[class*='mip-chat' i], [id*='chat' i][class*='mip' i], " +
-        "[id*='cuenta' i][id*='regresiva' i], [class*='cuenta-regresiva' i], " +
-        "[id*='reconocimiento' i], [class*='reconocimiento' i]"
-      )
-    );
-  }
-
-  function posicionarTipBtn(el) {
-    const r = el.getBoundingClientRect();
-    tipBtn.style.left = `${Math.min(window.innerWidth - 110, Math.max(110, r.left + r.width / 2))}px`;
-    tipBtn.style.top = `${Math.max(36, r.top)}px`;
-  }
-
-  document.querySelectorAll("[title]").forEach((el) => el.removeAttribute("title"));
-
-  document.addEventListener("pointerover", (e) => {
-    const btn = e.target.closest("button, [role='button'], .btn-filtro-esp, .conversor-btn");
-    if (!btn || esZonaExcluida(btn)) return;
-    const msg = (btn.getAttribute("aria-label") || btn.textContent || "").replace(/\s+/g, " ").trim();
-    if (!msg) return;
-    objetivoBtn = btn;
-    tipBtn.textContent = msg;
-    posicionarTipBtn(btn);
-    tipBtn.classList.add("visible");
+  // 2. Quitar atributos title para no mostrar descriptores extra
+  document.querySelectorAll("button [title], button[title], .btn-filtro-esp[title], .conversor-btn[title]").forEach((el) => {
+    el.removeAttribute("title");
   });
-
-  document.addEventListener("pointerout", (e) => {
-    if (objetivoBtn && !objetivoBtn.contains(e.relatedTarget)) {
-      objetivoBtn = null;
-      tipBtn.classList.remove("visible");
-    }
-  });
-
-  document.addEventListener("scroll", () => {
-    if (objetivoBtn && tipBtn.classList.contains("visible")) posicionarTipBtn(objetivoBtn);
-  }, { passive: true });
 
   // 3. Agrupar botones sueltos de .card-title a la derecha
   document.querySelectorAll(".card-title").forEach((titleEl) => {
@@ -10407,17 +10289,16 @@ function escanearSubdirector() {
     }
   });
 
-  // 4. Transición dinámica en la barra de frases sin tocar su posición
+  // 4. Transición suave en frases sin alterar layout
   const rainWrap = document.querySelector(".word-rain-wrapper");
   if (rainWrap) {
-    const rainObs = new MutationObserver(() => {
+    new MutationObserver(() => {
       rainWrap.querySelectorAll("span, p").forEach((item) => {
         if (!item.classList.contains("frase-linea-dinamica")) {
           item.classList.add("frase-linea-dinamica");
         }
       });
-    });
-    rainObs.observe(rainWrap, { childList: true, subtree: true });
+    }).observe(rainWrap, { childList: true, subtree: true });
   }
 
   // 5. Contador persistente + especialidad activa
@@ -10493,16 +10374,15 @@ function escanearSubdirector() {
     if (e.target.closest("button")) programarContador();
   });
 
-  const obs = new MutationObserver((mutations) => {
+  new MutationObserver((mutations) => {
     syncHaloDia();
-    let tocar = false;
     for (const m of mutations) {
-      if (m.target?.id !== "filtroCountPill") tocar = true;
+      if (m.target?.id !== "filtroCountPill") {
+        programarContador();
+        break;
+      }
     }
-    if (tocar) programarContador();
-  });
-
-  obs.observe(document.body, {
+  }).observe(document.body, {
     childList: true,
     subtree: true,
     attributes: true,
