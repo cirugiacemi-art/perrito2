@@ -3975,14 +3975,15 @@ div[class*="postit-green"] {
     /* === PARCHE COMPLETO PERRITO 2 · CSS === */
     /* === PARCHE COMPLETO PERRITO 2 · CSS === */
 /* === PARCHE LIMPIO PERRITO 2 · CSS === */
-/* === PARCHE PERRITO 2 · CSS === */
+/* === PARCHE PERRITO 2 · CSS (MOVIMIENTO MARCADO · SIN TOOLTIPS · HALO DIARIO) === */
 :root {
   --ease-organico: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-rebote: cubic-bezier(0.34, 1.25, 0.64, 1);
-  --halo-dia: #2563EB;
+  --ease-rebote: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --halo-dia: #16A34A;
+  --halo-dia-suave: rgba(22, 163, 74, 0.28);
 }
 
-/* Header: conserva color diario + brillo sutil al pasar el cursor */
+/* Header: conserva paleta diaria + brillo sutil al pasar el cursor */
 header {
   position: relative;
   overflow: hidden;
@@ -4002,45 +4003,17 @@ header .logo-perrito,
 body > div > img[alt="PERRITO 2"] {
   max-height: 136px !important;
   width: auto !important;
-  transition: transform 0.22s var(--ease-rebote);
+  transition: transform 0.24s var(--ease-rebote);
 }
 header img[src*="PERRITO2"]:hover,
 header .logo-perrito:hover,
 body > div > img[alt="PERRITO 2"]:hover {
-  transform: scale(1.07) rotate(-2deg);
+  transform: scale(1.08) rotate(-2.5deg);
 }
 
 .word-rain-wrapper {
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-}
-
-/* Números de consultorio en azul sólido */
-.consultorio-num,
-.consultorio-numero,
-.consultorio-badge,
-.consultorios-wrapper [class*="num"],
-.consultorios-wrapper [class*="idx"],
-[id*="consultorio" i] .num,
-[id*="consultorio" i] [class*="num"] {
-  background-color: #2563EB !important;
-  background-image: none !important;
-  color: #FFFFFF !important;
-  filter: none !important;
-  opacity: 1 !important;
-}
-
-/* Proteger pestañas laterales, Cuenta Regresiva y Top Sin Vergüenza */
-.side-tab,
-[class*="tab-lateral"],
-[class*="pestana-lateral"],
-[id*="cuenta" i] .badge,
-[id*="regresiva" i] .badge,
-.cuenta-regresiva-badge,
-[id*="vergüenza" i],
-[id*="verguenza" i],
-.top-sin-verguenza {
-  background-image: none !important;
 }
 
 /* Reubicación de botones de Guardar / acciones a la derecha del título */
@@ -4066,16 +4039,19 @@ body > div > img[alt="PERRITO 2"]:hover {
   gap: 6px !important;
 }
 
-/* Halo del cuadro activo con el color del día */
-.card {
+/* Halo combinable con la paleta activa del día al seleccionar/enfocar un cuadro */
+.card,
+.juegos-hub {
   border-radius: 18px !important;
-  transition: box-shadow 0.2s var(--ease-organico), border-color 0.2s var(--ease-organico);
+  transition: box-shadow 0.22s var(--ease-organico), border-color 0.22s var(--ease-organico);
 }
-.card:focus-within {
+.card:focus-within,
+.juegos-hub:focus-within {
   border-color: var(--halo-dia) !important;
   box-shadow:
     0 0 0 2px var(--halo-dia),
-    0 0 0 6px color-mix(in srgb, var(--halo-dia) 22%, transparent) !important;
+    0 0 0 7px var(--halo-dia-suave),
+    0 12px 26px rgba(15, 23, 42, 0.14) !important;
 }
 
 /* Despliegue dinámico y liviano en acordeones */
@@ -4094,6 +4070,58 @@ details.subesp-acordeon[open] .subesp-grid {
     clip-path: inset(0 0 0 0 round 10px);
     transform: translateY(0);
   }
+}
+
+/* Movimiento marcado en botones (EXCLUYENDO Labs y MAYUSCULAS/minusculas) */
+button:not(.conversor-btn):not([id*="lab" i]):not([class*="lab" i]):not([onclick*="lab" i]):not([onclick*="mayus" i]):not([onclick*="minus" i]):not([onclick*="capital" i]):not([onclick*="justif" i]),
+.btn-filtro-esp,
+.mip-chat-chip {
+  position: relative;
+  overflow: hidden;
+  will-change: transform, box-shadow;
+  transition:
+    transform 0.22s var(--ease-rebote),
+    box-shadow 0.22s var(--ease-organico),
+    filter 0.18s ease !important;
+}
+
+button:not(.conversor-btn):not([id*="lab" i]):not([class*="lab" i]):not([onclick*="lab" i]):not([onclick*="mayus" i]):not([onclick*="minus" i]):not([onclick*="capital" i]):not([onclick*="justif" i]):hover,
+.btn-filtro-esp:hover,
+.mip-chat-chip:hover {
+  transform: translateY(-4px) scale(1.06) rotate(-1deg) !important;
+  box-shadow: 0 10px 22px rgba(15, 23, 42, 0.24), 0 0 0 2px rgba(255, 255, 255, 0.45) !important;
+  filter: brightness(1.08);
+}
+
+.user-card button:hover {
+  transform: translateX(4px) translateY(-2px) scale(1.06) !important;
+}
+
+button:not(.conversor-btn):not([id*="lab" i]):not([class*="lab" i])::after,
+.btn-filtro-esp::after,
+.mip-chat-chip::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.36), transparent);
+  transform: skewX(-22deg);
+  transition: left 0.42s var(--ease-organico);
+  pointer-events: none;
+}
+
+button:not(.conversor-btn):not([id*="lab" i]):not([class*="lab" i]):hover::after,
+.btn-filtro-esp:hover::after,
+.mip-chat-chip:hover::after {
+  left: 145%;
+}
+
+button:not(.conversor-btn):not([id*="lab" i]):not([class*="lab" i]):active,
+.btn-filtro-esp:active,
+.mip-chat-chip:active {
+  transform: translateY(0) scale(0.94) !important;
 }
 
 /* Scrollbars finos */
@@ -4125,46 +4153,11 @@ details.subesp-acordeon[open] .subesp-grid {
   white-space: nowrap;
 }
 
-/* Botones: realce sutil */
-button,
-.btn-filtro-esp,
-.mip-chat-chip,
-.conversor-btn {
-  transition: transform 0.16s var(--ease-organico), filter 0.16s ease;
-}
-button:hover,
-.btn-filtro-esp:hover,
-.mip-chat-chip:hover {
-  transform: translateY(-1px);
-  filter: brightness(1.05);
-}
-button:active,
-.btn-filtro-esp:active {
-  transform: scale(0.98);
-}
-
-/* Tooltip visible para botones (excluyendo laterales y logo) */
-.ui-tip-botones {
-  position: fixed;
-  z-index: 2147483647;
-  pointer-events: none;
-  max-width: 260px;
-  padding: 7px 12px;
-  border-radius: 10px;
-  background: #0F172A;
-  color: #FFFFFF;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  font-size: 0.76rem;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  box-shadow: 0 10px 24px rgba(2, 6, 23, 0.36);
-  opacity: 0;
-  transform: translate(-50%, calc(-100% - 8px));
-  transition: opacity 0.14s var(--ease-organico), transform 0.14s var(--ease-organico);
-}
-.ui-tip-botones.visible {
-  opacity: 1;
-  transform: translate(-50%, calc(-100% - 12px));
+/* Ocultar cualquier tooltip heredado */
+.ui-tip-botones,
+.ui-tip-flotante,
+.logo-tip-flotante {
+  display: none !important;
 }
     
   </style>
@@ -10292,18 +10285,29 @@ function escanearSubdirector() {
   ///////////////////// PARCHE DISEÑO   /////////////////////////////
   /////////////////////////////////////////////////////////////////////////////////////////////
   
-/* === PARCHE PERRITO 2 · JS === */
+/* === PARCHE PERRITO 2 · JS (HALO DIARIO + SIN TOOLTIPS + CONTADOR) === */
 (function parchePerrito2() {
   const header = document.querySelector("header");
 
-  // 1. Brillo en header + sincronizar --halo-dia con la paleta diaria
+  // 1. Sincronizar halo del cuadro activo con la paleta del día + brillo en header
   function syncHaloDia() {
-    if (!header) return;
-    const hBg = getComputedStyle(header).backgroundColor;
+    const root = document.documentElement;
+    const hBg = header ? getComputedStyle(header).backgroundColor : "";
     const bBg = getComputedStyle(document.body).backgroundColor;
-    const rootPrimary = getComputedStyle(document.documentElement).getPropertyValue("--primary").trim();
-    const colorDia = rootPrimary || (hBg && hBg !== "rgba(0, 0, 0, 0)" ? hBg : bBg) || "#2563EB";
-    document.documentElement.style.setProperty("--halo-dia", colorDia);
+    const primaryVar = getComputedStyle(root).getPropertyValue("--primary").trim();
+
+    const baseColor =
+      (hBg && hBg !== "rgba(0, 0, 0, 0)" && hBg !== "transparent" ? hBg : "") ||
+      primaryVar ||
+      (bBg && bBg !== "rgba(0, 0, 0, 0)" && bBg !== "transparent" ? bBg : "#16A34A");
+
+    root.style.setProperty("--halo-dia", baseColor);
+
+    if (CSS.supports("color", "color-mix(in srgb, red 30%, white)")) {
+      root.style.setProperty("--halo-dia-suave", `color-mix(in srgb, ${baseColor} 30%, #FFFFFF)`);
+    } else {
+      root.style.setProperty("--halo-dia-suave", "rgba(22, 163, 74, 0.28)");
+    }
   }
 
   if (header) {
@@ -10315,75 +10319,10 @@ function escanearSubdirector() {
     });
   }
 
-  // 2. Quitar tooltip del logo para que no muestre descripción
-  const logoSelectors = 'header img[src*="PERRITO2"], header .logo-perrito, img[alt="PERRITO 2"]';
-  document.querySelectorAll(logoSelectors).forEach((logo) => {
-    logo.removeAttribute("title");
-    delete logo.dataset.tooltip;
-  });
+  // 2. Limpiar atributos title para que no salgan etiquetas molestas
+  document.querySelectorAll("[title]").forEach((el) => el.removeAttribute("title"));
 
-  // 3. Tooltip visible en botones (sin laterales ni logo)
-  const tip = document.createElement("div");
-  tip.className = "ui-tip-botones";
-  tip.setAttribute("role", "tooltip");
-  document.body.appendChild(tip);
-
-  let objetivo = null;
-
-  function esExcluido(el) {
-    return Boolean(
-      el.closest(
-        ".side-tab, [class*='tab-lateral'], [class*='pestana-lateral'], aside, nav, " +
-        "header img, .logo-perrito, [alt='PERRITO 2']"
-      )
-    );
-  }
-
-  function textoTooltip(el) {
-    if (el.dataset.tooltip) return el.dataset.tooltip;
-    if (el.title) {
-      el.dataset.tooltip = el.title;
-      el.removeAttribute("title");
-      return el.dataset.tooltip;
-    }
-    if (el.getAttribute("aria-label")) return el.getAttribute("aria-label");
-    const txt = (el.textContent || "").replace(/\s+/g, " ").trim();
-    if (el.classList.contains("btn-filtro-esp")) return `Filtrar: ${txt}`;
-    if (el.classList.contains("conversor-btn")) return `Formato: ${txt}`;
-    return txt ? `Acción: ${txt}` : "";
-  }
-
-  function posicionarTip(el) {
-    const r = el.getBoundingClientRect();
-    const x = Math.min(window.innerWidth - 130, Math.max(130, r.left + r.width / 2));
-    const y = Math.max(42, r.top);
-    tip.style.left = `${x}px`;
-    tip.style.top = `${y}px`;
-  }
-
-  document.addEventListener("pointerover", (e) => {
-    const btn = e.target.closest("button, [role='button'], .btn-filtro-esp, .conversor-btn");
-    if (!btn || esExcluido(btn)) return;
-    const msg = textoTooltip(btn);
-    if (!msg) return;
-    objetivo = btn;
-    tip.textContent = msg;
-    posicionarTip(btn);
-    tip.classList.add("visible");
-  });
-
-  document.addEventListener("pointerout", (e) => {
-    if (objetivo && !objetivo.contains(e.relatedTarget)) {
-      objetivo = null;
-      tip.classList.remove("visible");
-    }
-  });
-
-  document.addEventListener("scroll", () => {
-    if (objetivo && tip.classList.contains("visible")) posicionarTip(objetivo);
-  }, { passive: true });
-
-  // 4. Agrupar botones sueltos de .card-title a la derecha
+  // 3. Agrupar botones sueltos de .card-title a la derecha
   document.querySelectorAll(".card-title").forEach((titleEl) => {
     const extras = Array.from(titleEl.children).filter((el, i) => {
       if (i === 0) return false;
@@ -10397,7 +10336,7 @@ function escanearSubdirector() {
     }
   });
 
-  // 5. Contador persistente + especialidad activa + animación liviana en bloques display
+  // 4. Contador persistente + especialidad activa
   let rafId = null;
   let timerSync = null;
   let especialidadManual = "";
@@ -10479,7 +10418,7 @@ function escanearSubdirector() {
         if (
           el.style.display &&
           el.style.display !== "none" &&
-          !el.matches?.("header, .ui-tip-botones, #filtroCountPill")
+          !el.matches?.("header, #filtroCountPill")
         ) {
           el.animate(
             [
