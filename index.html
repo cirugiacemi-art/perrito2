@@ -3975,12 +3975,14 @@ div[class*="postit-green"] {
     /* === PARCHE COMPLETO PERRITO 2 · CSS === */
     /* === PARCHE COMPLETO PERRITO 2 · CSS === */
 /* === PARCHE LIMPIO PERRITO 2 · CSS === */
+/* === PARCHE PERRITO 2 · CSS === */
 :root {
   --ease-organico: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-rebote: cubic-bezier(0.34, 1.25, 0.64, 1);
+  --halo-dia: #2563EB;
 }
 
-/* Header: mantiene su color diario + brillo sutil al pasar el cursor */
+/* Header: conserva color diario + brillo sutil al pasar el cursor */
 header {
   position: relative;
   overflow: hidden;
@@ -3989,41 +3991,52 @@ header {
   border-radius: 20px !important;
   background-image: radial-gradient(
     540px circle at var(--mx, 50%) var(--my, 0%),
-    rgba(255, 255, 255, 0.2),
+    rgba(255, 255, 255, 0.22),
     transparent 62%
   ) !important;
 }
+
+/* Logo: inclinación suave sin tooltip */
 header img[src*="PERRITO2"],
 header .logo-perrito,
 body > div > img[alt="PERRITO 2"] {
   max-height: 136px !important;
   width: auto !important;
-  transition: transform 0.24s var(--ease-rebote);
+  transition: transform 0.22s var(--ease-rebote);
 }
-header img[src*="PERRITO2"]:hover {
-  transform: scale(1.06);
+header img[src*="PERRITO2"]:hover,
+header .logo-perrito:hover,
+body > div > img[alt="PERRITO 2"]:hover {
+  transform: scale(1.07) rotate(-2deg);
 }
+
 .word-rain-wrapper {
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
 }
 
-/* Restaurar colores sólidos originales en badges, pestañas laterales y módulos */
+/* Números de consultorio en azul sólido */
 .consultorio-num,
-[class*="consultorio"] .num,
-.badge-dia,
-.side-tab,
-[class*="tab-lateral"],
-[class*="pestana-lateral"] {
+.consultorio-numero,
+.consultorio-badge,
+.consultorios-wrapper [class*="num"],
+.consultorios-wrapper [class*="idx"],
+[id*="consultorio" i] .num,
+[id*="consultorio" i] [class*="num"] {
+  background-color: #2563EB !important;
   background-image: none !important;
+  color: #FFFFFF !important;
+  filter: none !important;
+  opacity: 1 !important;
 }
 
-/* Proteger Cuenta Regresiva y Top Sin Vergüenza */
+/* Proteger pestañas laterales, Cuenta Regresiva y Top Sin Vergüenza */
+.side-tab,
+[class*="tab-lateral"],
+[class*="pestana-lateral"],
 [id*="cuenta" i] .badge,
 [id*="regresiva" i] .badge,
-.cuenta-regresiva-badge {
-  background-image: none !important;
-}
+.cuenta-regresiva-badge,
 [id*="vergüenza" i],
 [id*="verguenza" i],
 .top-sin-verguenza {
@@ -4053,15 +4066,34 @@ header img[src*="PERRITO2"]:hover {
   gap: 6px !important;
 }
 
-/* Contorno combinado al usar un cuadro (sin difuminar el resto de la página) */
+/* Halo del cuadro activo con el color del día */
 .card {
   border-radius: 18px !important;
-  transition: box-shadow 0.22s var(--ease-organico), border-color 0.22s var(--ease-organico);
+  transition: box-shadow 0.2s var(--ease-organico), border-color 0.2s var(--ease-organico);
 }
 .card:focus-within {
-  outline: 2px solid var(--primary, #2563EB);
-  outline-offset: 2px;
-  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14);
+  border-color: var(--halo-dia) !important;
+  box-shadow:
+    0 0 0 2px var(--halo-dia),
+    0 0 0 6px color-mix(in srgb, var(--halo-dia) 22%, transparent) !important;
+}
+
+/* Despliegue dinámico y liviano en acordeones */
+details[open] > *:not(summary),
+details.subesp-acordeon[open] .subesp-grid {
+  animation: acordeonLiviano 0.24s var(--ease-organico) both;
+}
+@keyframes acordeonLiviano {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0 round 10px);
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0 round 10px);
+    transform: translateY(0);
+  }
 }
 
 /* Scrollbars finos */
@@ -4093,7 +4125,7 @@ header img[src*="PERRITO2"]:hover {
   white-space: nowrap;
 }
 
-/* Botones: realce sutil sin brincos exagerados */
+/* Botones: realce sutil */
 button,
 .btn-filtro-esp,
 .mip-chat-chip,
@@ -4104,32 +4136,33 @@ button:hover,
 .btn-filtro-esp:hover,
 .mip-chat-chip:hover {
   transform: translateY(-1px);
-  filter: brightness(1.04);
+  filter: brightness(1.05);
 }
 button:active,
 .btn-filtro-esp:active {
   transform: scale(0.98);
 }
 
-/* Tooltip solo para el logo */
-.logo-tip-flotante {
+/* Tooltip visible para botones (excluyendo laterales y logo) */
+.ui-tip-botones {
   position: fixed;
   z-index: 2147483647;
   pointer-events: none;
-  max-width: 240px;
-  padding: 6px 11px;
+  max-width: 260px;
+  padding: 7px 12px;
   border-radius: 10px;
-  background: rgba(15, 23, 42, 0.95);
-  color: #F8FAFC;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  font-size: 0.72rem;
-  font-weight: 600;
-  box-shadow: 0 10px 22px rgba(2, 6, 23, 0.3);
+  background: #0F172A;
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  box-shadow: 0 10px 24px rgba(2, 6, 23, 0.36);
   opacity: 0;
   transform: translate(-50%, calc(-100% - 8px));
-  transition: opacity 0.16s var(--ease-organico), transform 0.16s var(--ease-organico);
+  transition: opacity 0.14s var(--ease-organico), transform 0.14s var(--ease-organico);
 }
-.logo-tip-flotante.visible {
+.ui-tip-botones.visible {
   opacity: 1;
   transform: translate(-50%, calc(-100% - 12px));
 }
@@ -10259,12 +10292,22 @@ function escanearSubdirector() {
   ///////////////////// PARCHE DISEÑO   /////////////////////////////
   /////////////////////////////////////////////////////////////////////////////////////////////
   
-/* === PARCHE LIMPIO PERRITO 2 · JS === */
-(function parcheLimpioPerrito2() {
+/* === PARCHE PERRITO 2 · JS === */
+(function parchePerrito2() {
   const header = document.querySelector("header");
 
-  // 1. Brillo reactivo al pasar el cursor por el header
+  // 1. Brillo en header + sincronizar --halo-dia con la paleta diaria
+  function syncHaloDia() {
+    if (!header) return;
+    const hBg = getComputedStyle(header).backgroundColor;
+    const bBg = getComputedStyle(document.body).backgroundColor;
+    const rootPrimary = getComputedStyle(document.documentElement).getPropertyValue("--primary").trim();
+    const colorDia = rootPrimary || (hBg && hBg !== "rgba(0, 0, 0, 0)" ? hBg : bBg) || "#2563EB";
+    document.documentElement.style.setProperty("--halo-dia", colorDia);
+  }
+
   if (header) {
+    syncHaloDia();
     header.addEventListener("pointermove", (e) => {
       const r = header.getBoundingClientRect();
       header.style.setProperty("--mx", `${e.clientX - r.left}px`);
@@ -10272,42 +10315,75 @@ function escanearSubdirector() {
     });
   }
 
-  // 2. Tooltip ÚNICAMENTE al tocar o pasar por el logo (sin tooltips en botones laterales)
-  const logo =
-    document.querySelector('header img[src*="PERRITO2"]') ||
-    document.querySelector('header .logo-perrito') ||
-    document.querySelector('img[alt="PERRITO 2"]');
+  // 2. Quitar tooltip del logo para que no muestre descripción
+  const logoSelectors = 'header img[src*="PERRITO2"], header .logo-perrito, img[alt="PERRITO 2"]';
+  document.querySelectorAll(logoSelectors).forEach((logo) => {
+    logo.removeAttribute("title");
+    delete logo.dataset.tooltip;
+  });
 
-  const logoTip = document.createElement("div");
-  logoTip.className = "logo-tip-flotante";
-  logoTip.setAttribute("role", "tooltip");
-  document.body.appendChild(logoTip);
+  // 3. Tooltip visible en botones (sin laterales ni logo)
+  const tip = document.createElement("div");
+  tip.className = "ui-tip-botones";
+  tip.setAttribute("role", "tooltip");
+  document.body.appendChild(tip);
 
-  let tipTimer = null;
+  let objetivo = null;
 
-  function mostrarLogoTip() {
-    if (!logo) return;
-    const msg = logo.dataset.tooltip || logo.alt || "PERRITO 2 · Tablero de Guardia";
-    const r = logo.getBoundingClientRect();
-    logoTip.textContent = msg;
-    logoTip.style.left = `${Math.min(window.innerWidth - 120, Math.max(120, r.left + r.width / 2))}px`;
-    logoTip.style.top = `${Math.max(36, r.top)}px`;
-    logoTip.classList.add("visible");
-    clearTimeout(tipTimer);
-    tipTimer = setTimeout(() => logoTip.classList.remove("visible"), 2200);
+  function esExcluido(el) {
+    return Boolean(
+      el.closest(
+        ".side-tab, [class*='tab-lateral'], [class*='pestana-lateral'], aside, nav, " +
+        "header img, .logo-perrito, [alt='PERRITO 2']"
+      )
+    );
   }
 
-  if (logo) {
-    if (logo.title) {
-      logo.dataset.tooltip = logo.title;
-      logo.removeAttribute("title");
+  function textoTooltip(el) {
+    if (el.dataset.tooltip) return el.dataset.tooltip;
+    if (el.title) {
+      el.dataset.tooltip = el.title;
+      el.removeAttribute("title");
+      return el.dataset.tooltip;
     }
-    logo.addEventListener("pointerenter", mostrarLogoTip);
-    logo.addEventListener("click", mostrarLogoTip);
-    document.addEventListener("pointerleave", () => logoTip.classList.remove("visible"));
+    if (el.getAttribute("aria-label")) return el.getAttribute("aria-label");
+    const txt = (el.textContent || "").replace(/\s+/g, " ").trim();
+    if (el.classList.contains("btn-filtro-esp")) return `Filtrar: ${txt}`;
+    if (el.classList.contains("conversor-btn")) return `Formato: ${txt}`;
+    return txt ? `Acción: ${txt}` : "";
   }
 
-  // 3. Agrupar botones sueltos de .card-title a la derecha
+  function posicionarTip(el) {
+    const r = el.getBoundingClientRect();
+    const x = Math.min(window.innerWidth - 130, Math.max(130, r.left + r.width / 2));
+    const y = Math.max(42, r.top);
+    tip.style.left = `${x}px`;
+    tip.style.top = `${y}px`;
+  }
+
+  document.addEventListener("pointerover", (e) => {
+    const btn = e.target.closest("button, [role='button'], .btn-filtro-esp, .conversor-btn");
+    if (!btn || esExcluido(btn)) return;
+    const msg = textoTooltip(btn);
+    if (!msg) return;
+    objetivo = btn;
+    tip.textContent = msg;
+    posicionarTip(btn);
+    tip.classList.add("visible");
+  });
+
+  document.addEventListener("pointerout", (e) => {
+    if (objetivo && !objetivo.contains(e.relatedTarget)) {
+      objetivo = null;
+      tip.classList.remove("visible");
+    }
+  });
+
+  document.addEventListener("scroll", () => {
+    if (objetivo && tip.classList.contains("visible")) posicionarTip(objetivo);
+  }, { passive: true });
+
+  // 4. Agrupar botones sueltos de .card-title a la derecha
   document.querySelectorAll(".card-title").forEach((titleEl) => {
     const extras = Array.from(titleEl.children).filter((el, i) => {
       if (i === 0) return false;
@@ -10321,115 +10397,112 @@ function escanearSubdirector() {
     }
   });
 
-  // 4. Contador persistente + especialidad activa (sin re-inyectar CSS difuminado)
+  // 5. Contador persistente + especialidad activa + animación liviana en bloques display
   let rafId = null;
   let timerSync = null;
   let especialidadManual = "";
 
-  function obtenerContenedorFiltros() {
-    return (
-      document.querySelector(".filtro-especialidades") ||
-      document.querySelector(".filtros-especialidad") ||
-      document.querySelector("[class*='filtro']")?.parentElement ||
-      null
-    );
-  }
-
-  function obtenerListaCuentas() {
-    return document.getElementById("userList") || document.querySelector(".user-list");
-  }
-
-  function limpiarNombreEspecialidad(raw) {
+  function limpiarEspecialidad(raw) {
     return (raw || "")
       .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "")
       .replace(/\s+/g, " ")
       .trim();
   }
 
-  function detectarEspecialidadActiva(filtrosWrap) {
-    const scope = filtrosWrap || document;
+  function detectarEspecialidad(wrap) {
+    const scope = wrap || document;
     const activo = scope.querySelector(
       ".btn-filtro-esp.activo, .btn-filtro-esp.active, .btn-filtro-esp[aria-pressed='true'], [data-filtro].activo, [data-filtro].active"
     );
     if (activo) {
-      const txt = limpiarNombreEspecialidad(activo.dataset.filtro || activo.textContent || "");
+      const txt = limpiarEspecialidad(activo.dataset.filtro || activo.textContent || "");
       if (txt && !/todas|todos|ver todo/i.test(txt)) return txt;
     }
-    if (especialidadManual && !/todas|todos|ver todo/i.test(especialidadManual)) {
-      return especialidadManual;
-    }
-    return "";
+    return especialidadManual && !/todas|todos|ver todo/i.test(especialidadManual) ? especialidadManual : "";
   }
 
-  function asegurarYActualizarContador() {
-    const filtrosWrap = obtenerContenedorFiltros();
-    const userList = obtenerListaCuentas();
-    if (!filtrosWrap) return;
+  function actualizarContador() {
+    const wrap =
+      document.querySelector(".filtro-especialidades") ||
+      document.querySelector(".filtros-especialidad") ||
+      document.querySelector("[class*='filtro']")?.parentElement;
+    const list = document.getElementById("userList") || document.querySelector(".user-list");
+    if (!wrap) return;
 
     let pill = document.getElementById("filtroCountPill");
-    if (!pill || !filtrosWrap.contains(pill)) {
+    if (!pill || !wrap.contains(pill)) {
       if (pill) pill.remove();
       pill = document.createElement("span");
       pill.id = "filtroCountPill";
       pill.className = "filtro-count-pill";
-      filtrosWrap.appendChild(pill);
+      wrap.appendChild(pill);
     }
+    if (!list) return;
 
-    if (!userList) return;
-    const cards = Array.from(userList.querySelectorAll(".user-card, [class*='user-card'], .cuenta-card"));
+    const cards = Array.from(list.querySelectorAll(".user-card, [class*='user-card'], .cuenta-card"));
     const visibles = cards.filter((c) => {
       if (c.hidden) return false;
       const st = getComputedStyle(c);
       return st.display !== "none" && st.visibility !== "hidden";
     }).length;
-
     const total = cards.length;
-    const espActiva = detectarEspecialidadActiva(filtrosWrap);
+    const esp = detectarEspecialidad(wrap);
     const base = total > 0 && visibles !== total ? `${visibles} / ${total} cuentas` : `${visibles || total} cuentas`;
-    const texto = espActiva ? `${base} · ${espActiva}` : base;
+    const texto = esp ? `${base} · ${esp}` : base;
     if (pill.textContent !== texto) pill.textContent = texto;
   }
 
-  function programarActualizacionContador() {
+  function programarContador() {
     cancelAnimationFrame(rafId);
     clearTimeout(timerSync);
-    rafId = requestAnimationFrame(asegurarYActualizarContador);
-    timerSync = setTimeout(asegurarYActualizarContador, 80);
+    rafId = requestAnimationFrame(actualizarContador);
+    timerSync = setTimeout(actualizarContador, 80);
   }
 
   document.addEventListener("click", (e) => {
     const chip = e.target.closest(".btn-filtro-esp, [class*='filtro-btn'], [data-filtro]");
     if (chip) {
-      const nombre = limpiarNombreEspecialidad(chip.dataset.filtro || chip.textContent || "");
+      const nombre = limpiarEspecialidad(chip.dataset.filtro || chip.textContent || "");
       especialidadManual = /todas|todos|ver todo/i.test(nombre) ? "" : nombre;
-      programarActualizacionContador();
+      programarContador();
       return;
     }
-    if (e.target.closest("button")) programarActualizacionContador();
+    if (e.target.closest("button")) programarContador();
   });
 
-  document.addEventListener("input", (e) => {
-    if (e.target.matches("input[type='search'], input[type='text'], [id*='buscar' i]")) {
-      programarActualizacionContador();
-    }
-  });
-
-  const bodyObs = new MutationObserver((mutations) => {
+  const obs = new MutationObserver((mutations) => {
+    syncHaloDia();
+    let tocar = false;
     for (const m of mutations) {
-      if (m.target?.id !== "filtroCountPill") {
-        programarActualizacionContador();
-        break;
+      if (m.type === "attributes" && m.attributeName === "style") {
+        const el = m.target;
+        if (
+          el.style.display &&
+          el.style.display !== "none" &&
+          !el.matches?.("header, .ui-tip-botones, #filtroCountPill")
+        ) {
+          el.animate(
+            [
+              { opacity: 0, transform: "translateY(-5px)" },
+              { opacity: 1, transform: "translateY(0)" }
+            ],
+            { duration: 190, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+          );
+        }
       }
+      if (m.target?.id !== "filtroCountPill") tocar = true;
     }
+    if (tocar) programarContador();
   });
-  bodyObs.observe(document.body, {
+
+  obs.observe(document.body, {
     childList: true,
     subtree: true,
     attributes: true,
     attributeFilter: ["style", "class", "hidden"]
   });
 
-  programarActualizacionContador();
+  programarContador();
 })();
   
 </script>
