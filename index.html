@@ -4073,18 +4073,28 @@ details.subesp-acordeon[open] .subesp-grid {
   transform: scale(1.1) rotate(-3deg);
 }
 
-/* Destello en botones sin moverlos ni desplazarlos */
+/* Movimiento + destello en botones al pasar el cursor (sin tooltips extra) */
 .card button,
 .btn-filtro-esp,
 .conversor-btn {
   position: relative;
   overflow: hidden;
-  transform: none;
+  transition:
+    transform 0.2s var(--ease-rebote),
+    box-shadow 0.2s var(--ease-organico),
+    filter 0.16s ease;
 }
 .card button:hover,
 .btn-filtro-esp:hover,
 .conversor-btn:hover {
-  transform: none !important;
+  transform: translateY(-3px) scale(1.04) !important;
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.2);
+  filter: brightness(1.06);
+}
+.card button:active,
+.btn-filtro-esp:active,
+.conversor-btn:active {
+  transform: translateY(0) scale(0.96) !important;
 }
 .card button::after,
 .btn-filtro-esp::after,
@@ -10398,7 +10408,6 @@ function escanearSubdirector() {
 
   programarContador();
 })();
-
 
 </script>
 </body>
