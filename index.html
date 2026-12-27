@@ -3974,170 +3974,200 @@ div[class*="postit-green"] {
 /* === PARCHE COMPLETO PERRITO 2 · CSS === */
     /* === PARCHE COMPLETO PERRITO 2 · CSS === */
     /* === PARCHE COMPLETO PERRITO 2 · CSS === */
-/* === PARCHE DEFINITIVO HOY · PERRITO 2 · CSS === */
-:root {
-  --ease-suave: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-rebote-logo: cubic-bezier(0.34, 1.45, 0.64, 1);
-  --halo-dia: #16A34A;
-  --halo-dia-suave: rgba(22, 163, 74, 0.28);
-}
+/* === PARCHE DEFINITIVO HOY · PERRITO 2 · JS === */
+(function parcheDefinitivoHoy() {
+  const header = document.querySelector("header");
 
-/* Proteger zonas excluidas */
-header,
-[id*="dtmf" i], [class*="dtmf" i],
-[id*="sub-tracker" i], [class*="sub-tracker" i],
-[id*="subtracker" i], [class*="subtracker" i],
-[id*="chat" i][class*="mip" i], [class*="mip-chat" i],
-[id*="cuenta" i][id*="regresiva" i], [class*="cuenta-regresiva" i],
-[id*="reconocimiento" i], [class*="reconocimiento" i] {
-  animation-name: initial;
-}
+  // 1. Sincronizar halo del cuadro activo con la paleta diaria (sin alterar header)
+  function syncHaloDia() {
+    const root = document.documentElement;
+    const hBg = header ? getComputedStyle(header).backgroundColor : "";
+    const bBg = getComputedStyle(document.body).backgroundColor;
+    const primaryVar = getComputedStyle(root).getPropertyValue("--primary").trim();
 
-/* Reubicación de botones de Guardar / acciones a la derecha del título */
-.card-title {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: 12px !important;
-  flex-wrap: nowrap !important;
-}
-.card-title > *:first-child {
-  min-width: 0;
-  flex: 1 1 auto;
-}
-.card-title .card-acciones-der,
-.card-title .btn-group-row,
-.card-title > button,
-.card-title > div:not(:first-child) {
-  margin-left: auto !important;
-  flex-shrink: 0 !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 6px !important;
-}
+    const baseColor =
+      (hBg && hBg !== "rgba(0, 0, 0, 0)" && hBg !== "transparent" ? hBg : "") ||
+      primaryVar ||
+      (bBg && bBg !== "rgba(0, 0, 0, 0)" && bBg !== "transparent" ? bBg : "#16A34A");
 
-/* Halo combinable con la paleta diaria al enfocar un cuadro */
-.card:focus-within,
-.juegos-hub:focus-within {
-  border-color: var(--halo-dia) !important;
-  box-shadow:
-    0 0 0 2px var(--halo-dia),
-    0 0 0 6px var(--halo-dia-suave) !important;
-}
-
-/* Desvanecimiento delicado y dinámico en acordeones / despliegues */
-.card details[open] > *:not(summary),
-details.subesp-acordeon[open] .subesp-grid,
-.subesp-panel.abierto,
-.subesp-panel.is-open {
-  animation: desvanecerDinamico 0.36s var(--ease-suave) both;
-}
-@keyframes desvanecerDinamico {
-  0% {
-    opacity: 0;
-    transform: translateY(-8px) scale(0.985);
-    filter: blur(2px);
+    root.style.setProperty("--halo-dia", baseColor);
+    if (CSS.supports("color", "color-mix(in srgb, red 30%, white)")) {
+      root.style.setProperty("--halo-dia-suave", `color-mix(in srgb, ${baseColor} 30%, #FFFFFF)`);
+    }
   }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-    filter: blur(0);
+  syncHaloDia();
+
+  // 2. Tooltip con destello en TODOS los botones (sin title nativo duplicado)
+  const tip = document.createElement("div");
+  tip.className = "btn-tip-destello";
+  tip.setAttribute("role", "tooltip");
+  document.body.appendChild(tip);
+
+  let objetivo = null;
+
+  document.querySelectorAll("[title]").forEach((el) => {
+    if (!el.dataset.tooltip) el.dataset.tooltip = el.title;
+    el.removeAttribute("title");
+  });
+
+  function leerEtiquetaBoton(btn) {
+    const raw =
+      btn.dataset.tooltip ||
+      btn.getAttribute("aria-label") ||
+      btn.textContent ||
+      "";
+    return raw.replace(/\s+/g, " ").trim();
   }
-}
 
-/* Medalla de la columna 3: movimiento similar al del logo principal */
-.col-3 .medalla,
-.col-3 .badge-medalla,
-.col-3 h2 img,
-.col-3 .card-title img,
-[class*="col-3"] .medalla,
-.column-3 .medalla,
-.panel-labs .medalla,
-.labs-card .card-title img,
-.card:last-of-type .card-title img {
-  transition: transform 0.26s var(--ease-rebote-logo), filter 0.24s var(--ease-suave);
-  transform-origin: center;
-}
-.col-3 .medalla:hover,
-.col-3 .badge-medalla:hover,
-.col-3 h2 img:hover,
-.col-3 .card-title img:hover,
-[class*="col-3"] .medalla:hover,
-.column-3 .medalla:hover,
-.panel-labs .medalla:hover,
-.labs-card .card-title img:hover,
-.card:last-of-type .card-title img:hover {
-  transform: scale(1.12) rotate(-3.5deg);
-  filter: drop-shadow(0 6px 14px rgba(15, 23, 42, 0.22));
-}
-
-/* Barra de frases debajo del título: sin corte a la mitad + transición dinámica */
-.word-rain-wrapper,
-.frases-barra,
-.barra-frases,
-[class*="frase"] .track,
-[class*="marquee"] {
-  overflow: hidden !important;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
-}
-.frase-linea-dinamica {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  white-space: nowrap;
-  animation: fraseSiguienteDinamica 0.42s var(--ease-suave) both;
-}
-@keyframes fraseSiguienteDinamica {
-  0% {
-    opacity: 0;
-    transform: translateY(10px) scale(0.98);
+  function posicionarTip(el) {
+    const r = el.getBoundingClientRect();
+    tip.style.left = `${Math.min(window.innerWidth - 125, Math.max(125, r.left + r.width / 2))}px`;
+    tip.style.top = `${Math.max(38, r.top)}px`;
   }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
+
+  document.addEventListener("pointerover", (e) => {
+    const btn = e.target.closest("button, [role='button'], .btn-filtro-esp, .conversor-btn");
+    if (!btn) return;
+    const msg = leerEtiquetaBoton(btn);
+    if (!msg) return;
+    objetivo = btn;
+    tip.textContent = msg;
+    posicionarTip(btn);
+    tip.classList.add("visible");
+  });
+
+  document.addEventListener("pointerout", (e) => {
+    if (objetivo && !objetivo.contains(e.relatedTarget)) {
+      objetivo = null;
+      tip.classList.remove("visible");
+    }
+  });
+
+  document.addEventListener("scroll", () => {
+    if (objetivo && tip.classList.contains("visible")) posicionarTip(objetivo);
+  }, { passive: true });
+
+  // 3. Agrupar botones de .card-title a la derecha
+  document.querySelectorAll(".card-title").forEach((titleEl) => {
+    const extras = Array.from(titleEl.children).filter((el, i) => {
+      if (i === 0) return false;
+      return el.tagName === "BUTTON" || el.classList.contains("btn-group-row");
+    });
+    if (extras.length > 1 && !titleEl.querySelector(".card-acciones-der")) {
+      const grupo = document.createElement("div");
+      grupo.className = "card-acciones-der";
+      extras.forEach((el) => grupo.appendChild(el));
+      titleEl.appendChild(grupo);
+    }
+  });
+
+  // 4. Barra de frases: evitar corte a la mitad y animar transición a la siguiente línea
+  const rainWrap = document.querySelector(".word-rain-wrapper");
+  if (rainWrap) {
+    rainWrap.style.width = "100%";
+    rainWrap.style.maxWidth = "100%";
+    rainWrap.style.boxSizing = "border-box";
+    const rainObs = new MutationObserver(() => {
+      rainWrap.querySelectorAll("span, div, p").forEach((item) => {
+        if (!item.classList.contains("frase-linea-dinamica") && item.offsetWidth > 0) {
+          item.classList.add("frase-linea-dinamica");
+        }
+      });
+    });
+    rainObs.observe(rainWrap, { childList: true, subtree: true });
   }
-}
 
-/* Tooltip con destello en TODOS los botones */
-.btn-tip-destello {
-  position: fixed;
-  z-index: 2147483647;
-  pointer-events: none;
-  max-width: 260px;
-  padding: 6px 11px;
-  border-radius: 10px;
-  background: rgba(15, 23, 42, 0.95);
-  color: #FFFFFF;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  font-size: 0.72rem;
-  font-weight: 700;
-  line-height: 1.25;
-  box-shadow: 0 8px 20px rgba(2, 6, 23, 0.34), 0 0 12px rgba(255, 255, 255, 0.22);
-  opacity: 0;
-  transform: translate(-50%, calc(-100% - 6px)) scale(0.94);
-  transition: opacity 0.14s var(--ease-suave), transform 0.16s var(--ease-rebote-logo);
-}
-.btn-tip-destello.visible {
-  opacity: 1;
-  transform: translate(-50%, calc(-100% - 11px)) scale(1);
-}
+  // 5. Contador persistente + especialidad activa (sin tocar zonas excluidas)
+  let rafId = null;
+  let timerSync = null;
+  let especialidadManual = "";
 
-/* Contador persistente junto a filtros de especialidad */
-.filtro-count-pill {
-  display: inline-flex !important;
-  align-items: center;
-  flex-shrink: 0;
-  padding: 2px 9px;
-  border-radius: 999px;
-  font-size: 0.7rem;
-  font-weight: 800;
-  background: #EFF6FF;
-  color: #1D4ED8;
-  border: 1px solid #93C5FD;
-  margin-left: 6px;
-  white-space: nowrap;
-}
+  function limpiarEspecialidad(raw) {
+    return (raw || "")
+      .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function detectarEspecialidad(wrap) {
+    const scope = wrap || document;
+    const activo = scope.querySelector(
+      ".btn-filtro-esp.activo, .btn-filtro-esp.active, .btn-filtro-esp[aria-pressed='true'], [data-filtro].activo, [data-filtro].active"
+    );
+    if (activo) {
+      const txt = limpiarEspecialidad(activo.dataset.filtro || activo.textContent || "");
+      if (txt && !/todas|todos|ver todo/i.test(txt)) return txt;
+    }
+    return especialidadManual && !/todas|todos|ver todo/i.test(especialidadManual) ? especialidadManual : "";
+  }
+
+  function actualizarContador() {
+    const wrap =
+      document.querySelector(".filtro-especialidades") ||
+      document.querySelector(".filtros-especialidad") ||
+      document.querySelector("[class*='filtro']")?.parentElement;
+    const list = document.getElementById("userList") || document.querySelector(".user-list");
+    if (!wrap) return;
+
+    let pill = document.getElementById("filtroCountPill");
+    if (!pill || !wrap.contains(pill)) {
+      if (pill) pill.remove();
+      pill = document.createElement("span");
+      pill.id = "filtroCountPill";
+      pill.className = "filtro-count-pill";
+      wrap.appendChild(pill);
+    }
+    if (!list) return;
+
+    const cards = Array.from(list.querySelectorAll(".user-card, [class*='user-card'], .cuenta-card"));
+    const visibles = cards.filter((c) => {
+      if (c.hidden) return false;
+      const st = getComputedStyle(c);
+      return st.display !== "none" && st.visibility !== "hidden";
+    }).length;
+    const total = cards.length;
+    const esp = detectarEspecialidad(wrap);
+    const base = total > 0 && visibles !== total ? `${visibles} / ${total} cuentas` : `${visibles || total} cuentas`;
+    const texto = esp ? `${base} · ${esp}` : base;
+    if (pill.textContent !== texto) pill.textContent = texto;
+  }
+
+  function programarContador() {
+    cancelAnimationFrame(rafId);
+    clearTimeout(timerSync);
+    rafId = requestAnimationFrame(actualizarContador);
+    timerSync = setTimeout(actualizarContador, 80);
+  }
+
+  document.addEventListener("click", (e) => {
+    const chip = e.target.closest(".btn-filtro-esp, [class*='filtro-btn'], [data-filtro]");
+    if (chip) {
+      const nombre = limpiarEspecialidad(chip.dataset.filtro || chip.textContent || "");
+      especialidadManual = /todas|todos|ver todo/i.test(nombre) ? "" : nombre;
+      programarContador();
+      return;
+    }
+    if (e.target.closest("button")) programarContador();
+  });
+
+  const bodyObs = new MutationObserver((mutations) => {
+    syncHaloDia();
+    let tocar = false;
+    for (const m of mutations) {
+      if (m.target?.id !== "filtroCountPill") tocar = true;
+    }
+    if (tocar) programarContador();
+  });
+
+  bodyObs.observe(document.body, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["style", "class", "hidden"]
+  });
+
+  programarContador();
+})();
     
   </style>
   
@@ -10263,12 +10293,11 @@ function escanearSubdirector() {
   /////////////////////////////////////////////////////////////////////////////////////////////
   ///////////////////// PARCHE DISEÑO   /////////////////////////////
   /////////////////////////////////////////////////////////////////////////////////////////////
-  
-/* === PARCHE DEFINITIVO HOY · PERRITO 2 · JS === */
-(function parcheDefinitivoHoy() {
+/* === PARCHE MÍNIMO PERRITO 2 · JS === */
+(function parcheMinimoPerrito2() {
   const header = document.querySelector("header");
 
-  // 1. Sincronizar halo del cuadro activo con la paleta diaria (sin alterar header)
+  // 1. Halo del cuadro activo con la paleta del día (sin tocar header)
   function syncHaloDia() {
     const root = document.documentElement;
     const hBg = header ? getComputedStyle(header).backgroundColor : "";
@@ -10282,12 +10311,12 @@ function escanearSubdirector() {
 
     root.style.setProperty("--halo-dia", baseColor);
     if (CSS.supports("color", "color-mix(in srgb, red 30%, white)")) {
-      root.style.setProperty("--halo-dia-suave", `color-mix(in srgb, ${baseColor} 30%, #FFFFFF)`);
+      root.style.setProperty("--halo-dia-suave", `color-mix(in srgb, ${baseColor} 25%, #FFFFFF)`);
     }
   }
   syncHaloDia();
 
-  // 2. Tooltip con destello en TODOS los botones (sin title nativo duplicado)
+  // 2. Tooltip con destello en botones (excluyendo laterales, DtMF, chat y sub-tracker)
   const tip = document.createElement("div");
   tip.className = "btn-tip-destello";
   tip.setAttribute("role", "tooltip");
@@ -10300,13 +10329,14 @@ function escanearSubdirector() {
     el.removeAttribute("title");
   });
 
-  function leerEtiquetaBoton(btn) {
-    const raw =
-      btn.dataset.tooltip ||
-      btn.getAttribute("aria-label") ||
-      btn.textContent ||
-      "";
-    return raw.replace(/\s+/g, " ").trim();
+  function esExcluido(el) {
+    return Boolean(
+      el.closest(
+        "header, aside, [id*='dtmf' i], [class*='dtmf' i], " +
+        "[id*='sub-tracker' i], [class*='sub-tracker' i], [id*='subtracker' i], [class*='subtracker' i], " +
+        "[class*='mip-chat' i], [id*='chat' i][class*='mip' i]"
+      )
+    );
   }
 
   function posicionarTip(el) {
@@ -10317,8 +10347,10 @@ function escanearSubdirector() {
 
   document.addEventListener("pointerover", (e) => {
     const btn = e.target.closest("button, [role='button'], .btn-filtro-esp, .conversor-btn");
-    if (!btn) return;
-    const msg = leerEtiquetaBoton(btn);
+    if (!btn || esExcluido(btn)) return;
+    const msg = (btn.dataset.tooltip || btn.getAttribute("aria-label") || btn.textContent || "")
+      .replace(/\s+/g, " ")
+      .trim();
     if (!msg) return;
     objetivo = btn;
     tip.textContent = msg;
@@ -10337,37 +10369,7 @@ function escanearSubdirector() {
     if (objetivo && tip.classList.contains("visible")) posicionarTip(objetivo);
   }, { passive: true });
 
-  // 3. Agrupar botones de .card-title a la derecha
-  document.querySelectorAll(".card-title").forEach((titleEl) => {
-    const extras = Array.from(titleEl.children).filter((el, i) => {
-      if (i === 0) return false;
-      return el.tagName === "BUTTON" || el.classList.contains("btn-group-row");
-    });
-    if (extras.length > 1 && !titleEl.querySelector(".card-acciones-der")) {
-      const grupo = document.createElement("div");
-      grupo.className = "card-acciones-der";
-      extras.forEach((el) => grupo.appendChild(el));
-      titleEl.appendChild(grupo);
-    }
-  });
-
-  // 4. Barra de frases: evitar corte a la mitad y animar transición a la siguiente línea
-  const rainWrap = document.querySelector(".word-rain-wrapper");
-  if (rainWrap) {
-    rainWrap.style.width = "100%";
-    rainWrap.style.maxWidth = "100%";
-    rainWrap.style.boxSizing = "border-box";
-    const rainObs = new MutationObserver(() => {
-      rainWrap.querySelectorAll("span, div, p").forEach((item) => {
-        if (!item.classList.contains("frase-linea-dinamica") && item.offsetWidth > 0) {
-          item.classList.add("frase-linea-dinamica");
-        }
-      });
-    });
-    rainObs.observe(rainWrap, { childList: true, subtree: true });
-  }
-
-  // 5. Contador persistente + especialidad activa (sin tocar zonas excluidas)
+  // 3. Contador persistente + especialidad activa
   let rafId = null;
   let timerSync = null;
   let especialidadManual = "";
@@ -10442,11 +10444,12 @@ function escanearSubdirector() {
 
   const bodyObs = new MutationObserver((mutations) => {
     syncHaloDia();
-    let tocar = false;
     for (const m of mutations) {
-      if (m.target?.id !== "filtroCountPill") tocar = true;
+      if (m.target?.id !== "filtroCountPill") {
+        programarContador();
+        break;
+      }
     }
-    if (tocar) programarContador();
   });
 
   bodyObs.observe(document.body, {
@@ -10459,6 +10462,7 @@ function escanearSubdirector() {
   programarContador();
 })();
   
+
 </script>
 </body>
 </html>
