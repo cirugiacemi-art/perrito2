@@ -4140,6 +4140,32 @@ details.subesp-acordeon[open] .subesp-grid {
   white-space: nowrap;
 }
 
+.carta-columna-box {
+  width: 100%;
+  margin-top: auto;
+  padding-top: 14px;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+}
+
+.carta-columna-img {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  background: transparent !important;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.22));
+  transition: transform 0.24s cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+
+.carta-columna-img:hover {
+  transform: scale(1.04) rotate(-2deg);
+}
 
   </style>
   
@@ -4405,10 +4431,15 @@ details.subesp-acordeon[open] .subesp-grid {
   <div id="consultoriosTabla" class="consultorios-wrapper"></div>
 </div>   
 
-<!-- INICIO: Escalas Médicas Desplegables -->
-
-<!-- FIN: Escalas Médicas Desplegables -->
-
+<!-- INICIO: Contenedor Transparente Carta Zam (Columna 1) -->
+  <div id="cartaColumnaBox" class="carta-columna-box" aria-label="Carta Zam">
+    <img
+      src="Carta.png"
+      alt="Carta Zam"
+      class="carta-columna-img"
+    >
+  </div>
+  <!-- FIN: Contenedor Transparente Carta Zam (Columna 1) -->
           
   </div> <!-- Cierra la Columna 1 -->
   
