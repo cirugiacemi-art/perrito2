@@ -4140,37 +4140,6 @@ details.subesp-acordeon[open] .subesp-grid {
   white-space: nowrap;
 }
 
-/* Contenedor transparente para Carta.png al fondo de la Columna 1 */
-.carta-col1-wrap {
-  width: 100%;
-  margin-top: auto;
-  padding-top: 16px;
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  backdrop-filter: none !important;
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-  pointer-events: auto;
-}
-
-.carta-col1-img {
-  display: block;
-  width: min(100%, 360px);
-  max-width: 100%;
-  height: auto;
-  background: transparent !important;
-  border-radius: 14px;
-  mix-blend-mode: multiply; /* Ayuda si el PNG conserva fondo blanco */
-  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.24));
-  transition: transform 0.26s cubic-bezier(0.34, 1.45, 0.64, 1), filter 0.24s ease;
-}
-
-.carta-col1-img:hover {
-  transform: scale(1.03) rotate(-1.5deg);
-  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.32));
-}
 
   </style>
   
@@ -4436,16 +4405,9 @@ details.subesp-acordeon[open] .subesp-grid {
   <div id="consultoriosTabla" class="consultorios-wrapper"></div>
 </div>   
 
-<!-- INICIO:CARTA -->
-<div id="cartaCol1Wrap" class="carta-col1-wrap" aria-label="Carta de despedida">
-  <img
-    src="Carta.png"
-    alt="Carta CHABITOS - Zam"
-    class="carta-col1-img"
-    loading="lazy"
-  />
-</div>
-<!-- FIN: CARTA -->
+<!-- INICIO: Escalas Médicas Desplegables -->
+
+<!-- FIN: Escalas Médicas Desplegables -->
 
           
   </div> <!-- Cierra la Columna 1 -->
@@ -7106,107 +7068,67 @@ const cuentasMedicos = {
     // PALETAS DIARIAS CON TÍTULOS CENTRADOS Y POST-ITS CONSERVADOS
     // ==========================================
     (function aplicarPaletaDiariaCoordinada() {
-const PALETAS_PERRITO_2 = [
-  // 01. Verde Bosque + Rojo Navidad + Blanco Brillante
-  { bg: "linear-gradient(-45deg, #052e16, #16a34a, #ffffff, #14532d, #22c55e)", cardBg: "#ffffff", border: "#ffffff", headerBg: "#dc2626", titleColor: "#ffffff", primary: "#b91c1c" },
-  // 02. Azul Marino + Amarillo Solar + Rojo Carmesí (Triádica clásica)
-  { bg: "linear-gradient(-45deg, #0f172a, #1d4ed8, #facc15, #1e3a8a, #38bdf8)", cardBg: "#ffffff", border: "#fde047", headerBg: "#dc2626", titleColor: "#ffffff", primary: "#1d4ed8" },
-  // 03. Morado Profundo + Naranja Mandarina (Complementaria vibrante)
-  { bg: "linear-gradient(-45deg, #2e1065, #7e22ce, #fb923c, #4c1d95, #a855f7)", cardBg: "#fffaf5", border: "#fdba74", headerBg: "#ea580c", titleColor: "#ffffff", primary: "#7e22ce" },
-  // 04. Teal Océano + Ámbar Dorado
-  { bg: "linear-gradient(-45deg, #083344, #0f766e, #fbbf24, #134e4a, #2dd4bf)", cardBg: "#ffffff", border: "#fde68a", headerBg: "#0f766e", titleColor: "#ffffff", primary: "#b45309" },
-  // 05. Carbón + Coral Eléctrico
-  { bg: "linear-gradient(-45deg, #18181b, #3f3f46, #fb7185, #27272a, #fda4af)", cardBg: "#fffafa", border: "#fecdd3", headerBg: "#e11d48", titleColor: "#ffffff", primary: "#be123c" },
-  // 06. Índigo Nocturno + Lavanda + Lima
-  { bg: "linear-gradient(-45deg, #1e1b4b, #4338ca, #a3e635, #312e81, #818cf8)", cardBg: "#ffffff", border: "#d9f99d", headerBg: "#3730a3", titleColor: "#ffffff", primary: "#4d7c0f" },
-  // 07. Terracota + Oliva + Crema
-  { bg: "linear-gradient(-45deg, #431407, #9a3412, #65a30d, #7c2d12, #d97706)", cardBg: "#fefce8", border: "#d9f99d", headerBg: "#9a3412", titleColor: "#ffffff", primary: "#4d7c0f" },
-  // 08. Cobalto + Cian + Oro
-  { bg: "linear-gradient(-45deg, #172554, #2563eb, #06b6d4, #1e40af, #facc15)", cardBg: "#ffffff", border: "#bae6fd", headerBg: "#1e40af", titleColor: "#ffffff", primary: "#0284c7" },
-  // 09. Magenta + Púrpura + Dorado
-  { bg: "linear-gradient(-45deg, #4a044e, #a21caf, #f59e0b, #701a75, #e879f9)", cardBg: "#fffdf7", border: "#f5d0fe", headerBg: "#86198f", titleColor: "#ffffff", primary: "#b45309" },
-  // 10. Esmeralda + Grafito + Menta
-  { bg: "linear-gradient(-45deg, #022c22, #059669, #34d399, #1f2937, #6ee7b7)", cardBg: "#ffffff", border: "#a7f3d0", headerBg: "#065f46", titleColor: "#ffffff", primary: "#047857" },
-  // 11. Vino Borgoña + Salmón + Champagne
-  { bg: "linear-gradient(-45deg, #4c0519, #9f1239, #fb7185, #881337, #fde68a)", cardBg: "#fff1f2", border: "#fecdd3", headerBg: "#881337", titleColor: "#ffffff", primary: "#be123c" },
-  // 12. Azul Acero + Naranja Quemado
-  { bg: "linear-gradient(-45deg, #0f172a, #334155, #f97316, #1e293b, #fdba74)", cardBg: "#f8fafc", border: "#fed7aa", headerBg: "#1e293b", titleColor: "#ffffff", primary: "#ea580c" },
-  // 13. Ciruela + Turquesa
-  { bg: "linear-gradient(-45deg, #3b0764, #6b21a8, #14b8a6, #581c87, #5eead4)", cardBg: "#ffffff", border: "#99f6e4", headerBg: "#6b21a8", titleColor: "#ffffff", primary: "#0d9488" },
-  // 14. Mostaza + Azul Real
-  { bg: "linear-gradient(-45deg, #422006, #ca8a04, #2563eb, #713f12, #60a5fa)", cardBg: "#fefce8", border: "#bfdbfe", headerBg: "#1d4ed8", titleColor: "#ffffff", primary: "#ca8a04" },
-  // 15. Bosque Oscuro + Cobre
-  { bg: "linear-gradient(-45deg, #14532d, #166534, #c2410c, #052e16, #fb923c)", cardBg: "#fff7ed", border: "#fed7aa", headerBg: "#14532d", titleColor: "#ffffff", primary: "#c2410c" },
-  // 16. Rosa Fucsia + Azul Cielo
-  { bg: "linear-gradient(-45deg, #831843, #db2777, #38bdf8, #9d174d, #7dd3fc)", cardBg: "#ffffff", border: "#fbcfe8", headerBg: "#be185d", titleColor: "#ffffff", primary: "#0284c7" },
-  // 17. Pizarra + Lima Eléctrico
-  { bg: "linear-gradient(-45deg, #111827, #374151, #84cc16, #1f2937, #bef264)", cardBg: "#ffffff", border: "#d9f99d", headerBg: "#1f2937", titleColor: "#ffffff", primary: "#65a30d" },
-  // 18. Rojo Sangre + Dorado Imperial
-  { bg: "linear-gradient(-45deg, #450a0a, #991b1b, #eab308, #7f1d1d, #fde047)", cardBg: "#fffbeb", border: "#fef08a", headerBg: "#7f1d1d", titleColor: "#ffffff", primary: "#ca8a04" },
-  // 19. Petróleo + Coral
-  { bg: "linear-gradient(-45deg, #042f2e, #0d9488, #f43f5e, #115e59, #fda4af)", cardBg: "#ffffff", border: "#99f6e4", headerBg: "#115e59", titleColor: "#ffffff", primary: "#e11d48" },
-  // 20. Violeta + Amarillo Limón
-  { bg: "linear-gradient(-45deg, #2e1065, #6d28d9, #fde047, #5b21b6, #fef08a)", cardBg: "#ffffff", border: "#ddd6fe", headerBg: "#5b21b6", titleColor: "#ffffff", primary: "#eab308" },
-  // 21. Café Espresso + Menta
-  { bg: "linear-gradient(-45deg, #271a14, #5c3a21, #2dd4bf, #451a03, #99f6e4)", cardBg: "#fafaf9", border: "#ccfbf1", headerBg: "#451a03", titleColor: "#ffffff", primary: "#0d9488" },
-  // 22. Azul Eléctrico + Durazno
-  { bg: "linear-gradient(-45deg, #1e3a8a, #3b82f6, #fdba74, #1d4ed8, #fed7aa)", cardBg: "#ffffff", border: "#fed7aa", headerBg: "#1e40af", titleColor: "#ffffff", primary: "#f97316" },
-  // 23. Verde Olivo + Berenjena
-  { bg: "linear-gradient(-45deg, #365314, #4d7c0f, #7e22ce, #1a2e05, #c084fc)", cardBg: "#f7fee7", border: "#e9d5ff", headerBg: "#3f6212", titleColor: "#ffffff", primary: "#7e22ce" },
-  // 24. Naranja Atardecer + Índigo
-  { bg: "linear-gradient(-45deg, #7c2d12, #ea580c, #4f46e5, #9a3412, #818cf8)", cardBg: "#ffffff", border: "#c7d2fe", headerBg: "#c2410c", titleColor: "#ffffff", primary: "#4338ca" },
-  // 25. Cian Profundo + Frambuesa
-  { bg: "linear-gradient(-45deg, #164e63, #0891b2, #e11d48, #0e7490, #fb7185)", cardBg: "#ffffff", border: "#a5f3fc", headerBg: "#0e7490", titleColor: "#ffffff", primary: "#be123c" },
-  // 26. Obsidiana + Turquesa Neón
-  { bg: "linear-gradient(-45deg, #090d16, #1e293b, #06b6d4, #0f172a, #67e8f9)", cardBg: "#f8fafc", border: "#67e8f9", headerBg: "#0f172a", titleColor: "#ffffff", primary: "#0891b2" },
-  // 27. Lava + Dorado
-  { bg: "linear-gradient(-45deg, #431407, #dc2626, #f59e0b, #7f1d1d, #fbbf24)", cardBg: "#fff7ed", border: "#fde68a", headerBg: "#b91c1c", titleColor: "#ffffff", primary: "#d97706" },
-  // 28. Azul Glaciar + Uva
-  { bg: "linear-gradient(-45deg, #0c4a6e, #0284c7, #9333ea, #0369a1, #d8b4fe)", cardBg: "#ffffff", border: "#bae6fd", headerBg: "#0369a1", titleColor: "#ffffff", primary: "#7e22ce" },
-  // 29. Salvia + Terracota Oscura
-  { bg: "linear-gradient(-45deg, #2f4858, #4d7c0f, #b45309, #1e3a2f, #d97706)", cardBg: "#f4f7f5", border: "#d9f99d", headerBg: "#2f4858", titleColor: "#ffffff", primary: "#b45309" },
-  // 30. Rosa Chicle + Marino
-  { bg: "linear-gradient(-45deg, #172554, #1e3a8a, #ec4899, #1d4ed8, #f9a8d4)", cardBg: "#ffffff", border: "#f9a8d4", headerBg: "#172554", titleColor: "#ffffff", primary: "#db2777" },
-  // 31. Verde Pino + Ámbar
-  { bg: "linear-gradient(-45deg, #052e16, #15803d, #f59e0b, #14532d, #fcd34d)", cardBg: "#ffffff", border: "#fde68a", headerBg: "#166534", titleColor: "#ffffff", primary: "#d97706" },
-  // 32. Azul Zafiro + Coral
-  { bg: "linear-gradient(-45deg, #1e3a8a, #2563eb, #fb7185, #1d4ed8, #fecdd3)", cardBg: "#ffffff", border: "#bfdbfe", headerBg: "#1d4ed8", titleColor: "#ffffff", primary: "#e11d48" },
-  // 33. Berenjena + Mostaza
-  { bg: "linear-gradient(-45deg, #3b0764, #581c87, #eab308, #4c1d95, #fde047)", cardBg: "#fefce8", border: "#e9d5ff", headerBg: "#4c1d95", titleColor: "#ffffff", primary: "#ca8a04" },
-  // 34. Aguamarina + Rojo Rubí
-  { bg: "linear-gradient(-45deg, #115e59, #0d9488, #dc2626, #134e4a, #f87171)", cardBg: "#ffffff", border: "#99f6e4", headerBg: "#991b1b", titleColor: "#ffffff", primary: "#0d9488" },
-  // 35. Grafito + Mandarina
-  { bg: "linear-gradient(-45deg, #111827, #1f2937, #f97316, #374151, #fb923c)", cardBg: "#ffffff", border: "#fed7aa", headerBg: "#ea580c", titleColor: "#ffffff", primary: "#1f2937" },
-  // 36. Lavanda Oscura + Esmeralda
-  { bg: "linear-gradient(-45deg, #312e81, #6d28d9, #10b981, #4c1d95, #6ee7b7)", cardBg: "#ffffff", border: "#c7d2fe", headerBg: "#312e81", titleColor: "#ffffff", primary: "#059669" },
-  // 37. Carmesí + Azul Cobalto + Oro
-  { bg: "linear-gradient(-45deg, #7f1d1d, #dc2626, #2563eb, #991b1b, #facc15)", cardBg: "#ffffff", border: "#fecaca", headerBg: "#1e3a8a", titleColor: "#ffffff", primary: "#dc2626" },
-  // 38. Verde Jade + Ciruela
-  { bg: "linear-gradient(-45deg, #064e3b, #059669, #9333ea, #047857, #c084fc)", cardBg: "#ffffff", border: "#a7f3d0", headerBg: "#581c87", titleColor: "#ffffff", primary: "#059669" },
-  // 39. Bronce + Turquesa
-  { bg: "linear-gradient(-45deg, #451a03, #92400e, #06b6d4, #78350f, #67e8f9)", cardBg: "#fffbeb", border: "#a5f3fc", headerBg: "#78350f", titleColor: "#ffffff", primary: "#0891b2" },
-  // 40. Índigo + Coral + Limón
-  { bg: "linear-gradient(-45deg, #1e1b4b, #4f46e5, #fb7185, #3730a3, #bef264)", cardBg: "#ffffff", border: "#ddd6fe", headerBg: "#4f46e5", titleColor: "#ffffff", primary: "#f43f5e" },
-  // 41. Bosque + Magenta
-  { bg: "linear-gradient(-45deg, #14532d, #16a34a, #c026d3, #15803d, #e879f9)", cardBg: "#ffffff", border: "#bbf7d0", headerBg: "#86198f", titleColor: "#ffffff", primary: "#16a34a" },
-  // 42. Marino + Durazno + Cian
-  { bg: "linear-gradient(-45deg, #0f172a, #1d4ed8, #fdba74, #0284c7, #fed7aa)", cardBg: "#ffffff", border: "#bae6fd", headerBg: "#0f172a", titleColor: "#ffffff", primary: "#ea580c" },
-  // 43. Granate + Menta
-  { bg: "linear-gradient(-45deg, #4c0519, #881337, #34d399, #9f1239, #a7f3d0)", cardBg: "#ffffff", border: "#fecdd3", headerBg: "#9f1239", titleColor: "#ffffff", primary: "#059669" },
-  // 44. Púrpura + Naranja + Amarillo
-  { bg: "linear-gradient(-45deg, #3b0764, #7e22ce, #f97316, #6b21a8, #facc15)", cardBg: "#ffffff", border: "#fed7aa", headerBg: "#7e22ce", titleColor: "#ffffff", primary: "#ea580c" },
-  // 45. Azul Petróleo + Dorado
-  { bg: "linear-gradient(-45deg, #083344, #0e7490, #eab308, #155e75, #fde047)", cardBg: "#ffffff", border: "#fef08a", headerBg: "#083344", titleColor: "#ffffff", primary: "#ca8a04" },
-  // 46. Rojo Teja + Verde Bosque
-  { bg: "linear-gradient(-45deg, #7c2d12, #c2410c, #16a34a, #9a3412, #4ade80)", cardBg: "#ffffff", border: "#fed7aa", headerBg: "#c2410c", titleColor: "#ffffff", primary: "#15803d" },
-  // 47. Azul Real + Violeta + Rosa
-  { bg: "linear-gradient(-45deg, #1e3a8a, #4f46e5, #ec4899, #6d28d9, #f9a8d4)", cardBg: "#ffffff", border: "#e9d5ff", headerBg: "#4338ca", titleColor: "#ffffff", primary: "#db2777" },
-  // 48. Carbón + Esmeralda + Oro
-  { bg: "linear-gradient(-45deg, #09090b, #27272a, #10b981, #18181b, #fbbf24)", cardBg: "#ffffff", border: "#a7f3d0", headerBg: "#18181b", titleColor: "#ffffff", primary: "#059669" },
-  // 49. Terracota + Azul Cielo
-  { bg: "linear-gradient(-45deg, #7c2d12, #ea580c, #0ea5e9, #9a3412, #7dd3fc)", cardBg: "#ffffff", border: "#bae6fd", headerBg: "#9a3412", titleColor: "#ffffff", primary: "#0284c7" },
-  // 50. Medianoche + Lima + Coral
-  { bg: "linear-gradient(-45deg, #0f172a, #1e293b, #84cc16, #334155, #fb7185)", cardBg: "#ffffff", border: "#d9f99d", headerBg: "#0f172a", titleColor: "#ffffff", primary: "#65a30d" }
+const paletas = [
+  // 01. Fondo Verde Bosque + Header Rojo Navidad + Detalles Blanco Brillante
+{bg : "linear-gradient(-45deg, #052e16, #16a34a, #ffffff, #14532d, #22c55e)" , cardBg : "#ffffff" , border : "#ffffff" , headerBg : "#dc2626" , titleColor : "#ffffff" , primary : "#b91c1c" } ,
+// 02. Fondo Rojo Navidad + Header Verde Pino + Detalles Blanco Brillante
+{bg : "linear-gradient(-45deg, #7f1d1d, #dc2626, #ffffff, #991b1b, #ef4444)" , cardBg : "#ffffff" , border : "#ffffff" , headerBg : "#14532d" , titleColor : "#ffffff" , primary : "#15803d" } ,
+// 03. Fondo Verde Esmeralda + Header Rojo Carmesí + Detalles Blanco Brillante
+{bg : "linear-gradient(-45deg, #064e3b, #10b981, #ffffff, #047857, #34d399)" , cardBg : "#ffffff" , border : "#ffffff" , headerBg : "#991b1b" , titleColor : "#ffffff" , primary : "#dc2626" } ,
+// 04. Fondo Rojo Cereza + Header Verde Esmeralda + Detalles Blanco Brillante
+{bg : "linear-gradient(-45deg, #881337, #e11d48, #ffffff, #9f1239, #fb7185)" , cardBg : "#ffffff" , border : "#ffffff" , headerBg : "#064e3b" , titleColor : "#ffffff" , primary : "#059669" } ,
+// 05. Fondo Verde Pino + Header Rojo Sangre + Detalles Blanco Brillante
+{bg : "linear-gradient(-45deg, #14532d, #22c55e, #ffffff, #052e16, #15803d)" , cardBg : "#ffffff" , border : "#ffffff" , headerBg : "#b91c1c" , titleColor : "#ffffff" , primary : "#dc2626" } ,
+// 06. Fondo Rojo Terciopelo + Header Verde Bosque + Detalles Blanco Brillante
+{bg : "linear-gradient(-45deg, #450a0a, #dc2626, #ffffff, #7f1d1d, #f87171)" , cardBg : "#ffffff" , border : "#ffffff" , headerBg : "#052e16" , titleColor : "#ffffff" , primary : "#16a34a" } ,
+// 07. Fondo Verde Abeto + Header Rojo Rubí + Detalles Blanco Brillante
+{bg : "linear-gradient(-45deg, #14532d, #4ade80, #ffffff, #166534, #16a34a)" , cardBg : "#ffffff" , border : "#ffffff" , headerBg : "#881337" , titleColor : "#ffffff" , primary : "#be123c" } ,
+// 08. Fondo Rojo Caramelo + Header Verde Abeto + Detalles Blanco Brillante
+{bg : "linear-gradient(-45deg, #9f1239, #f43f5e, #ffffff, #881337, #e11d48)" , cardBg : "#ffffff" , border : "#ffffff" , headerBg : "#14532d" , titleColor : "#ffffff" , primary : "#22c55e" } ,
+// 09. Fondo Verde Oscuro + Header Rojo Navidad + Detalles Blanco Brillante
+{bg : "linear-gradient(-45deg, #022c22, #15803d, #ffffff, #065f46, #16a34a)" , cardBg : "#ffffff" , border : "#ffffff" , headerBg : "#dc2626" , titleColor : "#ffffff" , primary : "#b91c1c" } ,
+// 10. Fondo Rojo Intenso + Header Verde Menta Oscuro + Detalles Blanco Brillante
+{bg : "linear-gradient(-45deg, #7f1d1d, #dc2626, #ffffff, #991b1b, #ef4444)" , cardBg : "#ffffff" , border : "#ffffff" , headerBg : "#064e3b" , titleColor : "#ffffff" , primary : "#10b981" } ,
+// 11. Fondo Verde Menta + Header Rojo Terciopelo + Detalles Blanco Brillante
+{bg : "linear-gradient(-45deg, #064e3b, #34d399, #ffffff, #059669, #10b981)" , cardBg : "#ffffff" , border : "#ffffff" , headerBg : "#7f1d1d" , titleColor : "#ffffff" , primary : "#b91c1c" } ,
+// 12. Fondo Rojo Navidad + Header Verde Pino Oscuro + Detalles Blanco Brillante
+{bg : "linear-gradient(-45deg, #991b1b, #ef4444, #ffffff, #7f1d1d, #dc2626)" , cardBg : "#ffffff" , border : "#ffffff" , headerBg : "#052e16" , titleColor : "#ffffff" , primary : "#15803d" } ,
+// 13. Fondo Verde Bosque + Header Rojo Carmesí + Detalles Blanco Brillante
+{bg : "linear-gradient(-45deg, #052e16, #16a34a, #ffffff, #14532d, #22c55e)" , cardBg : "#ffffff" , border : "#ffffff" , headerBg : "#991b1b" , titleColor : "#ffffff" , primary : "#dc2626" } ,
+// 14. Fondo Rojo Cereza + Header Verde Bosque + Detalles Blanco Brillante
+{bg : "linear-gradient(-45deg, #881337, #e11d48, #ffffff, #9f1239, #fb7185)" , cardBg : "#ffffff" , border : "#ffffff" , headerBg : "#14532d" , titleColor : "#ffffff" , primary : "#16a34a" } ,
+// 15. Fondo Verde Esmeralda + Header Rojo Sangre + Detalles Blanco Brillante
+{bg : "linear-gradient(-45deg, #064e3b, #10b981, #ffffff, #047857, #34d399)" , cardBg : "#ffffff" , border : "#ffffff" , headerBg : "#b91c1c" , titleColor : "#ffffff" , primary : "#dc2626" } ,
+// 16. Fondo Rojo Terciopelo + Header Verde Esmeralda + Detalles Blanco Brillante
+{bg : "linear-gradient(-45deg, #450a0a, #dc2626, #ffffff, #7f1d1d, #f87171)" , cardBg : "#ffffff" , border : "#ffffff" , headerBg : "#047857" , titleColor : "#ffffff" , primary : "#10b981" } ,
+// 17. Fondo Verde Pino + Header Rojo Navidad + Detalles Blanco Brillante
+{bg : "linear-gradient(-45deg, #14532d, #22c55e, #ffffff, #052e16, #15803d)" , cardBg : "#ffffff" , border : "#ffffff" , headerBg : "#dc2626" , titleColor : "#ffffff" , primary : "#b91c1c" } ,
+// 18. Fondo Rojo Caramelo + Header Verde Pino + Detalles Blanco Brillante
+{bg : "linear-gradient(-45deg, #9f1239, #f43f5e, #ffffff, #881337, #e11d48)" , cardBg : "#ffffff" , border : "#ffffff" , headerBg : "#14532d" , titleColor : "#ffffff" , primary : "#16a34a" } ,
+// 19. Fondo Verde Abeto + Header Rojo Terciopelo + Detalles Blanco Brillante
+{bg : "linear-gradient(-45deg, #14532d, #4ade80, #ffffff, #166534, #16a34a)" , cardBg : "#ffffff" , border : "#ffffff" , headerBg : "#7f1d1d" , titleColor : "#ffffff" , primary : "#dc2626" } ,
+// 20. Fondo Rojo Intenso + Header Verde Bosque + Detalles Blanco Brillante
+{bg : "linear-gradient(-45deg, #7f1d1d, #dc2626, #ffffff, #991b1b, #ef4444)" , cardBg : "#ffffff" , border : "#ffffff" , headerBg : "#052e16" , titleColor : "#ffffff" , primary : "#22c55e" } ,
+// 21. Fondo Verde Oscuro + Header Rojo Carmesí + Detalles Blanco Brillante
+{bg : "linear-gradient(-45deg, #022c22, #15803d, #ffffff, #065f46, #16a34a)" , cardBg : "#ffffff" , border : "#ffffff" , headerBg : "#991b1b" , titleColor : "#ffffff" , primary : "#dc2626" } ,
+// 22. Fondo Rojo Navidad + Header Verde Esmeralda + Detalles Blanco Brillante
+{bg : "linear-gradient(-45deg, #991b1b, #ef4444, #ffffff, #7f1d1d, #dc2626)" , cardBg : "#ffffff" , border : "#ffffff" , headerBg : "#064e3b" , titleColor : "#ffffff" , primary : "#10b981" } ,
+// 23. Fondo Verde Menta + Header Rojo Rubí + Detalles Blanco Brillante
+{bg : "linear-gradient(-45deg, #064e3b, #34d399, #ffffff, #059669, #10b981)" , cardBg : "#ffffff" , border : "#ffffff" , headerBg : "#881337" , titleColor : "#ffffff" , primary : "#be123c" } ,
+// 24. Fondo Rojo Cereza + Header Verde Abeto + Detalles Blanco Brillante
+{bg : "linear-gradient(-45deg, #881337, #e11d48, #ffffff, #9f1239, #fb7185)" , cardBg : "#ffffff" , border : "#ffffff" , headerBg : "#14532d" , titleColor : "#ffffff" , primary : "#22c55e" } ,
+// 25. Fondo Verde Bosque + Header Rojo Navidad + Detalles Blanco Brillante
+{bg : "linear-gradient(-45deg, #052e16, #16a34a, #ffffff, #14532d, #22c55e)" , cardBg : "#ffffff" , border : "#ffffff" , headerBg : "#dc2626" , titleColor : "#ffffff" , primary : "#b91c1c" } ,
+// 26. Fondo Rojo Terciopelo + Header Verde Pino Oscuro + Detalles Blanco Brillante
+{bg : "linear-gradient(-45deg, #450a0a, #dc2626, #ffffff, #7f1d1d, #f87171)" , cardBg : "#ffffff" , border : "#ffffff" , headerBg : "#052e16" , titleColor : "#ffffff" , primary : "#15803d" } ,
+// 27. Fondo Verde Esmeralda + Header Rojo Terciopelo + Detalles Blanco Brillante
+{bg : "linear-gradient(-45deg, #064e3b, #10b981, #ffffff, #047857, #34d399)" , cardBg : "#ffffff" , border : "#ffffff" , headerBg : "#7f1d1d" , titleColor : "#ffffff" , primary : "#dc2626" } ,
+// 28. Fondo Rojo Caramelo + Header Verde Esmeralda + Detalles Blanco Brillante
+{bg : "linear-gradient(-45deg, #9f1239, #f43f5e, #ffffff, #881337, #e11d48)" , cardBg : "#ffffff" , border : "#ffffff" , headerBg : "#064e3b" , titleColor : "#ffffff" , primary : "#10b981" } ,
+// 29. Fondo Verde Pino + Header Rojo Carmesí + Detalles Blanco Brillante
+{bg : "linear-gradient(-45deg, #14532d, #22c55e, #ffffff, #052e16, #15803d)" , cardBg : "#ffffff" , border : "#ffffff" , headerBg : "#991b1b" , titleColor : "#ffffff" , primary : "#dc2626" } ,
+// 30. Fondo Rojo Navidad + Header Verde Bosque + Detalles Blanco Brillante
+{bg : "linear-gradient(-45deg, #991b1b, #ef4444, #ffffff, #7f1d1d, #dc2626)" , cardBg : "#ffffff" , border : "#ffffff" , headerBg : "#14532d" , titleColor : "#ffffff" , primary : "#16a34a" }
 ];
 
         // Calcular día del año (1-366)
@@ -10485,33 +10407,6 @@ function escanearSubdirector() {
   });
 
   programarContador();
-})();
-
-
-(function anclarCartaCol1() {
-  function ubicarCarta() {
-    const carta = document.getElementById("cartaCol1Wrap");
-    if (!carta) return;
-
-    const col1 =
-      document.querySelector(".col-1, .column-1, [class*='col-1']") ||
-      document.getElementById("userList")?.closest(".card, .col, div") ||
-      carta.parentElement;
-
-    if (!col1) return;
-
-    const cs = getComputedStyle(col1);
-    if (cs.display === "flex" || cs.display === "grid") {
-      carta.style.marginTop = "auto";
-    }
-    if (col1.lastElementChild !== carta) {
-      col1.appendChild(carta);
-    }
-  }
-
-  ubicarCarta();
-  const obs = new MutationObserver(ubicarCarta);
-  obs.observe(document.body, { childList: true, subtree: true });
 })();
 
 </script>
